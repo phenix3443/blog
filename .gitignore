@@ -12,3 +12,5 @@ _vendor/
 
 packages/hugoautogen/
 __pycache__/
+
+.worktrees/
