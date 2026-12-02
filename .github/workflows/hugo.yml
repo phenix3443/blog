@@ -6,6 +6,23 @@ on:
   push:
     branches:
       - main
+    paths:
+      - "content/**"
+      - "assets/**"
+      - "static/**"
+      - "layouts/**"
+      - "config/**"
+      - "config.*"
+      - "hugo.*"
+      - "themes/**"
+      - "i18n/**"
+      - "data/**"
+      - "scripts/**"
+      - "package*.json"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/hugo.yml"
+      - "vercel.json"
 
   # Allows you to run this workflow manually from the Actions tab
   workflow_dispatch:
