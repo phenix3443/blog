@@ -47,7 +47,7 @@ test('新稳定版创建包含版本、发布说明和更新文件的 Issue', as
   assert.match(created[0].body, /hugo-release:0\.171\.0/);
   assert.match(created[0].body, /0\.170\.1/);
   assert.match(created[0].body, /https:\/\/github.com\/gohugoio\/hugo\/releases\/tag\/v0\.171\.0/);
-  assert.match(created[0].body, /vercel\.json/);
+  assert.match(created[0].body, /\.hugo-version/);
 });
 
 for (const latest of ['v0.170.1', 'v0.170.0', 'v0.99.9']) {
