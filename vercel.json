@@ -1,9 +1,0 @@
-{
-  "buildCommand": "PATH=$PWD:$PWD/go/bin:$PATH npm run build -- --enableGitInfo=false",
-  "outputDirectory": "public",
-  "installCommand": "npm ci --include=dev && curl -fL https://go.dev/dl/go1.21.0.linux-amd64.tar.gz | tar -xz && curl -fL https://github.com/gohugoio/hugo/releases/download/v0.170.1/hugo_0.170.1_linux-amd64.tar.gz | tar -xz && PATH=$PWD/go/bin:$PATH ./hugo mod vendor",
-  "framework": null,
-  "env": {
-    "HUGO_VERSION": "0.170.1"
-  }
-}

@@ -1,6 +1,6 @@
 # 项目说明
 
-这是使用 FixIt 的 Hugo 中文技术博客。开发与检查命令见 `README.md`；Vercel 发布前读取 `VERCEL_DEPLOY.md`。
+这是使用 FixIt 的 Hugo 中文技术博客。开发、检查和 GitHub Pages 发布流程见 `README.md`。
 
 - 默认配置位于 `config/_default/`，文章位于 `content/posts/`。
 - 使用 Hugo 0.170.1 和 `go.mod` 固定的 FixIt 版本，保持文章 slug 和既有路径。
