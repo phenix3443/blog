@@ -27,7 +27,7 @@ brew install minikube
 
 ### 启动集群
 
-由于国内网络原因，无法下载相关的镜像，官方给出了[解决办法](https://minikube.sigs.k8s.io/docs/faq/#i-am-in-china-and-i-encounter-errors-when-trying-to-start-minikube-what-should-i-do)(`minikube start --image-mirror-country='cn'`)不可以用。
+由于国内网络原因，无法下载相关的镜像，官方给出了[解决办法](https://minikube.sigs.k8s.io/docs/faq/#i-am-in-china-and-i-encounter-errors-when-trying-to-start-minikube-what-should-i-do)（`minikube start --image-mirror-country='cn'`）不可以用。
 
 ![cn image failed](images/cn-failed.png)
 
@@ -41,7 +41,7 @@ minikube start
 
 {{< gist phenix3443 c3a7dd5d71a109eef5d847565cd75cbe >}}
 
-该命令会在 kubectl 的配置文件(`${HOME}/.kube/config`)中添加 minikube 相关的信息，并将 current-context 设置为 minikube，这样后续的 kubectl 命令才可以直接操作 minikube 集群。
+该命令会在 kubectl 的配置文件（`${HOME}/.kube/config`）中添加 minikube 相关的信息，并将 current-context 设置为 minikube，这样后续的 kubectl 命令才可以直接操作 minikube 集群。
 
 {{< gist phenix3443 8ae2e396ab86859bc7202ccd9d52cf92 >}}
 

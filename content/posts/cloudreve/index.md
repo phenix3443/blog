@@ -33,7 +33,7 @@ tags: ["cloudreve", "cloud-drive", "webdav", "wopi", "onlyoffice", "collabora"]
 
 ## wopi
 
-cloudreve 中关于[文档预览/编辑的相关说明](https://docs.cloudreve.org/use/wopi)，这里有个坑：如果 cloudreve 开启了 HTTPS ，那么 WOPI 服务也要使用 HTTPS，否则浏览器(Firefox/chrome) 会由于[Mixed Content](https://support.mozilla.org/en-US/kb/mixed-content-blocking-firefox)风险阻止 WOPI 服务。
+cloudreve 中关于[文档预览/编辑的相关说明](https://docs.cloudreve.org/use/wopi)，这里有个坑：如果 cloudreve 开启了 HTTPS ，那么 WOPI 服务也要使用 HTTPS，否则浏览器（Firefox/chrome）会由于[Mixed Content](https://support.mozilla.org/en-US/kb/mixed-content-blocking-firefox)风险阻止 WOPI 服务。
 
 由于 Cloudreve 服务域名是 Cloudflare 代理的，自动生成了 SSL 证书，但是 WOPI 服务是自己部署在 GCP 上的，域名使用的阿里云进行配置和 DNS 解析，只能自己申请 SSL 证书，好消息是阿里云提供[一年免费的证书服务](https://help.aliyun.com/document_detail/156645.html)。
 

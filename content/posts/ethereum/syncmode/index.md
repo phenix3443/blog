@@ -15,7 +15,7 @@ tags: ["ethereum", "geth", "sync", "snap-sync"]
 
 更详细信息参考 [官方文档](https://geth.ethereum.org/docs/interface/sync-modes)。
 
-## 同步模式(sync-modes)
+## 同步模式（sync-modes）
 
 同步（sync）是 Geth 赶上最新的以太坊区块和当前全局状态的过程。同步 Geth 节点的方法有多种，它们的速度、存储要求和信任假设各不相同。现在以太坊使用基于权益证明的共识，Geth 需要一个共识客户端来同步。
 
@@ -25,11 +25,11 @@ tags: ["ethereum", "geth", "sync", "snap-sync"]
 
 #### 快照同步（snap）（默认）
 
-快照同步的节点在内存中保存最近的 128 个块状态(`block state`)，因此该范围内的事务总是快速访问。但是，快照同步仅从相对较新的块开始处理（与完整节点的创世相反）。在初始同步块和最近的 128 个块之间，节点存储偶尔的检查点(`checkpoint`)，可用于即时重建状态。这意味着事务可以追溯到用于初始同步的块。跟踪单个事务需要重新执行同一块中的所有先前事务以及所有先前块中的所有先前存储的快照(`snapshot`)。因此，快照同步的节点是完整节点，唯一的区别是初始同步需要一个检查点块来同步，而不是从创世开始一直独立验证链。然后，快照同步仅验证工作量证明和祖先-子块进展(`ancestor-child block progression`)，并假设状态转换是正确的，而不是重新执行每个块中的事务来验证状态更改。快照同步比逐块同步快得多。启动节点时通过`--syncmode snap` 来开启 snap sync。
+快照同步的节点在内存中保存最近的 128 个块状态（`block state`），因此该范围内的事务总是快速访问。但是，快照同步仅从相对较新的块开始处理（与完整节点的创世相反）。在初始同步块和最近的 128 个块之间，节点存储偶尔的检查点（`checkpoint`），可用于即时重建状态。这意味着事务可以追溯到用于初始同步的块。跟踪单个事务需要重新执行同一块中的所有先前事务以及所有先前块中的所有先前存储的快照（`snapshot`）。因此，快照同步的节点是完整节点，唯一的区别是初始同步需要一个检查点块来同步，而不是从创世开始一直独立验证链。然后，快照同步仅验证工作量证明和祖先-子块进展（`ancestor-child block progression`），并假设状态转换是正确的，而不是重新执行每个块中的事务来验证状态更改。快照同步比逐块同步快得多。启动节点时通过`--syncmode snap` 来开启 snap sync。
 
-快照同步首先下载一部分区块头部(`block header`)。一旦验证了区块头部，就会下载这些块的`body`和收据(`receipt`)。同时，Geth 也同步开始状态同步(`state-sync`)。在状态同步中，Geth 首先下载每个块的状态树的叶子，没有中间节点(`intermediate nodes`)以及范围证明(`range proof`?什么是范围证明)。然后在本地重新生成状态树(`state trie`)。状态下载是快照同步中完成时间最长的部分，可以使用日志消息中的 ETA 值监控进度。但是，区块链也在同时进步，使部分再生状态数据失效。这意味着还需要有一个修复状态错误的“修复”阶段(`healing phase`)。无法监视状态修复的进度，因为在当前状态已经重新生成之前无法知道错误的程度。
+快照同步首先下载一部分区块头部（`block header`）。一旦验证了区块头部，就会下载这些块的`body`和收据（`receipt`）。同时，Geth 也同步开始状态同步（`state-sync`）。在状态同步中，Geth 首先下载每个块的状态树的叶子，没有中间节点（`intermediate nodes`）以及范围证明（`range proof`？什么是范围证明）。然后在本地重新生成状态树（`state trie`）。状态下载是快照同步中完成时间最长的部分，可以使用日志消息中的 ETA 值监控进度。但是，区块链也在同时进步，使部分再生状态数据失效。这意味着还需要有一个修复状态错误的“修复”阶段（`healing phase`）。无法监视状态修复的进度，因为在当前状态已经重新生成之前无法知道错误的程度。
 
-Geth 在状态修复期间定期报告`Syncing, state heal in progress`,这会通知用户状态修复尚未完成。也可以使用`eth.syncing`确认这一点：如果此命令返回 false，则节点处于同步状态。如果它返回 false 以外的任何内容，则同步仍在进行中。
+Geth 在状态修复期间定期报告`Syncing, state heal in progress`，这会通知用户状态修复尚未完成。也可以使用`eth.syncing`确认这一点：如果此命令返回 false，则节点处于同步状态。如果它返回 false 以外的任何内容，则同步仍在进行中。
 
 ```html
 # this log message indicates that state healing is still in progress INFO
@@ -93,7 +93,7 @@ syncing has not finished eth.syncing >> false
 
 或者，共识客户端可以从一个受信任的来源获取一个检查点，该来源提供一个要同步的目标状态，然后切换到完全同步并依次验证每个块。在这种模式下，节点相信检查点是正确的。这个检查点有很多可能的来源——黄金标准是从另一个值得信赖的朋友带外获取它，但它也可能来自区块浏览器或[公共 API/Web 应用程序](https://eth-clients.github.io/checkpoint-sync-endpoints/)。
 
-有关更多详细信息，请参阅有关[同步](https://geth.ethereum.org/docs/interface/sync-modes.md)(todo:原文链接已经失效)的页面。有关故障排除，请参阅[控制台日志消息页面](https://geth.ethereum.org/docs/interface/logs.md)(todo:原文链接已经失效)上的同步部分。
+有关更多详细信息，请参阅有关[同步](https://geth.ethereum.org/docs/interface/sync-modes.md)（todo：原文链接已经失效）的页面。有关故障排除，请参阅[控制台日志消息页面](https://geth.ethereum.org/docs/interface/logs.md)（todo：原文链接已经失效）上的同步部分。
 
 请注意，目前无法在权益证明以太坊上使用 Geth 轻节点作为执行客户端。
 

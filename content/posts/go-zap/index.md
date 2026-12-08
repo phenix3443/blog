@@ -66,7 +66,7 @@ sugar.Infof("failed to fetch URL: %s", "http://example.com")
 
 sugaredLoger 对于每个日志级别，它公开了三种方法：
 
-- 用于松散类型的结构化日志记录，例如`Infow`(结构化上下文中的“info with”）
+- 用于松散类型的结构化日志记录，例如`Infow`（结构化上下文中的“info with”）
 - 用于`println`样式格式化，例如`Info`
 - 用于`printf`样式格式化，例如`Infof`
 
@@ -97,7 +97,7 @@ plain := sugar.Desugar()
 
 zap 提供的预设适用于小型项目，但是大型项目和组织自然需要更多的自定义设置。可以通过`Config`定制 logger，参见[BasicConfiguration](https://pkg.go.dev/go.uber.org/zap#example-package-BasicConfiguration)
 
-更特殊的配置(输出的日志文件自动拆分，将日志发送到消息队列等) 需要直接使用`zapcore`。 示例代码参考 [AdvancedConfiguration](https://pkg.go.dev/go.uber.org/zap#example-package-AdvancedConfiguration) 。
+更特殊的配置（输出的日志文件自动拆分，将日志发送到消息队列等）需要直接使用`zapcore`。 示例代码参考 [AdvancedConfiguration](https://pkg.go.dev/go.uber.org/zap#example-package-AdvancedConfiguration) 。
 
 ## 动态调整日志级别
 

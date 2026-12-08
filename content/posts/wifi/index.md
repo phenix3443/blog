@@ -46,17 +46,17 @@ tags: ["ubuntu", "wifi", "wpa"]
 
 ### 连接无密码/WEP 加密网络
 
-如果所连接的网络没有加密, 则可以轻松地直接连接：
+如果所连接的网络没有加密，则可以轻松地直接连接：
 
 `sudo iw dev wlan0 connect <SSID>`
 
-如果网络是用较低级的协议, WEP 加密的, 则也比较容易：
+如果网络是用较低级的协议，WEP 加密的，则也比较容易：
 
 `sudo iw dev wlan0 connect <SSID> key 0:<WEP 密钥>`
 
 ### 连接 WPA/WPA2 加密网络
 
-如果网络使用的是 WPA/WPA2 协议, 就需要使用[wpa_supplicant](https://wiki.archlinuxcn.org/zh-hans/Wpa_supplicant)。过程如下：
+如果网络使用的是 WPA/WPA2 协议，就需要使用[wpa_supplicant](https://wiki.archlinuxcn.org/zh-hans/Wpa_supplicant)。过程如下：
 
 - 安装： `sudo apt install wpasupplicant`
 - 设置配置文件： `sudo vim /etc/wpa_supplicant/wpa_supplicant-wlan0.conf`，内容如下：

@@ -15,7 +15,7 @@ tags: ["github", "git", "ssh", "multi-account"]
 - 个人账户对应的仓库是 personal_repo
 - 组织账户对应的仓库是 organization_resp
 
-最终目的: 自动识别对应仓库的用户身份，并正确的 pull & push 仓库代码。
+最终目的：自动识别对应仓库的用户身份，并正确的 pull & push 仓库代码。
 
 注意，本文中带有大括号符号是需要自行命名替换的变量或者文件。
 

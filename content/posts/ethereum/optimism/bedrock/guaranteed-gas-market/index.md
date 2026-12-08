@@ -16,7 +16,7 @@ tags: ["optimism", "bedrock", "gas-fee"]
 
 [deposited transaction](https://github.com/ethereum-optimism/optimism/blob/develop/specs/glossary.md#deposited-transaction) 是在 L1 上发起的 L2 上的交易。它们在 L2 上使用的 gas 是通过在 L1 上 gas 燃烧或直接付款购买的。我们维持一个费用市场，并对单个 L1 区块中所有 deposit 提供的 gas 量设置硬上限。
 
-提供给 deposited transaction 的 gas 有时被称为“guaranteed gas ”。提供给存入交易的 gas 是独一无二的，因为它不可退还。它无法退款，因为它有时是通过燃烧 gas 支付的(todo:这里是什么逻辑？)，并且可能没有任何 ETH 可以退款。
+提供给 deposited transaction 的 gas 有时被称为“guaranteed gas ”。提供给存入交易的 gas 是独一无二的，因为它不可退还。它无法退款，因为它有时是通过燃烧 gas 支付的（todo：这里是什么逻辑？），并且可能没有任何 ETH 可以退款。
 
 guaranteed gas 由 gas stipend 和用户想要购买（在 L1 上）的任何 guaranteed gas 组成。
 

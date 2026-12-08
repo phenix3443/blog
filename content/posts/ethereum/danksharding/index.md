@@ -42,7 +42,7 @@ rollup 在 data blob 中发布他们执行的交易，还公布了对数据的�
 
 ### 什么是 KZG？
 
-KZG 是 `Kate-Zaverucha-Goldberg` 的缩写--这是三个 [原始作者](https://link.springer.com/chapter/10.1007/978-3-642-17373-8_11) 的名字，他们的方案将一团数据简化为一个小的 [加密 "承诺 (commitment)"](https://dankradfeist.de/ethereum/2020/06/16/kate-polynomial-commitments.html)。rollup 提交的 data blobs 必须经过验证，以确保 rollup 没有发生错误行为。这涉及到验证者重新执行 blob 中的交易，以检查承诺是否有效。这在概念上与执行客户端在一层使用 Merkle 证明检查 Ethereum 交易有效性的方式相同。KZG 是一种替代性证明，它将多项式方程与数据拟合。承诺人在一些秘密数据点上计算该多项式。验证者将在数据拟合相同的多项式，并在相同的数值上计算，检查结果是否相同。这是一种验证数据的方式，与一些 rollup 和最终以太坊协议的其他部分所使用的零知识技术兼容。
+KZG 是 `Kate-Zaverucha-Goldberg` 的缩写--这是三个 [原始作者](https://link.springer.com/chapter/10.1007/978-3-642-17373-8_11) 的名字，他们的方案将一团数据简化为一个小的 [加密“承诺 (commitment)”](https://dankradfeist.de/ethereum/2020/06/16/kate-polynomial-commitments.html)。rollup 提交的 data blobs 必须经过验证，以确保 rollup 没有发生错误行为。这涉及到验证者重新执行 blob 中的交易，以检查承诺是否有效。这在概念上与执行客户端在一层使用 Merkle 证明检查 Ethereum 交易有效性的方式相同。KZG 是一种替代性证明，它将多项式方程与数据拟合。承诺人在一些秘密数据点上计算该多项式。验证者将在数据拟合相同的多项式，并在相同的数值上计算，检查结果是否相同。这是一种验证数据的方式，与一些 rollup 和最终以太坊协议的其他部分所使用的零知识技术兼容。
 
 更多信息参考 [多项式承诺]({{< ref "posts/kzg" >}})
 
@@ -52,19 +52,19 @@ KZG 是 `Kate-Zaverucha-Goldberg` 的缩写--这是三个 [原始作者](https:/
 
 ### KZG Ceremony 的随机数是用来做什么的？
 
-当一个 rollup 在 blob 中发布数据时，他们提供了一个链上 "承诺"。这个承诺是在某些点上对数据进行多项式拟合计算的结果。这些点是由 KZG Ceremony 中生成的随机数定义的。然后，证明者 (Provers) 可以在相同的点上计算多项式，以验证数据--如果他们得出相同的值，那么数据就是正确的。
+当一个 rollup 在 blob 中发布数据时，他们提供了一个链上“承诺”。这个承诺是在某些点上对数据进行多项式拟合计算的结果。这些点是由 KZG Ceremony 中生成的随机数定义的。然后，证明者 (Provers) 可以在相同的点上计算多项式，以验证数据--如果他们得出相同的值，那么数据就是正确的。
 
 ### 为什么 KZG 的随机数据必须秘密的？
 
-如果有人知道用于承诺的随机位置，他们很容易产生一个新的多项式，在这些特定的点上进行拟合（即“碰撞”）。这意味着他们可以从 blob 中添加或删除数据，并仍然提供一个有效的证明。为了防止这种情况，承诺者并没有给证明者实际的秘密位置，而是用椭圆曲线将位置包裹在一个加密的 "黑盒子 "中。这些有效地扰乱了数值，使原始数值不能被反向工程，但通过一些巧妙的代数，证明者和验证者仍然可以在他们所代表的点上计算多项式。
+如果有人知道用于承诺的随机位置，他们很容易产生一个新的多项式，在这些特定的点上进行拟合（即“碰撞”）。这意味着他们可以从 blob 中添加或删除数据，并仍然提供一个有效的证明。为了防止这种情况，承诺者并没有给证明者实际的秘密位置，而是用椭圆曲线将位置包裹在一个加密的“黑盒子”中。这些有效地扰乱了数值，使原始数值不能被反向工程，但通过一些巧妙的代数，证明者和验证者仍然可以在他们所代表的点上计算多项式。
 
-无论是 Danksharding 还是 Proto-Danksharding 都没有遵循传统的 "分片 (sharding)" 模式（将区块链分成多个部分）。分片链 (Shared chains) 不再是路线图的一部分。相反，Danksharding 使用跨 blob 的分布式数据采样来扩展 Ethereum。这在实现上要简单得多。这种模式有时被称为 "数据分储 (data-sharding)"。
+无论是 Danksharding 还是 Proto-Danksharding 都没有遵循传统的“分片 (sharding)”模式（将区块链分成多个部分）。分片链 (Shared chains) 不再是路线图的一部分。相反，Danksharding 使用跨 blob 的分布式数据采样来扩展 Ethereum。这在实现上要简单得多。这种模式有时被称为“数据分储 (data-sharding)”。
 
 ## Danksharding
 
 Danksharding 是 rollup 扩容的全部实现，Proto-Danksharding 只是第一步。Danksharding 将在以太坊上带来大量的空间，供 rollup 存放其压缩的交易数据。这意味着以太坊将能够轻松地支持数百个单独的 rollup，并使每秒数百万次的交易成为现实。
 
-其工作方式是将附加在区块上的 Blobs 从 Proto-Danksharding 的 1 个扩大到 Danksharding 完整的的 64 个。其余所需的变化都是对共识客户端操作方式的更新，以使它们能够处理新的大块。这些变化中有几个已经在路线图上，用于其他独立于“Danksharding”的目的。例如，Danksharding 要求“proposer-builder separation(PBS)”已经实现，该升级将构建块和提出块的任务在不同的验证器之间分开。同样，数据可用性抽样 ( data availability sampling ) 也是 Danksharding 所需要的，但它也是开发不储存太多历史数据的非常轻量级客户端，也就是"无状态客户端 (stateless clients)"，所需要的。
+其工作方式是将附加在区块上的 Blobs 从 Proto-Danksharding 的 1 个扩大到 Danksharding 完整的的 64 个。其余所需的变化都是对共识客户端操作方式的更新，以使它们能够处理新的大块。这些变化中有几个已经在路线图上，用于其他独立于“Danksharding”的目的。例如，Danksharding 要求“proposer-builder separation(PBS)”已经实现，该升级将构建块和提出块的任务在不同的验证器之间分开。同样，数据可用性抽样 ( data availability sampling ) 也是 Danksharding 所需要的，但它也是开发不储存太多历史数据的非常轻量级客户端，也就是“无状态客户端 (stateless clients)”，所需要的。
 
 ### proposer
 
@@ -86,7 +86,7 @@ Builders（数据生成者）是一种新角色，它会聚合所有以太坊 L1
 
 ### 目前的进展
 
-完整的 “Danksharding” 还需要几年时间。然而，"Proto-Danksharding"应该会比较快地到来。在撰写本报告时（2023 年 2 月），KZG ceremony 仍在进行，迄今已吸引了超过 50,000 名贡献者。Proto-Danksharding 的 [EIP](https://eips.ethereum.org/EIPS/eip-4844) 已经成熟，规范已经达成一致，已经实现了看了护短原型，目前正在进行测试，为生产做好准备。下一步是在公共测试网上实施这些变化。可以使用 [EIP 4844 准备情况检查表](https://github.com/ethereum/pm/blob/master/Breakout-Room/4844-readiness-checklist.md#client-implementation-status) 来了解最新情况。
+完整的 “Danksharding” 还需要几年时间。然而，“Proto-Danksharding”应该会比较快地到来。在撰写本报告时（2023 年 2 月），KZG ceremony 仍在进行，迄今已吸引了超过 50,000 名贡献者。Proto-Danksharding 的 [EIP](https://eips.ethereum.org/EIPS/eip-4844) 已经成熟，规范已经达成一致，已经实现了看了护短原型，目前正在进行测试，为生产做好准备。下一步是在公共测试网上实施这些变化。可以使用 [EIP 4844 准备情况检查表](https://github.com/ethereum/pm/blob/master/Breakout-Room/4844-readiness-checklist.md#client-implementation-status) 来了解最新情况。
 
 ## 延伸阅读
 

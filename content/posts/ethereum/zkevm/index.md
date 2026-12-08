@@ -228,7 +228,7 @@ AppliedZKP ZKEVM 的 ZKEVM 利用总线映射来连接状态证明和 EVM 证明
 
 ### Polygon ZKEVM
 
-Polygon Hermez 是一个配备了兼容 EVM 的 ZKEVM 的 [Polygon ZK-rollup](https://www.alchemy.com/overviews/polygon-ZK-Rollup)，旨在支持 EVM 兼容性。为了实现这一点，EVM 字节码被编译成"微操作码"，并在 uVM 中执行——这是一个使用 SNARK 和 STARK 证明来验证程序执行正确性的虚拟机。
+Polygon Hermez 是一个配备了兼容 EVM 的 ZKEVM 的 [Polygon ZK-rollup](https://www.alchemy.com/overviews/polygon-ZK-Rollup)，旨在支持 EVM 兼容性。为了实现这一点，EVM 字节码被编译成“微操作码”，并在 uVM 中执行——这是一个使用 SNARK 和 STARK 证明来验证程序执行正确性的虚拟机。
 
 将两种证明类型结合的决定是战略性的。STARK（可扩展透明知识论证）证明的生成速度更快，但 SNARK（简洁非交互式知识论证）证明更小，且在以太坊上验证的成本更低。
 
