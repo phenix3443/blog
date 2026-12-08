@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1480" viewBox="0 0 800 1480" role="img" aria-labelledby="title desc">
+  <title id="title">iOS 应用上架全流程</title>
+  <desc id="desc">从开发、签名与真机测试开始，具备正式分发会员资格后，建立应用记录并上传匹配的构建，等待处理。TestFlight 是可选测试分支。商店资料及审核访问条件可以提前并行准备，与选定构建汇合后，加入待审提交并真正提交审核。审核通过后按发布选项发布，最后核对目标地区可下载。测试或审核发现问题时返回修改。</desc>
+  <defs>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse"><path d="M32 0H0V32" fill="none" stroke="#1e293b" stroke-width="0.5"/></pattern>
+    <marker id="arrow" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#94a3b8"/></marker>
+    <marker id="return" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#fb7185"/></marker>
+    <style>
+      text{font-family:"Noto Sans CJK SC","Microsoft YaHei","PingFang SC",sans-serif;fill:#f1f5f9}
+      .heading{font-size:24px;font-weight:700}.note{font-size:19px;fill:#cbd5e1}.small{font-size:18px;fill:#cbd5e1}
+      .flow{fill:none;stroke:#94a3b8;stroke-width:2;marker-end:url(#arrow)}
+      .back{fill:none;stroke:#fb7185;stroke-width:2;stroke-dasharray:7 6;marker-end:url(#return)}
+      .box{fill:#0f172a;stroke-width:2;rx:12}
+    </style>
+  </defs>
+  <rect width="800" height="1480" rx="20" fill="#020617"/>
+  <rect width="800" height="1480" rx="20" fill="url(#grid)"/>
+  <text x="40" y="48" font-size="30" font-weight="700">从本地运行，到用户公开下载</text>
+  <text x="40" y="82" class="note">常规 App Store 发布 · 箭头表示依赖，不是逐屏操作</text>
+
+  <g class="flow">
+    <path d="M80 185H60V410H180V440"/>
+    <path d="M290 380V440"/>
+    <path d="M290 560V800"/>
+    <path d="M500 500H655V580" stroke-dasharray="7 6"/>
+    <path d="M655 700V850H500" stroke-dasharray="7 6"/>
+    <path d="M760 340H780V880H500"/>
+    <path d="M290 900V960"/>
+    <path d="M290 1060V1120"/>
+    <path d="M290 1220V1280"/>
+  </g>
+  <path class="back" d="M550 640H525V160H500"/>
+  <path class="back" d="M80 1010H28V160H80"/>
+  <path class="back" d="M28 850H80"/>
+  <text x="80" y="240" class="small">开发与应用记录可并行，在上传前汇合</text>
+  <text x="550" y="990" class="heading">审核反馈</text>
+  <text x="550" y="1025" class="note">改应用或补齐资料</text>
+  <text x="550" y="1057" class="note">再按需提交</text>
+
+  <rect class="box" x="80" y="110" width="420" height="100" stroke="#22d3ee"/>
+  <text class="heading" x="105" y="151">开发、签名与真机测试</text>
+  <text class="note" x="105" y="185">产物：能继续验证的开发构建</text>
+
+  <rect class="box" x="80" y="260" width="420" height="120" stroke="#a78bfa"/>
+  <text class="heading" x="105" y="300">建立 App Store Connect 记录</text>
+  <text class="note" x="105" y="334">正式分发需所属团队具备会员资格</text>
+  <text class="note" x="105" y="362">工程与应用记录的 Bundle ID 匹配</text>
+
+  <rect class="box" x="550" y="260" width="210" height="160" stroke="#fbbf24"/>
+  <text class="heading" x="570" y="298">并行准备</text>
+  <text class="note" x="570" y="334">截图、商店介绍</text>
+  <text class="note" x="570" y="365">隐私说明与链接</text>
+  <text class="note" x="570" y="396">审核访问条件</text>
+
+  <rect class="box" x="80" y="440" width="420" height="120" stroke="#a78bfa"/>
+  <text class="heading" x="105" y="480">上传构建，等待 Apple 处理</text>
+  <text class="note" x="105" y="515">版本号与构建号用于关联、区分产物</text>
+  <text class="note" x="105" y="544">上传成功 ≠ 已提交审核</text>
+
+  <rect class="box" x="550" y="580" width="210" height="120" stroke="#22d3ee" stroke-dasharray="7 6"/>
+  <text class="heading" x="570" y="616">TestFlight</text>
+  <text class="note" x="570" y="649">可选：邀请试用</text>
+  <text class="small" x="570" y="680">Beta 审核 ≠ 正式审核</text>
+  <text class="small" x="550" y="458">测试有问题，返回修改</text>
+  <text class="note" x="310" y="739">可不经过 TestFlight</text>
+
+  <rect class="box" x="80" y="800" width="420" height="100" stroke="#34d399"/>
+  <text class="heading" x="105" y="840">选定构建，与资料汇合</text>
+  <text class="note" x="105" y="875">产物：可正式提交的完整版本</text>
+
+  <rect class="box" x="80" y="960" width="420" height="100" stroke="#fb7185"/>
+  <text class="heading" x="105" y="1000">加入待审提交 → 真正提交审核</text>
+  <text class="note" x="105" y="1035">只点 Add for Review 还没交给审核团队</text>
+
+  <rect class="box" x="80" y="1120" width="420" height="100" stroke="#fbbf24"/>
+  <text class="heading" x="105" y="1160">审核通过 → 按发布选项发布</text>
+  <text class="note" x="105" y="1195">手动、自动，或不早于指定时间自动发布</text>
+
+  <rect class="box" x="80" y="1280" width="420" height="100" stroke="#34d399"/>
+  <text class="heading" x="105" y="1320">核对目标地区可下载</text>
+  <text class="note" x="105" y="1355">审核通过 ≠ 全球立即可下载</text>
+
+  <path d="M80 1420H120" class="flow"/>
+  <text x="134" y="1427" class="small">主流程</text>
+  <path d="M260 1420H300" class="flow" stroke-dasharray="7 6"/>
+  <text x="314" y="1427" class="small">可选分支</text>
+  <path d="M480 1420H520" class="back"/>
+  <text x="534" y="1427" class="small">反馈返回修改</text>
+  <text x="80" y="1460" class="small">流程概念示意；不承诺审核时长、通过结果或准点上线。</text>
+</svg>
