@@ -78,6 +78,10 @@ app:
   svg_favicon: /images/logo.webp
   mask_color: ""
 
+appearance:
+  # CJK Quotes 只包含中文弯引号，定义在 assets/scss/custom.scss；其余沿用 FixIt 默认字体栈。
+  global_font_family: "CJK Quotes, system-ui, -apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei UI, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, Helvetica, Arial, sans-serif"
+
 summary_plainify: true
 contribution:
   enable: true
