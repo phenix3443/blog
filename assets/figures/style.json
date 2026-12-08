@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "palette": {
+    "background": "#f5f5f5",
+    "box": "#ffffff",
+    "line": "#4f5d75",
+    "text": "#2d3142",
+    "muted": "#7a8399",
+    "accent": "#eb6c36",
+    "accent_fill": "#f3e9e5",
+    "terminal_fill": "#e4e5e8",
+    "divider": "#e1e1e3"
+  },
+  "font": {
+    "family": "PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif",
+    "mono_family": "JetBrains Mono, SFMono-Regular, Menlo, Consolas, Noto Sans Mono CJK SC, monospace",
+    "title_size": 28,
+    "body_size": 22,
+    "label_size": 18,
+    "title_weight": 600,
+    "body_weight": 400
+  },
+  "stroke": {
+    "width": 2,
+    "accent_width": 2.5,
+    "arrow_size": 10
+  },
+  "radius": 10,
+  "legend": {
+    "position": "bottom",
+    "title": "图例",
+    "min_items": 2,
+    "max_items": 5
+  },
+  "export": {
+    "width": 1100,
+    "png_scale": 2,
+    "padding": 48
+  }
+}
