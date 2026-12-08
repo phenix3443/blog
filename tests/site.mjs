@@ -76,6 +76,16 @@ try {
     }
   }
 
+  await page.goto(base + '/posts/ethereum/uniswap/v2/uniswap-v2-overview/', { waitUntil: 'networkidle' });
+  const figure = page.locator('#content figure.post-figure').filter({ has: page.locator('img[src*="xyz"]') });
+  assert.equal(await figure.count(), 1, '单独成段的图片应渲染为 figure');
+  const offsets = await figure.locator('img').evaluate(img => {
+    const box = img.getBoundingClientRect();
+    const column = document.querySelector('#content').getBoundingClientRect();
+    return [box.left - column.left, column.right - box.right];
+  });
+  assert.ok(offsets[0] > 0 && Math.abs(offsets[0] - offsets[1]) <= 1, `图片应居中：${offsets}`);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base, { waitUntil: 'networkidle' });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '手机页面不应横向溢出');
@@ -109,7 +119,7 @@ try {
   assert.equal(counterLoads, 2, '每页只加载一次计数服务');
   await statsContext.close();
   assert.deepEqual(errors, []);
-  console.log(`首页、搜索、主题切换、归档、分类、标签、关于、公式、手机导航及六项访问统计集成检查通过。截图：${screenshots}`);
+  console.log(`首页、搜索、主题切换、归档、分类、标签、关于、公式、配图居中、手机导航及六项访问统计集成检查通过。截图：${screenshots}`);
 } finally {
   await browser?.close();
   server.kill();

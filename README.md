@@ -48,6 +48,8 @@ hugo server -D
 - `make build-fixit`：使用主站配置构建可选子域名，通过 `--baseURL` 覆盖地址。
 - `archetypes/default.md`：新文章模板。
 - `layouts/shortcodes/gist.html`：保留的自定义短代码。
+- `layouts/_markup/render-image.html`：单独成段的图片渲染为居中的 `<figure>`，标题作图注，缺替代文字时构建失败。
+- `assets/figures/style.json`：文章配图的配色、字体和导出尺寸，规范与检查规则见 `docs/figures.md`。
 
 ```bash
 hugo new content posts/post-name/index.md

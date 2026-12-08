@@ -95,3 +95,33 @@
   min-inline-size: 2.25rem;
   justify-content: center;
 }
+
+// 文章配图，规范见 docs/figures.md。
+#content .post-figure {
+  margin: 1.5rem auto;
+  text-align: center;
+
+  img {
+    display: block;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    block-size: auto;
+    margin-inline: auto;
+    border-radius: 0.5rem;
+  }
+
+  img[src$=".svg"] { inline-size: 100%; }
+
+  .image-caption {
+    display: block;
+    max-inline-size: 100%;
+    margin-block-start: 0.5rem;
+    padding: 0;
+    color: var(--fi-global-font-secondary-color);
+    font-size: 0.875rem;
+  }
+}
+
+[data-theme-mode="dark"] #content .post-figure img {
+  border: 1px solid var(--fi-global-border-color);
+}
