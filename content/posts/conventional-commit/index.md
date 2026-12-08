@@ -44,7 +44,7 @@ commit 包含以下结构元素：
 
 可以提供除 `BREAKING CHANGE: <description>` 以外的脚注，并遵循类似于 [git trailer format](https://git-scm.com/docs/git-interpret-trailers) 约定。
 
-规范并未强制规定额外的类型（type），而且类型在语义版本控制（Semantic Versioning）中也没有隐含效果（除非它们包含了 "重大变更"（BREAKING CHANGE））。为了提供额外的上下文信息，可以为提交的类型提供一个范围（scope），该范围包含在括号中，例如：`feat(parser): add ability to parse arrays`。
+规范并未强制规定额外的类型（type），而且类型在语义版本控制（Semantic Versioning）中也没有隐含效果（除非它们包含了“重大变更”（BREAKING CHANGE））。为了提供额外的上下文信息，可以为提交的类型提供一个范围（scope），该范围包含在括号中，例如：`feat(parser): add ability to parse arrays`。
 
 ## commitlint
 

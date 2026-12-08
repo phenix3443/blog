@@ -37,7 +37,7 @@ v14.21.3
 
 需要准备一个开放了 `JSON RPC API` 的以太坊节点，嫌麻烦可以去 [infura](https://infura.io) 或者类似的基础设施提供商申请一个免费的 API Key。
 
-部署合约需要一个拥有足够 ETH 余额的以太坊地址(后续简称 `deployerAddress`)，sepolia 测试网络可以打开 [pow faucet](https://sepolia-faucet.pk910.de/) 获取测试的 ETH 代币。
+部署合约需要一个拥有足够 ETH 余额的以太坊地址（后续简称 `deployerAddress`），sepolia 测试网络可以打开 [pow faucet](https://sepolia-faucet.pk910.de/) 获取测试的 ETH 代币。
 
 ### 代码仓库
 
@@ -157,7 +157,7 @@ cd -
 
 部署过程在上面的脚本中。
 
-Multicall 部署位置: 0x908c6E870161204C440469FfAC38330b283E7554
+Multicall 部署位置：0x908c6E870161204C440469FfAC38330b283E7554
 
 ### ens
 
@@ -165,7 +165,7 @@ Multicall 部署位置: 0x908c6E870161204C440469FfAC38330b283E7554
 
 这两篇文章中的部署说明有 bug，我给他们提了一个 issue：[Failed to deploy ReverseRegistrar contract](https://github.com/ensdomains/docs/issues/130)
 
-ens_register 部署位置: 0x457f57fEF8c189EB688f27A7E0674dc610810897
+ens_register 部署位置：0x457f57fEF8c189EB688f27A7E0674dc610810897
 
 ## 添加 ChainID 改动
 
@@ -299,7 +299,7 @@ development build is not optimized. To create a production build, use yarn build
 
 ### 连接钱包
 
-点击 `Connect to a wallet`，选择 `MetaMask`(需要预先安装[浏览器插件](https://metamask.io/))。注意切换钱包网络至 sepolia 测试网络，因为我们的智能合约部署在上面。
+点击 `Connect to a wallet`，选择 `MetaMask`（需要预先安装[浏览器插件](https://metamask.io/)）。注意切换钱包网络至 sepolia 测试网络，因为我们的智能合约部署在上面。
 
 ![Connect to a wallet](image/test/connect-wallet/connect-wallet.png)
 
@@ -352,7 +352,7 @@ uniswapV2 前端显示的代币列表配置在 `interface/src/constants/lists.ts
 }
 ```
 
-`tokens`  字段是一个数组类型，它负责描述代币列表包含的所有代币。我们在里面添加了一个名为 `ChainLink Token`  的代币(当然也可以添加多个代币)，符号是 `LINK`，合约地址是 `0x779877A7B0D9E8603169DdbD7836e478b4624789`(可从 [Etherscan](https://sepolia.etherscan.io/token/0x779877a7b0d9e8603169ddbd7836e478b4624789?a=0x4281ecf07378ee595c564a59048801330f3084ee) 查询到)。
+`tokens`  字段是一个数组类型，它负责描述代币列表包含的所有代币。我们在里面添加了一个名为 `ChainLink Token`  的代币（当然也可以添加多个代币），符号是 `LINK`，合约地址是 `0x779877A7B0D9E8603169DdbD7836e478b4624789`（可从 [Etherscan](https://sepolia.etherscan.io/token/0x779877a7b0d9e8603169ddbd7836e478b4624789?a=0x4281ecf07378ee595c564a59048801330f3084ee) 查询到）。
 
 请注意里面有一个 `chainId` 字段，值为 `11155111`，这是因为 sepolia 测试网络的 chainId 是 11155111，前端只有在钱包连接网络的 chainId 为 11155111 时才会显示这个代币。
 
@@ -452,7 +452,7 @@ yarn patch-package @uniswap/sdk
 yarn add --dev postinstall-postinstall
 ```
 
-这样, `yarn install` 后直接运行 `yarn patch-package` 就可将之前的 `@uniswap` module 的改动重新应用到当前 `node_modules/@uniswap` 中。
+这样，`yarn install` 后直接运行 `yarn patch-package` 就可将之前的 `@uniswap` module 的改动重新应用到当前 `node_modules/@uniswap` 中。
 
 也可以将这个过程作为 npm script 放在 package.json 中：
 

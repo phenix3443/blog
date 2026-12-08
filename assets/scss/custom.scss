@@ -1,3 +1,29 @@
+// 中西文字体共用 U+2018/2019/201C/201D，拉丁字体排在前面时引号会渲染成窄的西文引号。
+// 这里只把这四个码位交给本机中文字体，其他字符仍由 global_font_family 后面的字体渲染。
+@font-face {
+  font-family: "CJK Quotes";
+  font-weight: 400;
+  src:
+    local("PingFang SC Regular"), local("PingFangSC-Regular"), local("PingFang SC"),
+    local("Hiragino Sans GB W3"), local("HiraginoSansGB-W3"),
+    local("Noto Sans CJK SC"), local("Noto Sans CJK SC Regular"), local("NotoSansCJKsc-Regular"),
+    local("Source Han Sans SC"), local("Source Han Sans SC Regular"), local("SourceHanSansSC-Regular"),
+    local("Microsoft YaHei"), local("MicrosoftYaHei");
+  unicode-range: U+2018-2019, U+201C-201D;
+}
+
+@font-face {
+  font-family: "CJK Quotes";
+  font-weight: 700;
+  src:
+    local("PingFang SC Semibold"), local("PingFangSC-Semibold"),
+    local("Hiragino Sans GB W6"), local("HiraginoSansGB-W6"),
+    local("Noto Sans CJK SC Bold"), local("NotoSansCJKsc-Bold"),
+    local("Source Han Sans SC Bold"), local("SourceHanSansSC-Bold"),
+    local("Microsoft YaHei Bold"), local("MicrosoftYaHei-Bold");
+  unicode-range: U+2018-2019, U+201C-201D;
+}
+
 :root {
   --blog-violet: light-dark(rgb(126 115 198 / 18%), rgb(126 115 198 / 18%));
   --blog-peach: light-dark(rgb(245 184 163 / 16%), rgb(245 184 163 / 8%));

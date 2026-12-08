@@ -25,11 +25,11 @@ images: []
 
 Merkle Tree 是一种数据存储结构，可以用一个哈希值（称为 Merkle root）对大量数据进行指纹识别。通过这种结构，人们可以验证这个大型数据结构中是否存在某些值，而无需访问整个 Merkle Tree。为此，验证者需要：
 
-- Merkle root，这是 Merkle Tree 的单个 "指纹 "哈希值
+- Merkle root，这是 Merkle Tree 的单个“指纹”哈希值
 - value，这是我们要检查是否在 Merkle root 中的值
 - sibling hashes 列表，这些哈希值能让验证者重新计算 Merkle Tree 根。
 
-在 TaikoL1/TaikoL2 合约上调用 `getCrossChainBlockHash(0)` 可以获取目标链上存储的最新已知 Merkle root。通过在 "SourceChain"上使用标准 RPC 调用 eth_getProof，可以获得要验证的值/消息以及最新已知 Merkle root 的 sibling hashes。然后，您只需将它们发送给 "目的链 "上的列表中存储的最新已知块哈希值进行验证。
+在 TaikoL1/TaikoL2 合约上调用 `getCrossChainBlockHash(0)` 可以获取目标链上存储的最新已知 Merkle root。通过在“SourceChain”上使用标准 RPC 调用 eth_getProof，可以获得要验证的值/消息以及最新已知 Merkle root 的 sibling hashes。然后，您只需将它们发送给“目的链”上的列表中存储的最新已知块哈希值进行验证。
 
 验证器将利用值（Merkle Tree 中的叶子）和 sibling hashes 重新计算 Merkle root。如果计算出的 Merkle root 与目标链的区块哈希值列表（源链的区块哈希值）中存储的区块哈希值相匹配，那么我们就证明了信息是在源链上发送的，前提是目标链上存储的源链区块哈希值是正确的。
 

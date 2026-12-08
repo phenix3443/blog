@@ -232,6 +232,6 @@ anvil 也支持 fork 其他 chain 来方便测试，更多参考 [anvil Referenc
 
 ## Chisel
 
-Chisel 是 Solidity REPL（"读取-评估-打印循环 "的缩写），允许开发人员编写和测试 Solidity 代码片段。它为编写和执行 Solidity 代码提供了一个交互式环境，并为处理和调试代码提供了一套内置命令。这使它成为快速测试和试验 Solidity 代码的有用工具，而无需启动沙箱代工测试套件。
+Chisel 是 Solidity REPL（“读取-评估-打印循环”的缩写），允许开发人员编写和测试 Solidity 代码片段。它为编写和执行 Solidity 代码提供了一个交互式环境，并为处理和调试代码提供了一套内置命令。这使它成为快速测试和试验 Solidity 代码的有用工具，而无需启动沙箱代工测试套件。
 
 ## Next

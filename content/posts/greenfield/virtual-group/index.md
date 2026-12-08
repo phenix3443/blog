@@ -39,7 +39,7 @@ Local Virtual Group 关联它们对应的 Bucket，每个 Object 都需要存储
 
 ![relationship](https://docs.bnbchain.org/greenfield-docs/assets/images/12-Greenfield-VirtualGroup-c13cd82770cd4a47ffe2220ec7121683.png)
 
-为了避免 Primary SP 的所有数据在短时间内转移到一个 SP，引入了 "Family"的概念。
+为了避免 Primary SP 的所有数据在短时间内转移到一个 SP，引入了“Family”的概念。
 
 ![Group Family](https://docs.bnbchain.org/greenfield-docs/assets/images/13-Greenfield-VirtualGroupFamily-d195312db08ea552c5874f2edd25ec90.png)
 

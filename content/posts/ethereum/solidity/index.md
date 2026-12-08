@@ -106,7 +106,7 @@ npx husky add .husky/commit-msg 'npx --no -- commitlint --edit "$1"'
 - 详细的 outline。
 - 通过 [surya](https://github.com/ConsenSys/surya) 输出专门的视图，Surya 是一款用于智能合约系统的实用工具。它提供大量可视化输出和合约结构信息。它还支持以多种方式查询函数调用图，以帮助人工检查合约。
   - graph 输出调用视图。
-  - ftrace 命令输出一个树状的函数调用跟踪，该跟踪源于定义的 "CONTRACT::FUNCTION"，并遍历 "所有|内部|外部 "类型的调用。外部调用用橙色标记，内部调用不着色。
+  - ftrace 命令输出一个树状的函数调用跟踪，该跟踪源于定义的 "CONTRACT::FUNCTION"，并遍历“所有|内部|外部”类型的调用。外部调用用橙色标记，内部调用不着色。
   - uml 生成类图。该功能依赖 [PlantUML](https://plantuml.com/zh/)，macos 安装：
 
     ```shell
