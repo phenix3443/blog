@@ -250,7 +250,7 @@ ERC-20 标准要求 transfer() 和 transferFrom() 返回一个布尔值表示该
 
 Uniswap v2 针对非标准 ERC-20 代币的实现，则使用不一样的处理方法。当 transfer() 方法没有返回值时，Uniswap v2 认为它表示执行成功，而非失败。这个改动不会影响任何实现标准 ERC-20 的代币（因为他们的 transfer() 方法有返回值）。
 
-Uniswap v1 此外假设调用 transfer() 和 transferFrom() 不能触发 Uniswap 交易对合约的重入调用。某些 ERC20 代币违反了这个假设，包括支持 ERC777 协议的"hooks"的代币。为了完全支持这些代币，Uniswap v2 包含了一个“锁”，直接防止重入所有公共的修改状态的函数。这也保护防止了在快速互换（flash swaps）中从用户定义的回调函数重入，如 2.3 节所描述的那样。
+Uniswap v1 此外假设调用 transfer() 和 transferFrom() 不能触发 Uniswap 交易对合约的重入调用。某些 ERC20 代币违反了这个假设，包括支持 ERC777 协议的“hooks”的代币。为了完全支持这些代币，Uniswap v2 包含了一个“锁”，直接防止重入所有公共的修改状态的函数。这也保护防止了在快速互换（flash swaps）中从用户定义的回调函数重入，如 2.3 节所描述的那样。
 
 > 注：lock 实际上是一个 Solidity modifier，通过一个 unlock 变量控制同步锁。
 

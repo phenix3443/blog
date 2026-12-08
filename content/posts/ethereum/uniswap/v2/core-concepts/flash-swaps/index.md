@@ -15,7 +15,7 @@ tags: ["uniswap", "uniswap-v2", "flash-swap", "arbitrage"]
 
 ## 概述
 
-Uniswap 闪电互换(flash swap) 指的是`通过一个交易(原子操作)`来完成从 Uniswap 的流动性池中借出代币、使用这些代币进行某项操作并偿还这些代币这一多阶段流程。如果这个流程中的任意一阶段失败，所有状态更改都会撤销，相关代币重新回到对应的 Uniswap 流动池中。
+Uniswap 闪电互换（flash swap）指的是`通过一个交易(原子操作)`来完成从 Uniswap 的流动性池中借出代币、使用这些代币进行某项操作并偿还这些代币这一多阶段流程。如果这个流程中的任意一阶段失败，所有状态更改都会撤销，相关代币重新回到对应的 Uniswap 流动池中。
 
 ## 套利交易
 
@@ -34,7 +34,7 @@ Uniswap 闪电互换(flash swap) 指的是`通过一个交易(原子操作)`来�
 
 ### 场外交易
 
-一旦我们从 Uniswap 获得了 1 个 ETH 的临时资金，我们现在可以在 Oasis 上用这个资金换取 220 个 DAI。一旦我们收到 DAI，我们需要向 Uniswap 还款。我们已经提到，通过 getAmountIn 计算，支付 1 个 ETH 所需的金额是 200DAI。因此，在将 200 个 DAI 送回给 Uniswap 对后，你还剩下 20 个 DAI 的利润!
+一旦我们从 Uniswap 获得了 1 个 ETH 的临时资金，我们现在可以在 Oasis 上用这个资金换取 220 个 DAI。一旦我们收到 DAI，我们需要向 Uniswap 还款。我们已经提到，通过 getAmountIn 计算，支付 1 个 ETH 所需的金额是 200DAI。因此，在将 200 个 DAI 送回给 Uniswap 对后，你还剩下 20 个 DAI 的利润！
 
 ### 即时杠杆
 

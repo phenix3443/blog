@@ -23,6 +23,7 @@ build-fixit: ## 构建 FixIt 子域名
 check: ## 检查脚本、更新提醒和站点配置
 	shellcheck --severity=warning *.sh
 	python3 -m unittest discover -s tests -v
+	python3 scripts/check_cjk_punctuation.py content
 	node --check scripts/check-hugo-release.cjs
 	node --test tests/hugo-release.test.cjs
 

@@ -33,7 +33,7 @@ images: []
 
 [Package httptest](https://pkg.go.dev/net/http/httptest) 提供了用于 HTTP 测试的相关工具：
 
-- httptest.NewRequest"返回一个新的服务器接收请求，适合传递给 http.Handler 进行测试。要生成客户端 HTTP 请求，应该使用 net/http 包中的 [NewRequest](https://pkg.go.dev/net/http#NewRequest) 函数。
+- httptest.NewRequest 返回一个新的服务器接收请求，适合传递给 http.Handler 进行测试。要生成客户端 HTTP 请求，应该使用 net/http 包中的 [NewRequest](https://pkg.go.dev/net/http#NewRequest) 函数。
 - httptest.ResponseRecorder 是 http.ResponseWriter 的一个实现，它记录其变化以便在测试中进行后续检查。
 
 这两个字段配合 http.Handler 可以方便的测试 web 服务中的请求处理逻辑。

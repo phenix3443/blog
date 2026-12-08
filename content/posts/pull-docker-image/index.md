@@ -19,7 +19,7 @@ tags: ["docker", "container-image", "proxy", "container-registry"]
 
 ## 镜像加速
 
-[docker proxy](https://dockerproxy.com/)提供多平台容器镜像代理服务,支持 Docker Hub, GitHub, Google, k8s, Quay 等镜像仓库。有两种[使用方法](https://dockerproxy.com/docs)：
+[docker proxy](https://dockerproxy.com/)提供多平台容器镜像代理服务，支持 Docker Hub, GitHub, Google, k8s, Quay 等镜像仓库。有两种[使用方法](https://dockerproxy.com/docs)：
 
 - 修改 daemon.json 中的配置。缺点是只能支持 dockerHub。
 - 替换 image 地址前缀。缺点是有些使用场景（一些自动化脚本）并不能进行如此修改。

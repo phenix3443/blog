@@ -349,13 +349,13 @@ ZK rollups 将为他们的交易或状态变化数据提供两个承诺：blob �
 
 然而，点计算发生在一个有限字段内，而且只有在字段模数 (field modulus) 已知的情况下，它才会被很好地定义。智能合约可以包含一个将承诺版本映射到模数的表格，但这将不允许智能合约考虑到未来升级到一个尚不知道的模数。通过允许访问 EVM 内部的模数，可以构建智能合约，使其能够使用未来的承诺和证明，而不需要升级。
 
-为了不增加另一个预编译，我们直接从点计算预编译中返回模子和多项式 degree。然后它可以被调用者使用。这也是 "免费 "的，因为调用者可以直接忽略返回值的这一部分而不产生额外的费用--在可预见的未来仍然可以升级的系统可能会暂时使用这种途径。
+为了不增加另一个预编译，我们直接从点计算预编译中返回模子和多项式 degree。然后它可以被调用者使用。这也是“免费”的，因为调用者可以直接忽略返回值的这一部分而不产生额外的费用--在可预见的未来仍然可以升级的系统可能会暂时使用这种途径。
 
 ### Data gasprice update rule
 
 data Gas price 更新规则是为了接近公式 `data_gasprice = MIN_DATA_GASPRICE * e**(excess_data_gas / DATA_GASPRICE_UPDATE_FRACTION)`，其中 `excess_data_gas` 是相对于“目标”数量（每块 `TARGET_DATA_GAS_PER_BLOCK`），链所消耗的数据 Gas 总 “额外”数量。就像 EIP-1559 一样，这是一个自我修正的公式：随着过剩量的增加，data_gasprice 会呈指数级增长，减少使用量，最终迫使过剩量回落。
 
-每个区块的行为大致如下。如果 `N` 块消耗了 `X` 个 data Gas，那么在 `N+1` 块中，多余的 data Gas 增加了 `X-TARGET_DATA_GAS_PER_BLOCK`，因此 `N+1` 块的数据 Gas 价格按照 `e**((X - TARGET_DATA_GAS_PER_BLOCK) / DATA_GASPRICE_UPDATE_FRACTION)`增加 。因此，它与现有的 EIP-1559 有类似的效果，但更 "稳定"，因为它对相同的总使用量有相同的反应，不管它是如何分配的。
+每个区块的行为大致如下。如果 `N` 块消耗了 `X` 个 data Gas，那么在 `N+1` 块中，多余的 data Gas 增加了 `X-TARGET_DATA_GAS_PER_BLOCK`，因此 `N+1` 块的数据 Gas 价格按照 `e**((X - TARGET_DATA_GAS_PER_BLOCK) / DATA_GASPRICE_UPDATE_FRACTION)`增加 。因此，它与现有的 EIP-1559 有类似的效果，但更“稳定”，因为它对相同的总使用量有相同的反应，不管它是如何分配的。
 
 参数 `DATA_GASPRICE_UPDATE_FRACTION` 控制 blob gas 的最大变化率。它的目标是每块的最大变化率为 `e(TARGET_DATA_GAS_PER_BLOCK / DATA_GASPRICE_UPDATE_FRACTION) ≈ 1.125`。
 
