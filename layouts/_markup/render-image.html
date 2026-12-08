@@ -1,0 +1,23 @@
+{{- /* 覆盖 FixIt 同名钩子：单独成段的图都包进居中 figure；图片处理、懒加载和 lightgallery 仍交给主题的 plugin/image.html。 */ -}}
+{{- if not .PlainText -}}
+  {{- errorf "%s: 图片 %q 缺少替代文字，写成 ![描述](%s)" .Page.File.Path .Destination .Destination -}}
+{{- end -}}
+{{- $optim := slice
+  (dict "Process" "resize 800x webp" "descriptor" "800w")
+  (dict "Process" "resize 1200x webp" "descriptor" "1200w")
+  (dict "Process" "resize 1600x webp" "descriptor" "1600w")
+-}}
+{{- $lightgallery := .Page.Param "lightgallery" -}}
+{{- $linked := (eq $lightgallery "force") | or ($lightgallery | and (ne .Title "")) -}}
+{{- if .Title -}}
+  {{- $linked = ne $lightgallery false -}}
+{{- end -}}
+{{- $image := dict "Page" .Page "Src" .Destination "Alt" .PlainText "Title" .Title "Caption" .Text "Linked" $linked "Loading" "lazy" "Resources" .Page.Resources "OptimConfig" $optim | partial "plugin/image.html" -}}
+{{- if .IsBlock -}}
+<figure class="post-figure">
+  {{- $image -}}
+  {{- with .Title }}<figcaption class="image-caption">{{ . | safeHTML }}</figcaption>{{ end -}}
+</figure>
+{{- else -}}
+  {{- $image -}}
+{{- end -}}
