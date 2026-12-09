@@ -44,11 +44,11 @@ tags: ["ios", "app-store", "xcode"]
 
 刚开始接触这些文件时，不必自己手动去网页上逐个申请。打开 Xcode 的自动签名后，Xcode 会按需要帮你准备和管理证书与描述文件；把自己的 iPhone 连上电脑做开发测试时，它也会把这台设备登记进描述文件里。自动签名管到准备这些证书、描述文件和登记测试设备为止，但[苹果官方分发文档](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)里提到的创建应用记录、补齐商店资料以及正式送审，仍然要另外在 App Store Connect 完成。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived); content/posts/ios-release-roadmap/index.md -->
 
-免费 Apple 账号在自己手机上试跑时，描述文件有期限，但不是账号本身到期。Xcode 把免费账号的个人测试身份叫 Personal Team；苹果为它生成并批准描述文件，这叫“签发”，文件自签发起 7 天到期。到期后，手机上的这份应用不能再正常启动，需要用有效的新描述文件重新签名、制作并安装。你可以把 iPhone 连回电脑，在 Xcode 打开原来的应用项目，使用自动签名并重新运行到这台手机，让 Xcode 准备所需文件并安装应用。新的 7 天从新描述文件的签发时间算起；若只是用旧文件重装，到期时间不变。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; consultation cs-b618a355a896c89867390584; https://developer.apple.com/help/account/basics/about-your-developer-account/; https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices; https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles -->
+用免费 Apple 账号装到自己手机上的应用，7 天后会打不开，这并不是账号本身到期。打不开时，把手机连上 Mac，在 Xcode 里再运行一次，应用就会重新装上并重新计时。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; consultation cs-b618a355a896c89867390584; https://developer.apple.com/help/account/basics/about-your-developer-account/; https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices; https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles -->
 
 ## 同一个版本，可以有不同安装包
 
-往 App Store Connect 上传安装包时，苹果必须知道它属于哪一款应用，这靠 Bundle ID 来识别。Bundle ID 是唯一识别这款应用的编号，通常写成反过来的域名格式，比如后面例子里的 `com.example.pocketlist`。你在 Xcode 里填的 Bundle ID，必须和 App Store Connect 应用记录里登记的完全对应；两边对不上，苹果就没办法把安装包归到这款应用下。<!-- source: docs/research/ios-series-sources.md; content/posts/ios-release-roadmap/index.md; consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived) -->
+往 App Store Connect 上传安装包时，苹果必须知道它属于哪一款应用，这靠 Bundle ID 来识别。Bundle ID 是唯一识别这款应用的编号，可以照着 `com.你的名字.应用名` 来写（例如 `com.zhangsan.notes`），把其中的中文换成你自己的名字和应用名，用小写英文字母填写，中间用英文句点分隔。这个编号要全球唯一，不能与其他应用重复，提交后不能再改。你在 Xcode 里填的 Bundle ID，必须和 App Store Connect 应用记录里登记的完全对应；两边对不上，苹果就没办法把安装包归到这款应用下。<!-- source: docs/research/ios-series-sources.md; content/posts/ios-release-roadmap/index.md; consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived) -->
 
 确认是同一款应用后，还要再分清版本号和构建号。版本号给用户看，用来区分公开的产品版本；构建号则用来区分同一版本号下的不同安装包。拿虚构的教学例子“口袋清单”（Bundle ID 为 `com.example.pocketlist`）来说：第一次打包上传用版本号 `1.0.0`、构建号 `1`，改完问题重新打包，产品版本仍是 `1.0.0`，新安装包要改成构建号 `2`；等以后发布下一批新功能时，再把版本号升到 `1.1.0`。<!-- source: content/posts/ios-release-roadmap/index.md; docs/research/ios-series-sources.md -->
 
@@ -56,7 +56,7 @@ tags: ["ios", "app-store", "xcode"]
 
 ## 上传之后，还要经过哪些步骤
 
-准备对外测试或上架时，要先在 App Store Connect 建好应用记录，再从 Xcode 上传安装包。上传后，苹果系统还要处理安装包，完成后会发邮件通知。准备商店审核时，在 App Store Connect 打开这款应用的对应版本页面，找到 Build（安装包）区域，点击加号，才能从列表里选择处理好的安装包。选包只是决定这一版本送审哪份应用，之后还要准备资料并正式提交。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit -->
+准备对外测试或上架时，要先在 App Store Connect 建好应用记录，再从 Xcode 上传安装包。上传后，App Store Connect 里这一版会先显示“处理中”，期间不用操作，等处理完才能选它去测试或提交审核。准备商店审核时，在 App Store Connect 打开这款应用的对应版本页面，找到 Build（安装包）区域，点击加号，才能从列表里选择处理好的安装包。选包只是决定这一版本送审哪份应用，之后还要准备资料并正式提交。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit -->
 
 正式送审前，也可以先用 TestFlight 安排试用，它把测试者分成内部和外部两类。内部测试者是已经能用自己的账号登录你的 App Store Connect、拥有管理员或开发者等相应权限，并能访问这款应用的人；即使你独自开发，也可以邀请符合这些条件的用户参加内部测试。朋友如果只来试用、不参与网站里的应用管理，就按外部测试者邀请，不必给他们管理权限。面向外部测试者的新版本通常首次需要审核，后续更新仍可能审核，这和正式商店审核是分开的。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; consultation cs-b618a355a896c89867390584; https://developer.apple.com/testflight/; https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/; https://developer.apple.com/help/app-store-connect/manage-your-team/overview-of-accounts-and-roles/ -->
 
