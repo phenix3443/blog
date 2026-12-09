@@ -105,6 +105,23 @@ try {
   assert.ok(tallHeight <= viewport - 10 * rem + 1, `图高不超过视口减 10rem：${tallHeight}/${viewport}`);
   assert.ok(Math.abs(tallWidth / tallHeight - 748.97 / 1805) < 0.02, `限高时保持宽高比：${tallWidth}x${tallHeight}`);
 
+  const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const viewerPage = await phone.newPage();
+  viewerPage.on('pageerror', error => errors.push(error.message));
+  await viewerPage.goto(base + '/posts/taiko/taiko-core/', { waitUntil: 'networkidle' });
+  const zoomLink = viewerPage.getByRole('link', { name: '数据流图' });
+  await zoomLink.scrollIntoViewIfNeeded();
+  await zoomLink.tap();
+  const viewer = viewerPage.getByRole('dialog');
+  await viewer.locator('.lg-current.lg-zoomable .lg-image').waitFor();
+  await viewer.getByRole('button', { name: '缩小' }).waitFor();
+  await viewer.getByRole('button', { name: '放大' }).tap();
+  await viewerPage.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.lg-current .lg-image')).transform).a > 1);
+  await viewerPage.keyboard.press('Escape');
+  await viewerPage.locator('.lg-container.lg-show').waitFor({ state: 'detached' });
+  assert.ok(await zoomLink.evaluate(link => link === document.activeElement), '关闭查看器后焦点回到配图链接');
+  await phone.close();
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base, { waitUntil: 'networkidle' });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '手机页面不应横向溢出');
@@ -138,7 +155,7 @@ try {
   assert.equal(counterLoads, 2, '每页只加载一次计数服务');
   await statsContext.close();
   assert.deepEqual(errors, []);
-  console.log(`首页、搜索、主题切换、归档、分类、标签、关于、公式、配图居中、手机导航及六项访问统计集成检查通过。截图：${screenshots}`);
+  console.log(`首页、搜索、主题切换、归档、分类、标签、关于、公式、配图居中、手机上点开配图缩放、手机导航及六项访问统计集成检查通过。截图：${screenshots}`);
 } finally {
   await browser?.close();
   server.kill();

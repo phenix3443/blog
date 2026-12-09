@@ -46,7 +46,7 @@ hugo new content posts/<slug>/index.md
 
 - 中文正文用全角标点，紧挨汉字的半角 `,`、`:`、`(` 等会被 `make check` 拦下。
 - 段首缩进两字由样式统一处理，正文里不要手动加空格。
-- 配图放在文章目录里，替代文字必填且用中文；单独成段的图自动居中显示，引号里的标题作为图注。配色、尺寸和检查规则见 [docs/figures.md](docs/figures.md)，样式数值在 `assets/figures/style.json`。
+- 配图放在文章目录里，替代文字必填且用中文；单独成段的图自动居中显示，点开后可缩放，引号里的标题作为图注。配色、尺寸和检查规则见 [docs/figures.md](docs/figures.md)，样式数值在 `assets/figures/style.json`。
 
 ## 检查
 
@@ -55,7 +55,7 @@ hugo new content posts/<slug>/index.md
 | 命令 | 检查内容 |
 | --- | --- |
 | `make check` | Shell 脚本和 Hugo 版本提醒脚本；开启草稿构建且不允许警告；Hugo 版本各处一致；配图位置、替代文字、配色和宽度；中文标点；SEO（robots.txt、站点地图、canonical、结构化数据、列表页描述、标题不重复、站内链接都能打开、图标大小） |
-| `npm test` | 完整构建后用浏览器检查首页、搜索、深浅色切换、归档、分类、标签、关于页、公式、配图、手机导航和访问统计 |
+| `npm test` | 完整构建后用浏览器检查首页、搜索、深浅色切换、归档、分类、标签、关于页、公式、配图及手机上点开缩放、手机导航和访问统计 |
 
 第一次跑 `npm test` 前先执行 `npx playwright install chromium`。
 

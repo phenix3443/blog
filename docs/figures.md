@@ -66,6 +66,8 @@
 
 `layouts/_markup/render-image.html` 把每张图渲染成居中的 `<figure>`：图按自身宽度显示，不放大，宽不超过正文栏，高不超过视口高度减 10rem（超出时等比缩小）；有标题时显示图注；深色模式下图片带圆角和细边框，浅色背景的图不会贴着深色页面。
 
+文章里单独成段的图包在 FixIt 内置的 lightgallery 链接里：点开后在查看器里放大、拖动，手机上可双指缩放，Esc 或关闭按钮退出后焦点回到原图。查看器给图垫白底，透明底的线框图也看得清。开关在 `config/_default/hugo.yaml` 的 `cascade`，只对 `/posts/` 生效；单篇文章在 front matter 写 `lightgallery: false` 可关闭。lightGallery 的焦点归还、按钮中文名和 Esc 一次关闭由 `assets/js/figure-viewer.js` 补齐。
+
 ## 检查
 
 `make check` 运行 `scripts/check_post_images.py`：
