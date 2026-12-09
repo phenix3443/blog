@@ -20,6 +20,7 @@
 | `stroke.width` | `2` | 普通线宽 |
 | `radius` | `10` | 矩形框圆角 |
 | `export.width` | `1100` | SVG `viewBox` 宽度；导出 PNG 时乘以 `export.png_scale` |
+| `export.display_width` | `800` | SVG 的 `width` 属性，即图在正文中显示的最大宽度（CSS 像素）；此时 `font.body_size` 显示为 16 像素，与正文同大 |
 
 扩展键：
 
@@ -40,13 +41,15 @@
 | `export.png_scale` | `2` | PNG 导出倍率，宽 `1100 × 2 = 2200` 像素 |
 | `export.padding` | `48` | 画布四周留白 |
 
-字号、线宽、圆角都以 `export.width` 为基准的 SVG 用户单位计；图在正文中按栏宽等比缩放。
+字号、线宽、圆角都以 `export.width` 为基准的 SVG 用户单位计；图按 `export.display_width` 显示，栏宽不够时等比缩小。
 
 ## 画图规则
 
 - 背景用 `background`，框用 `box`，文字用 `text` 和 `muted`，线用 `line`。SVG 的 `fill` 和 `stroke` 只用 `palette` 里的颜色；`none`、`transparent`、`currentColor` 和 `url(#…)` 渐变引用不受限制。
 - 强调色只有 `accent` 一种，一张图里只标一条主路径或一个关键节点；需要第二种强调时说明图太复杂，拆成两张。
 - 图里文字用中文，术语和代码保留原文。
+- 一张图只讲一件事。线性流程从左往右排，一行最多三个框，放不下就折到第二行；可选或回退的支路放在主路旁边，不放在下面；一般两行，最多三行。只有三四步、没有支路的直链用编号列表，不画图。
+- 图高不超过宽的 0.75 倍；按显示宽度算，最小的字不小于 12 像素。superagent 的 `blog-figure` 出图和检查时拦下不合格的图。
 - 导出：优先 SVG，`viewBox` 宽 `export.width`；必须用位图时导出 PNG，宽不小于 1600 像素，推荐 2200 像素。
 
 ## 放置与引用
@@ -61,7 +64,7 @@
 
   替代文字（alt）必填，用中文描述图的内容；引号里的标题可选，作为图注显示在图下方。
 
-`layouts/_markup/render-image.html` 把每张图渲染成居中的 `<figure>`：宽度不超过正文栏，SVG 撑满栏宽；有标题时显示图注；深色模式下图片带圆角和细边框，浅色背景的图不会贴着深色页面。
+`layouts/_markup/render-image.html` 把每张图渲染成居中的 `<figure>`：图按自身宽度显示，不放大，宽不超过正文栏，高不超过视口高度减 10rem（超出时等比缩小）；有标题时显示图注；深色模式下图片带圆角和细边框，浅色背景的图不会贴着深色页面。
 
 ## 检查
 
