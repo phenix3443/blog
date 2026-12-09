@@ -85,10 +85,12 @@ jobs:
         run: git config core.quotepath false
       - name: Build with Hugo
         run: |
+          # Keep the https baseURL from config/_default/hugo.yaml. Pages reports an
+          # http:// base_url (HTTPS is served by Cloudflare, not enforced on Pages);
+          # passing it made sitemap, Open Graph and structured-data URLs http://.
           npm run build -- \
             --gc \
-            --minify \
-            --baseURL "${{ steps.pages.outputs.base_url }}"
+            --minify
         env:
           HUGO_CACHEDIR: ${{ runner.temp }}/hugo_cache
       - name: Cache Save
