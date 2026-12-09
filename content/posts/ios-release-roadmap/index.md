@@ -16,7 +16,7 @@ tags: ["ios", "app-store", "xcode"]
 
 想把自己写的 App 装到手机上，再让别人从 App Store 下载，是第一次做 iPhone 应用的人最先面对的目标。在苹果的发布体系里，装到自己手机上试用、发给别人测试，以及公开上架到 App Store，属于三个不同的阶段。哪怕应用已经在自己手机上跑起来了，换到别人手机上仍然装不上，商店里也还搜不到它。一开始分清这些阶段的边界，后面准备账号和安排步骤才不容易卡住。<!-- source: docs/research/ios-series-sources.md; content/series/ios-app-release/_index.md -->
 
-这篇文章写给没有 iOS 开发经验的读者，用来在动手前先把整条路线看清。读完后，你会有一张从写代码到上架的阶段地图，分清不同软件和网站各自管什么，并了解苹果为什么检查应用来源、怎么区分同一款应用的不同版本，以及审核通过后怎么安排公开。这里不逐屏演示点击步骤，文末会给出最短的起步顺序和下一篇入口，方便你顺着系列往下读。<!-- source: content/series/ios-app-release/_index.md; content/posts/ios-release-roadmap/index.md -->
+这篇文章写给没有 iOS 开发经验的读者，用来在动手前先把整条路线看清。读完后，你会有一张从写代码到上架的阶段地图，分清不同软件和网站各自管什么，并了解苹果怎么确认应用是谁提交的、怎么区分同一款应用的不同版本，以及审核通过后怎么安排公开。这里不逐屏演示点击步骤，文末会给出最短的起步顺序和下一篇入口，方便你顺着系列往下读。<!-- source: content/series/ios-app-release/_index.md; content/posts/ios-release-roadmap/index.md -->
 
 ## 先看清从写代码到上架的路
 
@@ -36,15 +36,15 @@ tags: ["ios", "app-store", "xcode"]
 
 ## 谁给应用签名，谁来检查
 
-把应用装到真机或上传前，开发者要先让 Xcode 用自己的签名身份给应用代码签名。签名身份由私钥和数字证书组成：私钥是用于签名的秘密材料，数字证书把这份身份与开发者本人关联起来。应用装到自己的 iPhone 时，系统会先核对签名，确认应用来源和签名后有没有被修改，缺少或无效的签名会被拒绝。安装包传到 App Store Connect 后，苹果也会先核验你的签名，分发前再改用苹果自己的身份重新签名。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived) -->
+把应用装到自己的 iPhone 或上传前，开发者先让 Xcode 给应用代码签名，供手机或苹果确认是谁签的、代码此后有没有被改动。签名要用私钥和数字证书：私钥是用于签名的秘密材料，数字证书把签名者与开发者身份关联起来。手机会拒绝缺少签名或签名无效的应用。上传后，苹果先核验开发者签名，确认提交者身份和代码有无改动，再用自己的身份重新签名，供用户下载。两次签名分别用于接收和分发，苹果重签不会省掉对开发者签名的核验。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived); consultation cs-c06edf91861807495c17b624; https://developer.apple.com/documentation/xcode/using-the-latest-code-signature-format -->
 
-光核验签名还不够，在开发手机上运行应用时，系统还会另查苹果的运行许可。这份许可记录在描述文件里——它由苹果签发，写明谁能签这款应用、对应哪款应用、允许装在哪些测试设备、可用哪些能力以及有效期限。手机会检查描述文件是否来自苹果，并核对当前应用是否符合这些条件。来源与改动核验、开发设备运行条件，以及后面的人工商店审核，这三道关各自负责不同的事，不能混为一谈。<!-- source: docs/research/ios-series-sources.md; consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived) -->
+光核验签名还不够，在开发手机上运行应用时，系统还会另查苹果的运行许可。这份许可记录在描述文件里——它由苹果签发，写明谁能签哪款应用、允许装在哪些测试设备、能否使用推送通知等功能，以及有效期限。这里的“能力”就是推送通知这类需要苹果另外授权的功能。手机会检查描述文件是否来自苹果，并核对当前应用是否符合这些条件。核验签名、检查开发设备运行条件，以及后面的人工商店审核，这三道关各自负责不同的事，不能混为一谈。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/help/account/identifiers/enable-app-capabilities -->
 
 ![开发者让 Xcode 给代码签名，手机和苹果核验签名，开发手机另查苹果签发的描述文件。](signing-chain.svg)
 
 刚开始接触这些文件时，不必自己手动去网页上逐个申请。打开 Xcode 的自动签名后，Xcode 会按需要帮你准备和管理证书与描述文件；把自己的 iPhone 连上电脑做开发测试时，它也会把这台设备登记进描述文件里。自动签名管到准备这些证书、描述文件和登记测试设备为止，但[苹果官方分发文档](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)里提到的创建应用记录、补齐商店资料以及正式送审，仍然要另外在 App Store Connect 完成。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived); content/posts/ios-release-roadmap/index.md -->
 
-如果先用免费 Apple 账号在自己手机上试跑，还要留意描述文件的有效期。在 Xcode 里，免费账号对应的个人测试团队叫 Personal Team，它拿到的描述文件由苹果签发——也就是由苹果生成并确认这些测试条件——并从签发当天起 7 天到期。这里的 7 天从签发日算起，不从安装当天算，而且本地已有满足条件的描述文件时，Xcode 不会每次安装都重新申请；到期后需重新制作并安装，不是免费账号本身失效。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived) -->
+免费 Apple 账号在自己手机上试跑时，描述文件有期限，但不是账号本身到期。Xcode 把免费账号的个人测试团队叫 Personal Team；苹果为它生成描述文件并确认测试条件，这叫“签发”，文件从签发当天起 7 天到期。到期后，把 iPhone 连回电脑，在 Xcode 打开原来的应用项目，使用自动签名，重新运行到这台手机，让 Xcode 重新制作应用并安装。若仍使用有效的旧描述文件，Xcode 不会每次安装都重新申请，所以重装不等于从当天重新算 7 天。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/help/account/basics/about-your-developer-account/; https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices -->
 
 ## 同一个版本，可以有不同安装包
 
@@ -56,9 +56,11 @@ tags: ["ios", "app-store", "xcode"]
 
 ## 上传之后，还要经过哪些步骤
 
-准备对外测试或上架时，要先在 App Store Connect 建好应用记录，再从 Xcode 上传安装包。安装包上传后还要等苹果系统处理，处理完成并收到通知邮件后，它才会出现在可选列表里。接着你可以直接准备正式送审，也可以先用 TestFlight 安排试用：TestFlight 区分内部测试与外部测试，面向外部测试者的新版本通常首次需要审核，后续更新仍可能审核，这和正式商店审核是分开的。<!-- source: docs/research/ios-series-sources.md; consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived) -->
+准备对外测试或上架时，要先在 App Store Connect 建好应用记录，再从 Xcode 上传安装包。上传后，苹果系统还要处理安装包，完成后会发邮件通知。准备商店审核时，在 App Store Connect 打开这款应用的对应版本页面，找到 Build（安装包）区域，点击加号，才能从列表里选择处理好的安装包。选包只是决定这一版本送审哪份应用，之后还要准备资料并正式提交。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit -->
 
-正式送审时，同一个版本只能选定一个已处理好的安装包，哪怕你此前传过多个构建号也是如此。接着要补齐商店简介、截图和隐私说明等资料；若应用需要登录才能使用，应提供有效的演示账号或功能完整的演示模式，并保证配套服务可用。在网站里点击 Add for Review 只是把内容放进待提交清单，还没交给审核员，必须再点击 Submit for Review 才算正式送审，状态随后进入 Waiting for Review（等待审核）。<!-- source: docs/research/ios-series-sources.md; consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived) -->
+正式送审前，也可以先用 TestFlight 安排试用，它把测试者分成内部和外部两类。内部测试者是已获准在你的 App Store Connect 团队里访问这款应用的人，不是所有认识你的人。朋友如果只来试用、不参与网站里的应用管理，就按外部测试者邀请，不必给他们管理权限。面向外部测试者的新版本通常首次需要审核，后续更新仍可能审核，这和正式商店审核是分开的。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/testflight/ -->
+
+正式送审时，同一个版本只能选定一个已处理好的安装包，哪怕此前传过多个构建号也是如此。还要补齐商店简介、截图和隐私说明；需要登录的应用，应提供有效的演示账号或功能完整的演示模式。若登录等功能依赖网上的服务器，审核期间也要让它能正常访问；不依赖服务器的应用无需另建一台。在网站里点击 Add for Review 只是把内容加入待提交清单，必须再点击 Submit for Review 才算交给审核员，状态随后进入 Waiting for Review（等待审核）。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/app-store/review/guidelines/ -->
 
 ![安装包处理完成后选包并准备资料，正式提交审核后等待结果，通过后按所选方式发布。](review-release.svg)
 
@@ -74,7 +76,7 @@ tags: ["ios", "app-store", "xcode"]
 
 第一次做 iPhone 应用，不必在还没写完界面时就把会员、商店资料和审核规则全部扛在肩上。把整条路线拆成“先跑通、再真机、最后管分发”三段，前期就能专注做好应用，等准备给别人用时再办会员和商店登记。如果现在就要动手，可以按下面这条最短路径推进：<!-- source: content/posts/ios-release-roadmap/index.md -->
 
-1. 用 Mac 和 Xcode 新建工程（存放代码和设置的应用项目），先在电脑上模拟手机运行，把界面和基本功能跑通。
+1. 在 Mac 上打开 Xcode，新建一个存放应用代码和设置的项目，再在电脑上模拟手机运行，检查界面和基本功能。
 2. 电脑上跑通后，用免费 Apple 账号通过 Xcode 装到自己的 iPhone 上，看应用在真实手机上的表现。
 3. 确定要把应用交给别人安装或下载时，再集中办理 Apple Developer Program 会员资格，并到 App Store Connect 准备应用记录和商店资料。
 
