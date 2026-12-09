@@ -22,98 +22,102 @@ tags: ["ios", "app-store", "xcode"]
 
 <!--more-->
 
-## 先看清从工程到下载的路
+## 先看清从写代码到上架的路
 
-从新建工程到用户下载，每一步产出的东西都不一样。在本地写好代码后，先在模拟器或真机上跑通，拿到的是供调试用的开发包；准备对外分发时，再用正式身份签名归档，得到的才是待上传的安装包。<!-- source: docs/research/ios-series-sources.md -->
+对照前面的比喻，三步正好对应真实的上架流程：“样品”是在自己手机上能运行的版本，“贴标签送检”是准备好资料并提交苹果审核，“摆上货架”则是在 App Store 上架。
 
-![iOS 应用从本地开发、签名归档、上传处理到审核发布的路线，TestFlight 为可选测试。](ios-release-flow.svg)
+具体走起来，先用 Mac 上的开发软件 Xcode 写代码，把应用装到自己的 iPhone 上试用并修改问题。准备交给别人下载时，再打包成安装包，也就是能装进手机的程序文件。<!-- source: docs/research/ios-series-sources.md -->
 
-安装包上传到 App Store Connect 后，不能立刻拿去提审，平台还要先完成后台处理。等状态走完处理阶段，这个构建才算真正进入后台，可以被后续步骤选用。<!-- source: docs/research/ios-series-sources.md -->
+![从写代码、自己手机试用到打包、上传、苹果审核和商店下载，邀请试用是可选步骤。](ios-release-flow.svg)
 
-拿到已处理的构建后，可以按需安排 TestFlight 测试，请内部或外部人员提前试跑。这一步是可自行安排的验证环节，并非每款应用上架前都必须经过的门槛。<!-- source: docs/research/ios-series-sources.md -->
+打包完成后，要把安装包上传到 App Store Connect，也就是苹果管理应用测试和上架的网页后台。上传指的就是把电脑里的安装文件发到苹果服务器。<!-- source: docs/research/ios-series-sources.md -->
 
-真正面向公众前，要在后台填妥商店页面资料，并把目标构建提交给正式审核。审核通过后，再按选定的发布方式上架，对应地区的用户才能在 App Store 搜到并下载。<!-- source: docs/research/ios-series-sources.md -->
+安装包发上去不能立刻提交审核，苹果服务器会先自动检查和整理它，这一步叫后台处理。等后台处理完，这一版安装包才算进入后台，供后面的步骤选用。<!-- source: docs/research/ios-series-sources.md -->
+
+接着可以按需用 TestFlight 提前试跑。TestFlight 是苹果提供的测试工具，方便邀请内部成员或外部用户提前试用；它属于可选步骤，不是每款应用上架前都必须走的环节。<!-- source: docs/research/ios-series-sources.md -->
+
+准备面向公众开放前，要在后台填好商店页面资料，并把选好的安装包提交苹果审核。审核通过后，再按选定的方式发布，对应地区的用户就能在 App Store 搜到并下载。<!-- source: docs/research/ios-series-sources.md -->
 
 ## 两个后台，一个制作工具
 
-新手常在几个网站和桌面软件间来回迷路，因为整条上架链路拆在三个地方：一个桌面工具，加两个职责不同的网页后台。
+新手常在几个网站和电脑软件间迷路，因为整条上架流程拆在三个地方：一个装在 Mac 上的制作软件，加两个职责不同的网页后台。
 
-![Xcode 制作应用，Apple Developer 管理会员和签名资源，App Store Connect 管理测试与上架。](ios-release-tools.svg)
+![Xcode 用来写代码和打包，Apple Developer 管会员和开发授权，App Store Connect 管测试与上架。](ios-release-tools.svg)
 
-Xcode 是 Mac 上的制作工具，写代码、调试、签名和归档打包都在这里完成。刚起步时，免费账号就能用它学习开发，并通过 Personal Team 把应用装到自己设备上试跑。<!-- source: docs/research/ios-series-sources.md -->
+Xcode 是 Mac 上制作应用的软件，写代码、查找并修正运行问题、把程序打包成安装文件，都在这里完成。刚起步时，免费 Apple 账号就能用它学开发，并把应用装到自己的 iPhone 上试跑。<!-- source: docs/research/ios-series-sources.md -->
 
-Apple Developer 后台管的是会员资格和签名资源，包括证书、应用标识和描述文件。App Store Connect 后台则负责应用档案、构建管理、TestFlight 测试、审核与发布。<!-- source: docs/research/ios-series-sources.md -->
+Apple Developer 是苹果管理开发者会员资格和开发授权的网页后台。当你准备开通官方会员，或处理身份授权相关的设置时，都要到这个网站操作。<!-- source: docs/research/ios-series-sources.md -->
 
-常规的商店分发需要加入 Apple Developer Program 会员计划。不过付费开通会员不会把 Xcode 换成“专业版”，也不会自动建好商店应用记录或完成上架，后续环节仍要逐项处理。<!-- source: docs/research/ios-series-sources.md -->
+App Store Connect 则是管应用上架的网页后台，负责建立应用档案、管理上传的安装包、安排 TestFlight 测试，以及提交审核和发布。<!-- source: docs/research/ios-series-sources.md -->
+
+想把应用放到 App Store 让别人下载，需要加入苹果付费的开发者会员计划 Apple Developer Program。但开通会员不会把 Xcode 换成“专业版”，也不会自动建好商店档案或完成上架，后续步骤仍要逐项处理。<!-- source: docs/research/ios-series-sources.md -->
 
 ## 签名把身份、应用和设备连起来
 
-模拟器直接跑在 Mac 上，通常不牵涉设备授权。一旦要把应用装到真机，系统就必须核对三件事：包是谁签的、对应哪个应用，以及眼前这台设备是否获准安装。<!-- source: docs/research/ios-series-sources.md -->
+在 Mac 上，可以先用模拟器试跑应用；模拟器是在电脑上模拟手机运行环境的工具，通常不牵涉设备授权。可一旦要把应用装到自己的 iPhone 上，系统就必须核对三件事：安装包是谁签的、对应哪款应用、这台手机是否获准安装。<!-- source: docs/research/ios-series-sources.md -->
 
-![开发证书与本机私钥配对，开发描述文件关联证书、App ID 和已登记设备，私钥不在描述文件中。](signing-chain.svg)
+这套核对机制叫签名，相当于给安装包加上可核验的身份标记。用来证明开发者身份的凭证叫开发证书，它必须和一份叫私钥的秘密数据成对使用，才能给安装包签名。<!-- source: docs/research/ios-series-sources.md -->
 
-这套核对机制就是签名，由几个分工不同的部分配合完成。开发证书用来证明签名者身份，并且必须和保存在本机的私钥成对使用；单独拿到一份证书文件，不一定带着对应的私钥。<!-- source: docs/research/ios-series-sources.md -->
+应用这边的身份由 App ID 标明，用来在苹果后台区分不同应用。开发描述文件则是一份授权文件，把 App ID、开发证书和已登记测试设备的名单合在一处。这份设备名单只在开发测试时生效，App Store 里的普通用户不需要提前登记设备。<!-- source: docs/research/ios-series-sources.md -->
 
-私钥只留在本机用来给安装包签名，并不包含在描述文件里。如果本机缺少对应私钥，靠重新下载描述文件无法修好签名报错（见 [Xcode 签名说明](https://help.apple.com/xcode/mac/current/en.lproj/dev8a2822e0b.html)）。
+单拿一份开发证书文件，不一定带着对应的私钥；私钥用来给安装包签名，并不包含在描述文件里。如果当前电脑缺少对应私钥，只重新下载描述文件无法修好签名出错（见 [Xcode 签名说明](https://help.apple.com/xcode/mac/current/en.lproj/dev8a2822e0b.html)）。<!-- source: docs/research/ios-series-sources.md -->
 
-应用侧的身份由 App ID 标明，开发描述文件则把 App ID、开发证书和已登记测试设备的授权关系合在一处。这份设备名单只在开发签名阶段起作用，App Store 里的普通用户不需要提前登记设备。<!-- source: docs/research/ios-series-sources.md -->
+![开发证书和私钥配对签名，开发描述文件把应用身份、证书和获准测试的手机关联起来。](signing-chain.svg)
 
-Personal Team 是免费 Apple 账号在 Xcode 里用于自己设备测试的团队身份。用它安装测试应用时，对应的免费描述文件从签发起 7 天到期，之后需要重新构建并安装；到期的是这份描述文件，而不是 App Store 正式应用 7 天失效（见 [Apple 开发者账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account)）。<!-- source: docs/research/ios-series-sources.md -->
+Personal Team 是免费 Apple 账号在 Xcode 里给自己设备测试时用的团队身份。用它安装测试应用时，对应的免费描述文件从签发起 7 天到期，之后需要重新制作并安装测试版本；到期的是这份描述文件，而不是 App Store 正式应用 7 天失效（见 [Apple 开发者账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account)）。<!-- source: docs/research/ios-series-sources.md -->
 
-日常开发在 Xcode 里打开自动签名，就能让工具代管开发描述文件，省去不少手工维护。但自动签名只负责管好签名资源，不能替代后面的正式提审流程。<!-- source: docs/research/ios-series-sources.md -->
+日常开发时，在 Xcode 里打开自动签名，就能让软件代管这些开发描述文件，省去不少手工维护。但自动签名只负责管理签名文件，不能替代后面的正式提交审核流程。<!-- source: docs/research/ios-series-sources.md -->
 
-## 同一个版本，可以有不同构建
+## 同一个版本，可以有不同安装包
 
-把安装包传到后台前，先分清三个容易弄混的编号：Bundle ID、版本号和构建号。App Store Connect 靠这三项合在一起，才能唯一识别一个上传的构建。<!-- source: docs/research/ios-series-sources.md -->
+把安装包传到后台前，要先分清三个编号：Bundle ID 是系统识别这款应用的唯一编号，版本号是给用户看的对外编号，构建号用来区分同一版本下的不同安装包。后台靠这三项合在一起，才能唯一认出你上传的每一个安装包。<!-- source: docs/research/ios-series-sources.md -->
 
-![口袋清单的同一个 Bundle ID 下，版本 1.0.0 包含构建 1 和修复后的构建 2，正式更新使用新版本。](version-build.svg)
+![口袋清单用 Bundle ID 识别应用，版本 1.0.0 下的安装包以构建号 1 和 2 区分，正式更新使用新版本。](version-build.svg)
 
-下面用虚构的教学例子“口袋清单”来演示，它不是实际已审核的产品。假设它的 Bundle ID 是 `com.example.pocketlist`，Xcode 工程里填的值必须和 App Store Connect 中登记的保持一致。<!-- source: docs/research/ios-series-sources.md -->
+下面用虚构的教学例子“口袋清单”来演示，它不是实际审核过的产品。假设它的 Bundle ID 是 `com.example.pocketlist`，Xcode 项目里填的编号必须和 App Store Connect 中登记的保持一致。<!-- source: docs/research/ios-series-sources.md -->
 
-版本号是展示给用户的对外编号，比如首次准备发布的 1.0.0。构建号则用来区分同一版本里的不同安装包；只要重新归档上传，上传前就应把构建号往上递增。<!-- source: docs/research/ios-series-sources.md -->
+版本号展示在商店页面上，比如首次准备发布的 1.0.0。如果发现问题需要重新打包再传，版本号可以不变，但上传前要把构建号往上增加，用来区分这一版本里的不同安装包。<!-- source: docs/research/ios-series-sources.md -->
 
-按教学假设，口袋清单在 1.0.0 版本下先上传了构建 1；若随后修复问题再重新打包，再次上传就会成为同版本的构建 2。等以后发正式更新，再创建递增的新商店版本号并选用新构建。<!-- source: docs/research/ios-series-sources.md -->
+按这个教学例子，口袋清单在 1.0.0 版本下先上传了编号为 1 的安装包；如果随后修复问题重新打包，再次上传就会成为同版本的 2 号安装包。等以后发正式更新，再创建更大的新商店版本号并选用新安装包。<!-- source: docs/research/ios-series-sources.md -->
 
-Git 提交号只记录代码仓库里的历史状态，用来回溯改动，不能替代商店里的版本号或构建号。
+## 上传之后，还要经过哪些步骤
 
-## 上传之后，还要走过哪些状态
+不少人以为 Xcode 提示上传完成，苹果就会自动开始审核。其实上传前要先在 App Store Connect 建好应用记录，也就是给这款应用建立后台档案（见 [App Store Connect 工作流](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-workflow/)）；安装包传上去后还要等后台处理完，才会出现在可选列表里。<!-- source: docs/research/ios-series-sources.md -->
 
-不少人以为 Xcode 提示上传完成，商店那边就会自动开始审核。其实上传前要先在 App Store Connect 建好应用记录（见 [App Store Connect 工作流](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-workflow/)），包传上去后还要先等后台处理完，才会出现在可选列表里。<!-- source: docs/research/ios-series-sources.md -->
+![安装包处理完成后准备资料并提交苹果审核，被拒后修改再提交，通过后发布并核对目标地区是否可下载。](review-release.svg)
 
-![构建处理后准备资料并提交审核，被拒后修改重提，通过后按发布方式上架并核对目标地区可用状态。](review-release.svg)
+安装包处理完成后，可以先通过 TestFlight 邀请人试跑。其中内部测试面向团队内部成员，外部测试面向团队以外的邀请用户；外部测试的首次安装包需要苹果审核，后续安装包也可能再次审核，但这都不等于正式的 App Store 上架审核。<!-- source: docs/research/ios-series-sources.md -->
 
-构建处理完成后，可以先通过 TestFlight 分发测试。内部测试和外部测试规则不同：外部测试的首次构建需要审核，后续构建也可能再次审核，但这都不等于正式的 App Store 审核。<!-- source: docs/research/ios-series-sources.md -->
+到了正式上架阶段，上传安装包、准备商店资料、把安装包加入这次待审核的提交，以及真正提交苹果审核，都是分开的操作。提交前还要确认审核测试账号（供审核人员登录并检查功能的账号）、配套的联网服务或演示方式都能正常使用。<!-- source: docs/research/ios-series-sources.md -->
 
-到了正式上架阶段，上传构建、准备商店资料、把构建加入待审提交，以及真正提交审核，都是彼此分开的操作。提交前还要确认审核所需的测试账号、后台服务或演示方式都能正常使用。<!-- source: docs/research/ios-series-sources.md -->
-
-提交后状态变为 Waiting for Review，说明应用正在排队等待审查。审核没有固定时长，如果被拒，按审核反馈修改后再重新提交，重新进入审查队列。<!-- source: docs/research/ios-series-sources.md -->
+后台会用“状态”显示应用当前进行到哪一步。提交后状态变为 Waiting for Review（等待审核），说明应用正在排队等待审查。审核没有固定时长；如果被拒，按审核反馈修改后再重新提交，重新排队审查。<!-- source: docs/research/ios-series-sources.md -->
 
 审核通过后，应用未必马上对外开放，具体何时上架取决于你选的发布方式。三种常见方式的区别如下：<!-- source: docs/research/ios-series-sources.md -->
 
 | 发布方式 | 审核通过后的状态 | 适用说明 |
 | --- | --- | --- |
-| 手动发布 | 进入 Pending Developer Release，等待开发者手动点击发布 | 适合需要配合公告或人工确认节奏的发布 |
+| 手动发布 | 进入 Pending Developer Release（等待开发者手动发布），等你在后台点击发布 | 适合需要配合公告或人工确认节奏的发布 |
 | 通过后自动发布 | 审核通过后自动开始上架 | 适合没有固定时间点、希望尽快上架的发布 |
 | 通过后且不早于指定时间发布 | 审核通过后，最早在指定时间上线，可能更晚 | 适合希望在某个时间点之后再开放的发布 |
 
-等应用进入发布状态，也不要直接当成全球都能搜到，应到后台核对具体目标地区是否已显示为 Available。<!-- source: docs/research/ios-series-sources.md -->
+等应用开始发布，也不要直接当成全球都能搜到，应到后台核对目标地区是否已显示为 Available（已上线可下载）。<!-- source: docs/research/ios-series-sources.md -->
 
 ## 第一次动手，先走最短的一段
 
-刚入门时，不必第一天就把会员、证书和商店资料全部办齐。先把路切成三小段，用 Mac 和 Xcode 创建工程，在模拟器里把界面和基础功能跑起来，这样最容易拿到正反馈。<!-- source: docs/research/ios-series-sources.md -->
+刚入门时，不必第一天就把会员、证书和商店资料全部办齐。先把路切成三小段：先用 Mac 和 Xcode 新建工程（也就是创建存放代码和设置的应用项目），在电脑上的模拟器里让界面和基本功能正常运行，这样最容易拿到正反馈。<!-- source: docs/research/ios-series-sources.md -->
 
-![先用 Mac 和 Xcode 跑通模拟器，再用免费账号做真机测试，确定分发后办理会员和商店资料。](first-run-route.svg)
+![先在电脑模拟的手机里运行应用，再用免费账号装到自己的 iPhone 测试，确定要交给别人时办理会员和商店资料。](first-run-route.svg)
 
-程序在模拟器跑稳后，再用免费账号配合 Personal Team 做真机测试，验证实际设备上的表现。等确定要对外分发，再集中处理开发者计划会员资格和商店资料。<!-- source: docs/research/ios-series-sources.md -->
+程序在模拟器里运行稳定后，再用免费账号配合前面提到的 Personal Team 装到自己的 iPhone 上测试，看看实际手机上的表现。等确定要把应用交给别人安装或下载，再集中办理开发者会员资格和商店资料。<!-- source: docs/research/ios-series-sources.md -->
 
-后面的系列文章会顺着这条路线逐步展开。你可以从[系列目录](/ios-app-release/)按顺序读，先看下一篇[账号与开发者计划](/posts/ios-developer-account/)，也可以直接按当下卡住的位置跳读：
+后面的系列文章会顺着这条路线逐步展开。你可以从[系列目录](/ios-app-release/)按顺序读，先看下一篇[账号与开发者计划](/posts/ios-developer-account/)，也可以按当下卡住的位置直接跳读：
 
-- 初学整个上架流程：按系列顺序从头读，先搭好本地环境再走发布。
-- 遇到真机安装、证书或描述文件报错：直接看第 03 篇。
-- 构建已上传，卡在测试、审核或发布状态：从第 05 篇起往后读。
+- 初学整个上架流程：按系列顺序从头读，先在自己电脑上把应用跑起来再走发布。
+- 遇到自己手机安装、证书或描述文件出错：直接看第 03 篇。
+- 安装包已上传，卡在测试、审核或发布状态：从第 05 篇起往后读。
 - 应用已上线，准备发新版或日常维护：看第 09 到 10 篇。
 
-读完可以顺手自测一下：如果一个应用已经在真机上运行正常，又刚通过 Xcode 上传完成，离目标地区的用户在商店里下载到它，中间还隔着哪几步？
+读完可以顺手自测一下：如果一个应用已经在自己的 iPhone 上运行正常，又刚通过 Xcode 上传完成，离目标地区的用户在商店里下载到它，中间还隔着哪几步？
 
 ## 参考文档
 
@@ -121,9 +125,9 @@ Git 提交号只记录代码仓库里的历史状态，用来回溯改动，不�
 - [Program Enrollment（加入 Apple Developer Program）](https://developer.apple.com/help/account/membership/program-enrollment/)
 - [Certificates Overview（证书概览）](https://developer.apple.com/help/account/certificates/certificates-overview)
 - [Create a Development Provisioning Profile（创建开发描述文件）](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile)
-- Xcode 帮助文档：[签名概览](https://help.apple.com/xcode/mac/current/en.lproj/dev1c7c2c67d.html)、[管理签名资产与私钥](https://help.apple.com/xcode/mac/current/en.lproj/dev8a2822e0b.html)、[归档与上传新构建](https://help.apple.com/xcode/mac/current/en.lproj/devba7f53ad4.html)
+- Xcode 帮助文档：[签名概览](https://help.apple.com/xcode/mac/current/en.lproj/dev1c7c2c67d.html)、[管理签名文件与私钥](https://help.apple.com/xcode/mac/current/en.lproj/dev8a2822e0b.html)、[打包并上传新安装包](https://help.apple.com/xcode/mac/current/en.lproj/devba7f53ad4.html)
 - [App Store Connect Workflow（App Store Connect 工作流）](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-workflow/)
-- [Upload Builds（上传构建）](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds) 与 [Create a New Version（创建新版本）](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version)
+- [Upload Builds（上传安装包）](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds) 与 [Create a New Version（创建新版本）](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version)
 - [TestFlight Overview（TestFlight 概览）](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/) 与 [Invite External Testers（邀请外部测试者）](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/)
 - [Overview of Submitting for Review（提交审核概览）](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/overview-of-submitting-for-review)
 - [Select an App Store Version Release Option（选择发布方式）](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option/)
