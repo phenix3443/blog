@@ -1,0 +1,4 @@
+{{- if .Param "lightgallery" -}}
+  {{- $script := resources.Get "js/figure-viewer.js" | minify | fingerprint "sha256" -}}
+  <script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
+{{- end -}}

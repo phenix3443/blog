@@ -85,6 +85,42 @@ try {
     return [box.left - column.left, column.right - box.right];
   });
   assert.ok(offsets[0] > 0 && Math.abs(offsets[0] - offsets[1]) <= 1, `图片应居中：${offsets}`);
+  const indents = await page.evaluate(() => {
+    const indent = el => el && parseFloat(getComputedStyle(el).textIndent) / parseFloat(getComputedStyle(el).fontSize);
+    return [indent(document.querySelector('#content > p')), indent(document.querySelector('#content li')), indent(document.querySelector('#content figure')), indent(document.querySelector('#content > p *'))];
+  });
+  assert.deepEqual(indents, [2, 0, 0, 0], `正文段落首行缩进两字，列表、图片和段内元素不缩进：${indents}`);
+
+  await page.setViewportSize({ width: 1920, height: 900 });
+  const figureSize = async (path, src) => {
+    await page.goto(base + path, { waitUntil: 'networkidle' });
+    const img = page.locator(`#content figure.post-figure img[src*="${src}"]`);
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el => el.decode());
+    return img.evaluate(el => [el.clientWidth, el.getBoundingClientRect().height, innerHeight, parseFloat(getComputedStyle(document.documentElement).fontSize)]);
+  };
+  const [smallWidth] = await figureSize('/posts/geth/geth-node/', 'geth-node.drawio.svg');
+  assert.equal(smallWidth, 401, `图按自身宽度显示，不放大：${smallWidth}`);
+  const [tallWidth, tallHeight, viewport, rem] = await figureSize('/posts/taiko/taiko-contracts/', 'TaikoL1.svg');
+  assert.ok(tallHeight <= viewport - 10 * rem + 1, `图高不超过视口减 10rem：${tallHeight}/${viewport}`);
+  assert.ok(Math.abs(tallWidth / tallHeight - 748.97 / 1805) < 0.02, `限高时保持宽高比：${tallWidth}x${tallHeight}`);
+
+  const phone = await browser.newContext({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
+  const viewerPage = await phone.newPage();
+  viewerPage.on('pageerror', error => errors.push(error.message));
+  await viewerPage.goto(base + '/posts/taiko/taiko-core/', { waitUntil: 'networkidle' });
+  const zoomLink = viewerPage.getByRole('link', { name: '数据流图' });
+  await zoomLink.scrollIntoViewIfNeeded();
+  await zoomLink.tap();
+  const viewer = viewerPage.getByRole('dialog');
+  await viewer.locator('.lg-current.lg-zoomable .lg-image').waitFor();
+  await viewer.getByRole('button', { name: '缩小' }).waitFor();
+  await viewer.getByRole('button', { name: '放大' }).tap();
+  await viewerPage.waitForFunction(() => new DOMMatrix(getComputedStyle(document.querySelector('.lg-current .lg-image')).transform).a > 1);
+  await viewerPage.keyboard.press('Escape');
+  await viewerPage.locator('.lg-container.lg-show').waitFor({ state: 'detached' });
+  assert.ok(await zoomLink.evaluate(link => link === document.activeElement), '关闭查看器后焦点回到配图链接');
+  await phone.close();
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base, { waitUntil: 'networkidle' });
@@ -119,7 +155,7 @@ try {
   assert.equal(counterLoads, 2, '每页只加载一次计数服务');
   await statsContext.close();
   assert.deepEqual(errors, []);
-  console.log(`首页、搜索、主题切换、归档、分类、标签、关于、公式、配图居中、手机导航及六项访问统计集成检查通过。截图：${screenshots}`);
+  console.log(`首页、搜索、主题切换、归档、分类、标签、关于、公式、配图居中、手机上点开配图缩放、手机导航及六项访问统计集成检查通过。截图：${screenshots}`);
 } finally {
   await browser?.close();
   server.kill();

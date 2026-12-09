@@ -1,0 +1,24 @@
+{
+  "title": "博客",
+  "description": "blog.panghuli.cn 的源码。中文技术博客，用 Hugo 和 FixIt 主题构建，推送到 main 后自动发布。",
+  "navigation": {
+    "博客首页": "https://blog.panghuli.cn/",
+    "快速开始": "#quick-start",
+    "写文章": "#usage",
+    "开发": "#development",
+    "文档": "#documentation",
+    "问题反馈": "https://github.com/panghuli-studio/blog/issues"
+  },
+  "badges": [
+    {
+      "label": "Check site",
+      "url": "https://github.com/panghuli-studio/blog/actions/workflows/check.yml",
+      "image": "https://github.com/panghuli-studio/blog/actions/workflows/check.yml/badge.svg"
+    },
+    {
+      "label": "Deploy Hugo site to Pages",
+      "url": "https://github.com/panghuli-studio/blog/actions/workflows/hugo.yml",
+      "image": "https://github.com/panghuli-studio/blog/actions/workflows/hugo.yml/badge.svg"
+    }
+  ]
+}

@@ -67,13 +67,13 @@ Optimism 中有三个参与者：用户（users）、定序器（sequencers）�
 
 上图中涉及组件的相关链接：
 
-- [Batch Inbox (WIP)](posts/batch-inbox/)
-- [Rollup Node](posts/ethereum/optimism/bedrock/rollup-node/)
-- [Execution Engine](posts/ee/)
-- [Sequencer Batch Submitter (WIP)](posts/sequencer-batch-submitter/)
-- [L2 Output Oracle](posts/l2-output-oracle/)
-- [L2 Output Submitter](posts/l2-output-submitter/)
-- [Fault Proof VM (WIP)](posts/fault-proof-vm/)
+- [Batch Inbox (WIP)]({{< ref "posts/ethereum/optimism/bedrock/batch-inbox" >}})
+- [Rollup Node]({{< ref "posts/ethereum/optimism/bedrock/rollup-node" >}})
+- [Execution Engine]({{< ref "posts/ethereum/optimism/bedrock/ee" >}})
+- [Sequencer Batch Submitter (WIP)]({{< ref "posts/ethereum/optimism/bedrock/sequencer-batch-submitter" >}})
+- [L2 Output Oracle]({{< ref "posts/ethereum/optimism/bedrock/l2-output-oracle" >}})
+- [L2 Output Submitter]({{< ref "posts/ethereum/optimism/bedrock/l2-output-submitter" >}})
+- [Fault Proof VM (WIP)]({{< ref "posts/ethereum/optimism/bedrock/fault-proof-vm" >}})
 
 ### withdraw
 
@@ -83,7 +83,7 @@ Optimism 中有三个参与者：用户（users）、定序器（sequencers）�
 
 上图中涉及组件相关链接：
 
-- [L2 Output Oracle](posts/l2-output-oracle/)
+- [L2 Output Oracle]({{< ref "posts/ethereum/optimism/bedrock/l2-output-oracle" >}})
 
 ## 总结
 

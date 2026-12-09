@@ -101,16 +101,17 @@
   margin: 1.5rem auto;
   text-align: center;
 
+  // 不放大：按图自身宽度显示，字号才和画图时一致。高度上限照 Kubernetes 文档的配图，减去页头和图注后整张图留在一屏内。
   img {
     display: block;
     box-sizing: border-box;
+    inline-size: auto;
     max-inline-size: 100%;
     block-size: auto;
+    max-block-size: calc(100svh - 10rem);
     margin-inline: auto;
     border-radius: 0.5rem;
   }
-
-  img[src$=".svg"] { inline-size: 100%; }
 
   .image-caption {
     display: block;
@@ -122,6 +123,26 @@
   }
 }
 
+// 配图包在主题的 lightgallery 链接里，点开后可缩放。
+#content .post-figure a.lightgallery {
+  display: block;
+  cursor: zoom-in;
+}
+
+// 查看器背景是黑色，透明底的线框图要垫白底才看得见线和字。
+.lg-outer .lg-image {
+  background: #fff;
+}
+
 [data-theme-mode="dark"] #content .post-figure img {
   border: 1px solid var(--fi-global-border-color);
+}
+
+// 正文段落首行缩进两字。只选 #content 的直接子段落：列表、引用、表格、代码块、提示框和脚注里的段落都不在这一层；
+// 单独成段的图由 render-image 包成 figure，不是段落。
+#content > p {
+  text-indent: 2em;
+
+  // text-indent 会继承，外链图标、行内公式这类 inline-block 会在自己内部再缩进一次。
+  * { text-indent: 0; }
 }
