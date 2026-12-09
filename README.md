@@ -1,6 +1,27 @@
+<!-- studio-header:start -->
+<div align="center">
+
+<a href="https://github.com/panghuli-studio"><img src="https://avatars.githubusercontent.com/u/314172019?v=4" alt="博客" width="88" height="88"></a>
+
 # 博客
 
+**blog.panghuli.cn 的源码。中文技术博客，用 Hugo 和 FixIt 主题构建，推送到 main 后自动发布。**
+
+<a href="https://blog.panghuli.cn/">博客首页</a> · <a href="#quick-start">快速开始</a> · <a href="#usage">写文章</a> · <a href="#development">开发</a> · <a href="#documentation">文档</a> · <a href="https://github.com/panghuli-studio/blog/issues">问题反馈</a>
+
+<a href="https://github.com/panghuli-studio/blog/actions/workflows/check.yml"><img src="https://github.com/panghuli-studio/blog/actions/workflows/check.yml/badge.svg" alt="Check site"></a>
+<a href="https://github.com/panghuli-studio/blog/actions/workflows/hugo.yml"><img src="https://github.com/panghuli-studio/blog/actions/workflows/hugo.yml/badge.svg" alt="Deploy Hugo site to Pages"></a>
+
+</div>
+<!-- studio-header:end -->
+
+<a id="overview"></a>
+
+## 项目介绍
+
 <https://blog.panghuli.cn/> 的源码。中文技术博客，用 [Hugo](https://gohugo.io/) 和 [FixIt](https://github.com/hugo-fixit/FixIt) 主题构建，推送到 `main` 后自动发布。
+
+<a id="quick-start"></a>
 
 ## 快速开始
 
@@ -22,6 +43,8 @@ npm run dev -- -D   # 连草稿一起预览
 ```
 
 `make` 列出全部常用命令。直接运行 `hugo` 而不经过 npm 或 Makefile 时，先 `make install-sass` 全局安装同版本的 Dart Sass。
+
+<a id="usage"></a>
 
 ## 写文章
 
@@ -48,7 +71,11 @@ hugo new content posts/<slug>/index.md
 - 段首缩进两字由样式统一处理，正文里不要手动加空格。
 - 配图放在文章目录里，替代文字必填且用中文；单独成段的图自动居中显示，点开后可缩放，引号里的标题作为图注。配色、尺寸和检查规则见 [docs/figures.md](docs/figures.md)，样式数值在 `assets/figures/style.json`。
 
-## 检查
+<a id="development"></a>
+
+## 开发
+
+### 检查
 
 提交前两条都要通过，PR 上的 CI 跑的是同样的命令：
 
@@ -59,14 +86,14 @@ hugo new content posts/<slug>/index.md
 
 第一次跑 `npm test` 前先执行 `npx playwright install chromium`。
 
-## 发布
+### 发布
 
 - 推送到 `main` 且改动涉及站点内容、模板、配置或依赖时，`.github/workflows/hugo.yml` 构建站点并发布到 GitHub Pages。也可以在 Actions 页面手动运行。
 - 域名 `blog.panghuli.cn` 的 DNS 和 HTTPS 由 Cloudflare 提供，回源到 GitHub Pages。
 - 发布失败先看 Actions 里的 `Deploy Hugo site to Pages`；构建成功但站点打不开，查 Cloudflare 的 DNS 记录和仓库 Pages 设置里的自定义域名。
 - `.github/workflows/check-hugo-release.yml` 每周检查 Hugo 新版本，有新版时开 Issue 提醒，不自动升级。
 
-## 目录
+### 目录
 
 | 路径 | 内容 |
 | --- | --- |
@@ -80,6 +107,8 @@ hugo new content posts/<slug>/index.md
 | `tests/` | `make check` 和 `npm test` 的测试 |
 | `.github/workflows/` | PR 检查、发布、Hugo 版本提醒 |
 
+<a id="documentation"></a>
+
 ## 文档
 
 | 文档 | 内容 |
@@ -89,6 +118,23 @@ hugo new content posts/<slug>/index.md
 | [DESIGN.md](DESIGN.md) | 站点视觉设计 |
 | [docs/design/](docs/design/) | 视觉改版的需求与评审 |
 
+<a id="license"></a>
+
 ## 许可
 
 文章内容以 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) 发布，文章页底部有标注。仓库里的代码没有单独的许可文件。
+
+<a id="support"></a>
+
+## 支持
+
+<!-- studio-support:start -->
+<div align="center">
+
+<a href="https://github.com/sponsors/panghuli-studio"><img src="https://img.shields.io/badge/GitHub-Sponsors-30363d?style=for-the-badge&amp;logo=githubsponsors&amp;logoColor=EA4AAA" alt="GitHub Sponsors" height="28"></a>
+<a href="https://paypal.me/phenix3443"><img src="https://img.shields.io/badge/PayPal-00457C?style=for-the-badge&amp;logo=paypal&amp;logoColor=white" alt="PayPal" height="28"></a>
+<a href="https://panghuli-studio.github.io/.github/sponsor/?open=wechat"><img src="https://img.shields.io/badge/WeChat-07C160?style=for-the-badge&amp;logo=wechat&amp;logoColor=white" alt="WeChat Pay" height="28"></a>
+<a href="https://panghuli-studio.github.io/.github/sponsor/?open=alipay"><img src="https://img.shields.io/badge/Alipay-1677FF?style=for-the-badge&amp;logo=alipay&amp;logoColor=white" alt="Alipay" height="28"></a>
+
+</div>
+<!-- studio-support:end -->
