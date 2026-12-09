@@ -64,6 +64,7 @@ tags: ["raspberry-pi", "ubuntu", "raspberry-pi-os"]
 当你打开 Raspberry Pi Imager，并选择了要安装的操作系统后，会出现一个齿轮，允许你打开一个 “高级选项” 菜单（如果该操作系统支持的话）。这个菜单可以让你执行一些任务，比如启用 SSH，或者设置 Raspberry Pi 的主机名，以及在第一次启动前配置默认用户。
 
 ![rpi-imager](images/rpi-imager.png)
+
 ![image settings](images/raspi-image-setting.png)
 
 ### Raspberry Pi OS

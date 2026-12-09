@@ -125,3 +125,12 @@
 [data-theme-mode="dark"] #content .post-figure img {
   border: 1px solid var(--fi-global-border-color);
 }
+
+// 正文段落首行缩进两字。只选 #content 的直接子段落：列表、引用、表格、代码块、提示框和脚注里的段落都不在这一层；
+// 单独成段的图由 render-image 包成 figure，不是段落。
+#content > p {
+  text-indent: 2em;
+
+  // text-indent 会继承，外链图标、行内公式这类 inline-block 会在自己内部再缩进一次。
+  * { text-indent: 0; }
+}
