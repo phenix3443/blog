@@ -62,9 +62,40 @@
 - 背景用 `background`，框用 `box`，文字用 `text` 和 `muted`，线用 `line`。SVG 的 `fill` 和 `stroke` 只用 `palette` 里的颜色；`none`、`transparent`、`currentColor` 和 `url(#…)` 渐变引用不受限制。
 - 强调色只有 `accent` 一种，一张图里只标一条主路径或一个关键节点；需要第二种强调时说明图太复杂，拆成两张。
 - 图里文字用中文，术语和代码保留原文。
-- 一张图只讲一件事。线性流程从左往右排，一行最多三个框，放不下就折到第二行；可选或回退的支路放在主路旁边，不放在下面；一般两行，最多三行。只有三四步、没有支路的直链用编号列表，不画图。
+- 一张图只讲一件事。线性流程从左往右排，四步以内排成一行；更长的流程折成几行，每个框写明所在的行和列；可选或回退的支路放在主路旁边，不放在下面；一般两行，最多三行。
 - 图高不超过宽的 0.75 倍；按显示宽度算，最小的字不小于 12 像素。superagent 的 `blog-figure` 出图和检查时拦下不合格的图。
 - 导出：优先 SVG，`viewBox` 宽 `export.width`；必须用位图时导出 PNG，宽不小于 1600 像素，推荐 2000 像素。
+
+## 画图工具
+
+配图用 superagent 的 `blog-figure` 画，按图的种类选工具：
+
+| 图 | 工具 |
+|---|---|
+| 步骤流程、链条、映射关系（框和箭头） | `blog-figure render <规格.json> <图.svg>`，从 JSON 规格画 |
+| 时序图（谁按什么顺序给谁发什么）、类图（类型和它们的关系）、状态图（状态和状态之间的转换） | `blog-figure plantuml <源文件.puml> <图.svg>`，用 PlantUML 画 |
+
+PlantUML 源文件只写一张图，加一行注释写替代文字：
+
+```plantuml
+@startuml
+' alt: 开发者归档上传构建，苹果处理完成后把 TestFlight 邀请发给测试者。
+hide footbox
+participant "开发者" as D
+participant "App Store Connect" as A
+participant "测试者" as T
+D -> A: 上传构建
+A --> D: 处理完成通知
+A -> T: 发送 TestFlight 邀请
+@enduml
+```
+
+- 不写 `skinparam`、`<style>`、`!theme`、`!include` 和颜色。`blog-figure` 按 `style.json` 生成主题，插在 `@startuml` 之后：标题、说明、连线标签的字号和其他图相同，框是白底深灰边，画布是浅灰圆角卡片，字体换成博客的字体栈。
+- SVG 的显示宽度是 `viewBox` 宽乘以 `export.display_width / export.width`，字按显示宽度和其他图一样大；`viewBox` 宽不超过 `export.width`，即显示不超过 700 像素。
+- 时序图控制在四个参与者、六条消息左右，再长就太高，拆成两张；状态图和类图可以写 `left to right direction` 横排。
+- PlantUML 用自带的 Smetana 排版，不需要 Graphviz；用 MIT 许可的版本（`plantuml-mit-<版本>.jar`），以 `SANDBOX` 安全配置运行，不读文件和网址。
+- 源文件存在 SVG 的 `<metadata>` 里，`blog-figure spec <图.svg>` 取回，改了重画。
+- PlantUML 识别出的图不是时序图、类图或状态图（例如活动图、组件图）、比 `export.width` 宽、高度或字号超标、用了色板以外的颜色时，`blog-figure` 拒绝出图；活动图和流程改用 `blog-figure render` 画。
 
 ## 放置与引用
 
