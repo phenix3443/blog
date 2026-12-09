@@ -85,6 +85,11 @@ try {
     return [box.left - column.left, column.right - box.right];
   });
   assert.ok(offsets[0] > 0 && Math.abs(offsets[0] - offsets[1]) <= 1, `图片应居中：${offsets}`);
+  const indents = await page.evaluate(() => {
+    const indent = el => el && parseFloat(getComputedStyle(el).textIndent) / parseFloat(getComputedStyle(el).fontSize);
+    return [indent(document.querySelector('#content > p')), indent(document.querySelector('#content li')), indent(document.querySelector('#content figure')), indent(document.querySelector('#content > p *'))];
+  });
+  assert.deepEqual(indents, [2, 0, 0, 0], `正文段落首行缩进两字，列表、图片和段内元素不缩进：${indents}`);
 
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base, { waitUntil: 'networkidle' });
