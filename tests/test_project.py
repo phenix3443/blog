@@ -26,6 +26,10 @@ class ProjectChecks(unittest.TestCase):
                 self.assertEqual(config["params"]["header"]["title"]["name"], "phenix3443")
                 self.assertEqual(config["defaultcontentlanguage"], "zh-cn")
 
+    def test_pages_deploy_keeps_configured_base_url(self):
+        workflow = (ROOT / ".github/workflows/hugo.yml").read_text()
+        self.assertNotIn("--baseURL", workflow)
+
     def test_drafts_build_without_warnings(self):
         with tempfile.TemporaryDirectory(prefix="blog-drafts-") as output:
             environment = dict(os.environ, PATH=str(ROOT / "node_modules/.bin") + os.pathsep + os.environ["PATH"])
