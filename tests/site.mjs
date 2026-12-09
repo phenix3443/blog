@@ -91,6 +91,20 @@ try {
   });
   assert.deepEqual(indents, [2, 0, 0, 0], `正文段落首行缩进两字，列表、图片和段内元素不缩进：${indents}`);
 
+  await page.setViewportSize({ width: 1920, height: 900 });
+  const figureSize = async (path, src) => {
+    await page.goto(base + path, { waitUntil: 'networkidle' });
+    const img = page.locator(`#content figure.post-figure img[src*="${src}"]`);
+    await img.scrollIntoViewIfNeeded();
+    await img.evaluate(el => el.decode());
+    return img.evaluate(el => [el.clientWidth, el.getBoundingClientRect().height, innerHeight, parseFloat(getComputedStyle(document.documentElement).fontSize)]);
+  };
+  const [smallWidth] = await figureSize('/posts/geth/geth-node/', 'geth-node.drawio.svg');
+  assert.equal(smallWidth, 401, `图按自身宽度显示，不放大：${smallWidth}`);
+  const [tallWidth, tallHeight, viewport, rem] = await figureSize('/posts/taiko/taiko-contracts/', 'TaikoL1.svg');
+  assert.ok(tallHeight <= viewport - 10 * rem + 1, `图高不超过视口减 10rem：${tallHeight}/${viewport}`);
+  assert.ok(Math.abs(tallWidth / tallHeight - 748.97 / 1805) < 0.02, `限高时保持宽高比：${tallWidth}x${tallHeight}`);
+
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto(base, { waitUntil: 'networkidle' });
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '手机页面不应横向溢出');

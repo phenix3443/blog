@@ -101,16 +101,17 @@
   margin: 1.5rem auto;
   text-align: center;
 
+  // 不放大：按图自身宽度显示，字号才和画图时一致。高度上限照 Kubernetes 文档的配图，减去页头和图注后整张图留在一屏内。
   img {
     display: block;
     box-sizing: border-box;
+    inline-size: auto;
     max-inline-size: 100%;
     block-size: auto;
+    max-block-size: calc(100svh - 10rem);
     margin-inline: auto;
     border-radius: 0.5rem;
   }
-
-  img[src$=".svg"] { inline-size: 100%; }
 
   .image-caption {
     display: block;
