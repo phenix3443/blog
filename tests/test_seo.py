@@ -6,7 +6,7 @@ import re
 import subprocess
 import tempfile
 import unittest
-from urllib.parse import unquote
+from urllib.parse import unquote, urljoin, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://blog.panghuli.cn"
@@ -145,3 +145,16 @@ class SeoChecks(unittest.TestCase):
             if re.search(r"/(tags|categories|series)/", url):
                 with self.subTest(url=url):
                     self.assertNotEqual(page.meta["description"], site_description)
+
+    def test_internal_links_resolve(self):
+        broken = set()
+        for html in self.public.glob("**/*.html"):
+            page_url = SITE + "/" + html.relative_to(self.public).as_posix()
+            for href in re.findall(r"<a\s[^>]*?href=(?:\"([^\"]*)\"|'([^']*)'|([^\s>]+))", html.read_text()):
+                url = urlsplit(urljoin(page_url, next(part for part in href if part) if any(href) else ""))
+                if url.netloc != urlsplit(SITE).netloc or url.path.startswith("/cdn-cgi/"):
+                    continue
+                target = self.public / unquote(url.path).lstrip("/")
+                if not (target.is_file() or (target / "index.html").is_file()):
+                    broken.add(f"{html.relative_to(self.public)} -> {url.path}")
+        self.assertEqual(sorted(broken), [])
