@@ -36,7 +36,7 @@ tags: ["ios", "app-store", "xcode"]
 
 ## 谁给应用签名，谁来检查
 
-把应用装到自己的 iPhone 或上传前，开发者先让 Xcode 给应用代码签名，供手机或苹果确认是谁签的、代码此后有没有被改动。签名要用私钥和数字证书：私钥是用于签名的秘密材料，数字证书把签名者与开发者身份关联起来。手机会拒绝缺少签名或签名无效的应用。上传后，苹果先核验开发者签名，确认提交者身份和代码有无改动，再用自己的身份重新签名，供用户下载。两次签名分别用于接收和分发，苹果重签不会省掉对开发者签名的核验。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived); consultation cs-c06edf91861807495c17b624; https://developer.apple.com/documentation/xcode/using-the-latest-code-signature-format -->
+把应用装到自己的 iPhone 或上传前，开发者先让 Xcode 给应用代码签名，供手机或苹果确认是谁签的、代码此后有没有被改动。签名要用私钥和数字证书：私钥是用于签名的秘密材料，数字证书把签名者与开发者身份关联起来。手机会拒绝缺少签名或签名无效的应用。上传后，苹果先核验开发者签名，确认提交者身份和代码有无改动，再用自己的身份重新签名，供用户下载。开发者签名供苹果接收上传的安装包时核验，苹果签名供用户下载应用时核验，苹果重签不会省掉对开发者签名的核验。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived); consultation cs-c06edf91861807495c17b624; https://developer.apple.com/documentation/xcode/using-the-latest-code-signature-format -->
 
 光核验签名还不够，在自己的 iPhone 上试运行应用时，系统还会另查苹果的运行许可。这里用来试运行的手机，也就是文档和图里说的开发手机、开发设备或测试设备，并不是另一种手机。这份许可记录在描述文件里——它由苹果签发，写明谁能签哪款应用、允许装在哪些手机、能否使用推送通知等需要苹果另外授权的功能，以及有效期限。手机会检查描述文件是否来自苹果，并核对当前应用是否符合这些条件。核验签名、检查手机上的运行条件，以及后面的人工商店审核，这三道关各自负责不同的事，不能混为一谈。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/help/account/identifiers/enable-app-capabilities -->
 
@@ -44,7 +44,7 @@ tags: ["ios", "app-store", "xcode"]
 
 刚开始接触这些文件时，不必自己手动去网页上逐个申请。打开 Xcode 的自动签名后，Xcode 会按需要帮你准备和管理证书与描述文件；把自己的 iPhone 连上电脑做开发测试时，它也会把这台设备登记进描述文件里。自动签名管到准备这些证书、描述文件和登记测试设备为止，但[苹果官方分发文档](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)里提到的创建应用记录、补齐商店资料以及正式送审，仍然要另外在 App Store Connect 完成。<!-- source: consultation cs-d1eb40c98ae2b8435668d8a4 (unarchived); content/posts/ios-release-roadmap/index.md -->
 
-用免费 Apple 账号装到自己手机上的应用，7 天后会打不开，这并不是账号本身到期。打不开时，把手机连上 Mac，在 Xcode 里再运行一次，应用就会重新装上并重新计时。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; consultation cs-b618a355a896c89867390584; https://developer.apple.com/help/account/basics/about-your-developer-account/; https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices; https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles -->
+用免费 Apple 账号装到自己手机上的应用，所用的描述文件有效期只有 7 天，到期后应用会打不开，并不是账号本身到期。打不开时，把手机连上 Mac，在 Xcode 里再运行一次，应用就会重新装上并重新计时。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; consultation cs-b618a355a896c89867390584; https://developer.apple.com/help/account/basics/about-your-developer-account/; https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices; https://developer.apple.com/documentation/technotes/tn3125-inside-code-signing-provisioning-profiles -->
 
 ## 同一个版本，可以有不同安装包
 
@@ -58,9 +58,9 @@ tags: ["ios", "app-store", "xcode"]
 
 准备对外测试或上架时，要先在 App Store Connect 建好应用记录，再从 Xcode 上传安装包。上传后，App Store Connect 里这一版会先显示“处理中”，期间不用操作，等处理完才能选它去测试或提交审核。准备商店审核时，在 App Store Connect 打开这款应用的对应版本页面，找到 Build（安装包）区域，点击加号，才能从列表里选择处理好的安装包。选包只是决定这一版本送审哪份应用，之后还要准备资料并正式提交。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/help/app-store-connect/manage-builds/choose-a-build-to-submit -->
 
-正式送审前，也可以先用 TestFlight 安排试用，它把测试者分成内部和外部两类。内部测试者是已经能用自己的账号登录你的 App Store Connect、拥有管理员或开发者等相应权限，并能访问这款应用的人；即使你独自开发，也可以邀请符合这些条件的用户参加内部测试。朋友如果只来试用、不参与网站里的应用管理，就按外部测试者邀请，不必给他们管理权限。面向外部测试者的新版本通常首次需要审核，后续更新仍可能审核，这和正式商店审核是分开的。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; consultation cs-b618a355a896c89867390584; https://developer.apple.com/testflight/; https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/; https://developer.apple.com/help/app-store-connect/manage-your-team/overview-of-accounts-and-roles/ -->
+正式送审前，也可以先用 TestFlight 安排试用，它把测试者分成内部和外部两类。独自开发时，你自己就可以参加内部测试；要加别人，先在 App Store Connect 的“用户和访问”里邀请对方加入团队，授予管理员或开发者等相应权限，并允许访问这款应用。对方接受邀请后，用自己的 Apple 账号登录，就能参与管理，也能成为内部测试者。朋友如果只来试用、不参与应用管理，就按外部测试者邀请，不必给他们管理权限。面向外部测试者的新版本通常首次需要审核，后续更新仍可能审核，这和正式商店审核是分开的。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; consultation cs-b618a355a896c89867390584; https://developer.apple.com/testflight/; https://developer.apple.com/help/app-store-connect/test-a-beta-version/add-internal-testers/; https://developer.apple.com/help/app-store-connect/manage-your-team/overview-of-accounts-and-roles/ -->
 
-正式送审时，同一个版本只能选定一个已处理好的安装包，哪怕此前传过多个构建号也是如此。还要补齐商店简介、截图和隐私说明；需要登录的应用，应提供有效的演示账号或功能完整的演示模式。若登录等功能依赖网上的服务器，审核期间也要让它能正常访问；不依赖服务器的应用无需另建一台。在网站里点击 Add for Review 只是把内容加入待提交清单，必须再点击 Submit for Review 才算交给审核员，状态随后进入 Waiting for Review（等待审核）。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/app-store/review/guidelines/ -->
+正式送审时，同一个版本只能选定一个已处理好的安装包，哪怕此前传过多个构建号也是如此。还要补齐商店简介、截图和隐私说明：按实际情况填写应用收集哪些用户数据、用来做什么，并提供向用户说明数据处理方式的隐私政策网址。需要登录的应用，应提供有效的演示账号或功能完整的演示模式。若登录等功能依赖网上的服务器，审核期间也要让它能正常访问；不依赖服务器的应用无需另建一台。在网站里点击 Add for Review 只是把内容加入待提交清单，必须再点击 Submit for Review 才算交给审核员，状态随后进入 Waiting for Review（等待审核）。<!-- source: docs/research/ios-series-sources.md; consultation cs-c06edf91861807495c17b624; https://developer.apple.com/app-store/review/guidelines/ -->
 
 ![安装包处理完成后选包并准备资料，正式提交审核后等待结果，通过后按所选方式发布。](review-release.svg)
 
