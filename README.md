@@ -49,6 +49,7 @@ hugo server -D
 - `archetypes/default.md`：新文章模板。
 - `layouts/shortcodes/gist.html`：保留的自定义短代码。
 - `layouts/robots.txt`：覆盖 FixIt 的同名模板，允许抓取 CSS、JS 和图片，`Sitemap` 单独成行。
+- `layouts/_partials/base/head/index.html`：覆盖 FixIt 的 head 模板，补列表页描述、文章 BlogPosting 和 BreadcrumbList 结构化数据，归档页只保留一条 canonical；改动清单写在文件开头，升级 FixIt 时和上游同名文件比对合并。
 - `layouts/_markup/render-image.html`：单独成段的图片渲染为居中的 `<figure>`，标题作图注，缺替代文字时构建失败。
 - `assets/figures/style.json`：文章配图的配色、字体和导出尺寸，规范与检查规则见 `docs/figures.md`。
 

@@ -1,9 +1,12 @@
+from html.parser import HTMLParser
+import json
 import os
 from pathlib import Path
 import re
 import subprocess
 import tempfile
 import unittest
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = "https://blog.panghuli.cn"
@@ -39,6 +42,33 @@ def robots_allows(robots, agent, path):
     return best[1]
 
 
+class HeadParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.canonicals, self.json_ld, self.h1, self.meta = [], [], 0, {}
+        self._json_ld = None
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if tag == "link" and attrs.get("rel") == "canonical":
+            self.canonicals.append(attrs.get("href"))
+        elif tag == "meta" and attrs.get("name"):
+            self.meta[attrs["name"]] = attrs.get("content")
+        elif tag == "h1":
+            self.h1 += 1
+        elif tag == "script" and attrs.get("type") == "application/ld+json":
+            self._json_ld = ""
+
+    def handle_data(self, data):
+        if self._json_ld is not None:
+            self._json_ld += data
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self._json_ld is not None:
+            self.json_ld.append(self._json_ld)
+            self._json_ld = None
+
+
 class SeoChecks(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -49,6 +79,14 @@ class SeoChecks(unittest.TestCase):
             ["hugo", "--environment", "production", "--minify", "--destination", cls.tmp.name],
             cwd=ROOT, env=environment, text=True, capture_output=True, check=True, timeout=120,
         )
+
+        sitemap = (cls.public / "sitemap.xml").read_text()
+        cls.pages = {}
+        for url in re.findall(r"<loc>([^<]+)</loc>", sitemap):
+            path = cls.public / unquote(url.removeprefix(SITE + "/")) / "index.html"
+            parser = HeadParser()
+            parser.feed(path.read_text())
+            cls.pages[url] = parser
 
     @classmethod
     def tearDownClass(cls):
@@ -61,3 +99,43 @@ class SeoChecks(unittest.TestCase):
                 self.assertTrue(robots_allows(robots, "Googlebot", path))
         self.assertFalse(robots_allows(robots, "Googlebot", "/posts/antlr/index.md"))
         self.assertIn(f"\nSitemap: {SITE}/sitemap.xml", robots)
+
+    def test_sitemap_pages_have_one_https_canonical_and_one_h1(self):
+        self.assertGreater(len(self.pages), 100)
+        for url, page in self.pages.items():
+            with self.subTest(url=url):
+                self.assertTrue(url.startswith(SITE + "/"))
+                self.assertEqual(page.canonicals, [url])
+                self.assertEqual(page.h1, 1)
+                self.assertNotIn("noindex", page.meta.get("robots", ""))
+
+    def test_archives_canonical_is_itself(self):
+        parser = HeadParser()
+        parser.feed((self.public / "archives/index.html").read_text())
+        self.assertEqual(parser.canonicals, [f"{SITE}/archives/"])
+        self.assertEqual(parser.json_ld, [])
+
+    def test_structured_data_parses_and_posts_have_article_and_breadcrumbs(self):
+        for url, page in self.pages.items():
+            with self.subTest(url=url):
+                items = [json.loads(block) for block in page.json_ld]
+                types = [item["@type"] for item in items]
+                if "/posts/" in url and url != f"{SITE}/posts/":
+                    self.assertEqual(types, ["BlogPosting", "BreadcrumbList"])
+                    article, breadcrumbs = items
+                    self.assertEqual(article["url"], url)
+                    self.assertTrue(article["author"]["url"].startswith("https://"))
+                    self.assertTrue(article["datePublished"] and article["dateModified"])
+                    trail = breadcrumbs["itemListElement"]
+                    self.assertEqual(trail[0]["item"], SITE + "/")
+                    self.assertEqual(trail[-1]["name"], article["headline"])
+                    self.assertEqual([item["position"] for item in trail], list(range(1, len(trail) + 1)))
+                elif url == SITE + "/":
+                    self.assertEqual(types, ["WebSite"])
+
+    def test_list_pages_have_their_own_description(self):
+        site_description = self.pages[SITE + "/"].meta["description"]
+        for url, page in self.pages.items():
+            if re.search(r"/(tags|categories|series)/", url):
+                with self.subTest(url=url):
+                    self.assertNotEqual(page.meta["description"], site_description)
