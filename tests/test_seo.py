@@ -92,6 +92,12 @@ class SeoChecks(unittest.TestCase):
     def tearDownClass(cls):
         cls.tmp.cleanup()
 
+    def test_site_icons_are_small_and_present(self):
+        # 图标和头像每页都加载，原图 2850px、4.7 MB 时首页移动端 LCP 4.1 s。
+        for name in ["images/logo.webp", "images/profile.webp", "apple-touch-icon.png"]:
+            with self.subTest(name=name):
+                self.assertLess((self.public / name).stat().st_size, 100_000)
+
     def test_robots_lets_google_fetch_assets_and_find_sitemap(self):
         robots = (self.public / "robots.txt").read_text()
         for path in ["/css/main.min.css", "/js/main.min.js", "/images/profile.webp", "/tags/chainlink/", "/posts/"]:
