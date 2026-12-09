@@ -14,11 +14,11 @@ categories: [软件工程]
 tags: ["ios", "app-store", "xcode"]
 ---
 
-用免费 Apple 账号在 Xcode 里启用 Personal Team，把应用装到自己手机上试跑很顺利。不过，这种测试安装依赖的免费描述文件从签发起 7 天到期，之后需要重新构建并安装（见 [Apple 开发者账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account)）。<!-- source: docs/research/ios-series-sources.md -->
+手里刚有一个 App 的想法，或者刚开始学写代码，你可能想先把它装到自己手机上，以后再让别人从 App Store 下载。可真要往前走，中间要经过哪些环节、哪些地方需要花钱、容易卡在哪里，往往一时摸不清。
 
-在自己设备上试跑，和正式交付给用户，是两个不同阶段。把应用想象成一件准备售卖的商品，先后顺序就好分清了：先在工坊里做出样品、自己试用，再贴上标签送去检验，通过后才摆上货架让顾客带走。
+这篇是“从零到上架”系列的第一篇，先带你把全局理顺。读完它，你会带走一张从写代码到用户下载的完整路线图：每一步做什么、在哪个工具或后台完成、产出什么，具体操作留到后面几篇再展开。
 
-本地写完代码跑通，只算做出了样品。从样品到正式上架，还要完成签名打包和上传处理，按需安排测试，再进入提审和发布，这篇先把整张路线图理清楚。
+在自己手机上试跑，和正式交给用户下载，其实是两个不同阶段。把应用想成一件准备售卖的商品，顺序一下就能分清：先在工坊里做出样品、自己试用，再贴上标签送去检验，通过后才摆上货架让顾客带走。
 
 <!--more-->
 
@@ -57,6 +57,8 @@ Apple Developer 后台管的是会员资格和签名资源，包括证书、应�
 私钥只留在本机用来给安装包签名，并不包含在描述文件里。如果本机缺少对应私钥，靠重新下载描述文件无法修好签名报错（见 [Xcode 签名说明](https://help.apple.com/xcode/mac/current/en.lproj/dev8a2822e0b.html)）。
 
 应用侧的身份由 App ID 标明，开发描述文件则把 App ID、开发证书和已登记测试设备的授权关系合在一处。这份设备名单只在开发签名阶段起作用，App Store 里的普通用户不需要提前登记设备。<!-- source: docs/research/ios-series-sources.md -->
+
+Personal Team 是免费 Apple 账号在 Xcode 里用于自己设备测试的团队身份。用它安装测试应用时，对应的免费描述文件从签发起 7 天到期，之后需要重新构建并安装；到期的是这份描述文件，而不是 App Store 正式应用 7 天失效（见 [Apple 开发者账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account)）。<!-- source: docs/research/ios-series-sources.md -->
 
 日常开发在 Xcode 里打开自动签名，就能让工具代管开发描述文件，省去不少手工维护。但自动签名只负责管好签名资源，不能替代后面的正式提审流程。<!-- source: docs/research/ios-series-sources.md -->
 
