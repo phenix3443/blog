@@ -158,3 +158,10 @@ class SeoChecks(unittest.TestCase):
                 if not (target.is_file() or (target / "index.html").is_file()):
                     broken.add(f"{html.relative_to(self.public)} -> {url.path}")
         self.assertEqual(sorted(broken), [])
+
+    def test_sitemap_pages_have_unique_titles(self):
+        titles = {}
+        for url in re.findall(r"<loc>([^<]+)</loc>", (self.public / "sitemap.xml").read_text()):
+            html = (self.public / unquote(url.removeprefix(SITE + "/")) / "index.html").read_text()
+            titles.setdefault(re.search(r"<title>([^<]*)</title>", html).group(1), []).append(url)
+        self.assertEqual({title: urls for title, urls in titles.items() if len(urls) > 1}, {})
