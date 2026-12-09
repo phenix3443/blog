@@ -123,6 +123,17 @@
   }
 }
 
+// 配图包在主题的 lightgallery 链接里，点开后可缩放。
+#content .post-figure a.lightgallery {
+  display: block;
+  cursor: zoom-in;
+}
+
+// 查看器背景是黑色，透明底的线框图要垫白底才看得见线和字。
+.lg-outer .lg-image {
+  background: #fff;
+}
+
 [data-theme-mode="dark"] #content .post-figure img {
   border: 1px solid var(--fi-global-border-color);
 }

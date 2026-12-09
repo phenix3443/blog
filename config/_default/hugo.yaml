@@ -9,6 +9,13 @@ enableEmoji: true
 enableGitInfo: true
 mainSections: [posts]
 
+# 文章里单独成段的配图点开后可缩放（FixIt 内置 lightgallery）；只给文章开，其他页面不加载它的脚本。
+cascade:
+  - target:
+      path: /posts/**
+    params:
+      lightgallery: force
+
 module:
   imports:
     - path: github.com/hugo-fixit/FixIt
