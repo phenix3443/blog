@@ -40,6 +40,8 @@ tags: ["ios", "apple-developer", "app-store-connect"]
 
 付费之后，你会在后台到处看到“团队”这个词。它指的是应用和签名资源归谁所有，一个人注册也算一个团队。Team ID 是 Apple 为会员身份分配的标识；Bundle ID 标识具体应用。
 
+![四种编号像四样日常证件：Apple 账号像身份证，回答你是谁；Team ID 像工牌，回答你属于哪个团队；Bundle ID 像产品条码，回答是哪款应用；商店 Apple ID 像商品标签上的上架编号，回答商店里是哪条记录。](account-ids.svg)
+
 | 名称 | 回答的问题 | 查看位置 |
 |---|---|---|
 | Apple 账号 | 谁在登录？ | Apple 账号设置 |
