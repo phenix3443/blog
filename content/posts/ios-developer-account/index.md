@@ -16,29 +16,29 @@ tags: ["ios", "apple-developer", "app-store-connect"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-第一次进入 Apple 开发者网站，你会遇到“注册过”“付过年费”和“可以收款”三种状态。它们各自独立：免费注册用于在自己手机上测试，付过年费才能提交上架，办好收款才能销售收费应用。这一篇的目标是让你知道自己的身份是什么、资源在哪里管理，以及什么时候才需要付费。
+把 App 装到自己手机上、提交上架，先注册开发者账号。免费注册用于自己测试，付年费才能上架，办好收款手续才能销售收费应用。这篇讲账号、应用管理和付费时机。
 
 <!--more-->
 
 ## 从一个 Apple 账号开始
 
-Apple 账号用于登录，和你在手机上使用的 Apple 账号属于同一套身份体系。进入 [Apple Developer](https://developer.apple.com/account/)，按页面要求接受开发者协议，就能免费注册开发者。
+注册可以使用手机上已有的 Apple 账号登录。进入 [Apple Developer](https://developer.apple.com/account/)，按页面要求接受开发者协议，就能免费注册开发者。
 
-多数文档、示例和视频本来就公开。免费注册可以增加测试版下载、论坛发帖和反馈等能力，也能在 Xcode 中使用个人测试团队（Personal Team）。[官方账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account/)列出了这些区别。注册后，请用自己的账号学习签名，登录密码只留在自己手里。账号持有人需要对协议和应用负责；协作时使用 Apple 提供的邀请与角色权限。
+多数文档、示例和视频公开可读。免费注册还能下载苹果软件的测试版、在论坛发帖和反馈，并在 Xcode 中使用供自己测试的个人测试团队（Personal Team）。[官方账号说明](https://developer.apple.com/help/account/basics/about-your-developer-account/)列出了这些区别。注册后，用自己的账号给应用签名（确认开发者身份），登录密码只留在自己手里。账号持有人需要对协议和应用负责；协作时使用 Apple 提供的邀请与角色权限。
 
 ## 免费身份能走到哪一步
 
-你可以安装 Xcode、学习 Swift、运行模拟器，并把自己的测试应用装到个人设备。免费签名只适合自己开发测试，在时间和数量上都有具体限制。截至本文核对时，Apple 列出最多 10 个 App ID、3 台注册设备、每台最多 3 个此类测试应用；免费描述文件签发 7 天后到期，需要重新构建安装。7 天期限只针对免费账号装在自己手机上的测试版。具体口径见[个人测试团队说明](https://developer.apple.com/help/account/basics/about-your-developer-account/#enable-a-personal-team-in-xcode)。对初学者来说，先用免费身份跑通一个应用很合理。准备 TestFlight 或上架时，再加入 Apple Developer Program。
+你可以安装 Xcode、学习 Swift、运行模拟器，并把自己的测试应用装到个人设备。免费账号签名只用于自己开发测试，有时间和数量限制。截至本文核对时，Apple 列出最多 10 个 App ID（应用标识）、3 台注册设备、每台最多 3 个此类测试应用；描述文件记录允许安装的应用与设备，免费签发后 7 天到期，需重新构建安装。7 天期限只针对免费账号装在自己手机上的测试版。具体口径见[个人测试团队说明](https://developer.apple.com/help/account/basics/about-your-developer-account/#enable-a-personal-team-in-xcode)。对初学者来说，先用免费身份跑通一个应用很合理。准备通过 TestFlight 邀请别人试用或上架时，再付年费加入 Apple Developer Program。
 
 ## 付费会员买到什么
 
-加入计划的标准会员费为每会员年 99 美元，支持地区可能以当地货币收费。付费主要增加正式分发、签名资源管理和相关服务。打开[计划注册页](https://developer.apple.com/help/account/membership/program-enrollment/)，按你的真实身份选择个人或组织，完成双重认证、身份核验、协议与付款。付款成功后，再确认会员状态已经有效，才算开通全部权限。
+准备分发应用时，标准会员费为每年 99 美元，支持地区可能以当地货币收费。付费主要增加正式分发、管理签名所需的证书与描述文件，以及相关服务。打开[计划注册页](https://developer.apple.com/help/account/membership/program-enrollment/)，按你的真实身份选择个人或组织，完成双重认证、身份核验、协议与付款。付款成功后，再确认会员状态已经有效，才算开通全部权限。
 
 个人开发者也可以销售收费应用。组织账号通常要求具有相应法律实体资格、验证信息与签约权限，并使用正式组织名称。个人注册时，商店销售者信息会使用个人法定姓名，这一点应在付款前了解。
 
 ## “我只有一个人，为什么还有团队”
 
-开发者团队表示资源归属，未必有多名成员。Team ID 是 Apple 为会员身份分配的标识；Bundle ID 标识具体应用。
+选好身份后，开发者团队表示应用、证书等归谁管理，一个人也有团队。Team ID 标识这个团队；团队里的每款应用用 Bundle ID 区分。
 
 | 名称 | 回答的问题 | 查看位置 |
 |---|---|---|
