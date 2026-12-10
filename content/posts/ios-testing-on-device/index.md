@@ -24,7 +24,7 @@ tags: ["ios", "xcode", "testing", "iphone"]
 
 ## 先确认手机与工具兼容
 
-连手机前先记录三项：Mac 上开发工具 Xcode 版本、iPhone 系统版本、应用支持的最低 iOS 系统版本。三者兼容后，再排查业务代码。
+连手机前先记录三项：Mac 上开发工具 Xcode 版本、iPhone 系统版本、应用支持的最低 iOS 系统版本。三者不兼容时，问题还没有进入业务代码阶段。
 
 比如旧手机不能升级到最新系统，应用最低版本却设得更高，重新插线不能解决。反过来，过旧的 Xcode 也可能不支持刚升级的手机系统。查 [Xcode 支持矩阵](https://developer.apple.com/support/xcode/)比盲目重装工具更直接。
 
@@ -34,7 +34,7 @@ tags: ["ios", "xcode", "testing", "iphone"]
 
 确认兼容后，用数据线连接并解锁 iPhone，按提示信任电脑。在 Xcode 登录 Apple 账号，确认签名团队（Team）和签名设置与项目一致，再选这台 iPhone 启动运行来安装。
 
-支持开发者模式的系统中，通常还需要在“设置 → 隐私与安全 → 开发者模式”开启，按提示重启并再次确认。入口可能要在连上电脑并信任配对后才出现；旧系统没有这个开关时，跳过此步。具体按[开发者模式文档](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)处理。
+支持开发者模式的系统中，通常还需要在“设置 → 隐私与安全 → 开发者模式”开启，按提示重启并再次确认。入口可能要在发起设备配对后才出现；旧系统没有这个开关时，不要反复在设置里寻找。具体按[开发者模式文档](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)处理。
 
 这些要求针对开发调试。正常从 App Store 或 TestFlight 安装应用的用户，不应被要求照这套流程打开开发者模式。
 
@@ -74,7 +74,7 @@ tags: ["ios", "xcode", "testing", "iphone"]
 
 ## 发布前做一次脱离调试器的检查
 
-从 Xcode 启动成功后，发布前还要断开调试器单独打开，检查冷启动和恢复。进入 TestFlight 阶段后，还要验收实际分发的构建，因为它的签名、优化和环境可能与本地调试不同。
+从 Xcode 启动成功后，再断开调试器单独打开，检查冷启动和恢复。进入 TestFlight 阶段后，还要验收实际分发的构建，因为它的签名、优化和环境可能与本地调试不同。
 
 调试期间可以临时延长自动锁屏时间；结束后恢复，避免长时间亮屏和无意暴露数据。测试记录只保留必要设备信息，不公开设备唯一标识。
 
