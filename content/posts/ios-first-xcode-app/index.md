@@ -16,19 +16,15 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-想在 Mac 上做出一个能运行、能保存数字的计数应用，打开开发工具 Xcode 后会看到左边的文件、顶部的设备和中间的项目设置。这一篇只完成一件事：创建一个工程，在模拟器里改出可见行为，再确认数据能留下来。
-
-我们用一个“完成事项计数”的小实验认识工具。它是示例清单应用“口袋清单”的学习片段。
+在 Mac 上做计数应用，先打开开发工具 Xcode。新建项目后，用 Xcode 的模拟器在电脑上模拟 iPhone，运行计数应用并确认数字能保存。我们用一个“完成事项计数”的小实验认识工具。它是示例清单应用“口袋清单”的学习片段。
 
 <!--more-->
 
 ## 创建工程时怎么填
 
-准备做这个计数应用时，先从 Mac App Store 或 Apple 官方下载渠道安装与 Mac 系统兼容的 Xcode，才能建出装代码和设置的工程。首次启动按提示安装需要的平台组件。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。
+准备做计数应用，先从 Mac App Store 或 Apple 官方渠道安装兼容当前 Mac 系统的 Xcode。首次启动选择 iOS 平台组件，供模拟 iPhone 运行。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。
 
-产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。暂时不启用不理解的数据、云同步或其他额外能力。组织标识填写自己规划的反向域名式前缀，再检查最终 Bundle ID 是否唯一。
-
-具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
+产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。数据存储、云同步先关闭，选项见下方文档。组织标识用反向域名（如 `cn.panghuli`）；Bundle ID 是应用唯一标识，注册时检查是否被占用。选项随版本变化，见[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)。
 
 ## 只认识五个位置
 
@@ -37,12 +33,12 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 | 位置或名词 | 现在需要知道什么 |
 |---|---|
 | 工程（Project） | 组织源文件和配置 |
-| 构建目标（Target） | 这次要产出哪个应用或测试包 |
-| 构建方案（Scheme） | 如何构建、运行和测试这些目标 |
+| 构建目标（Target） | 点工程图标，在 TARGETS 下选；指定生成的应用或测试包 |
+| 构建方案（Scheme） | 顶部运行按钮旁的菜单，设置目标的构建、运行和测试方式 |
 | 运行设备 | 这次在模拟器还是实际 iPhone 上执行 |
 | 编辑区与调试区 | 改代码、看错误和运行日志 |
 
-点工程图标后出现的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。你可以用较新的工具构建支持较旧系统的应用，但调用新 API 时仍需考虑兼容性。
+点工程图标后出现的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。新工具也能支持旧系统，调用新 API（系统提供的功能）时要核对它支持的最低系统版本。
 
 ## 做一个可重复的小实验
 
