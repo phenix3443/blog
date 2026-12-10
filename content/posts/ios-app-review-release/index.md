@@ -28,23 +28,23 @@ tags: ["ios", "app-review", "app-store-connect", "release"]
 应用：口袋清单
 版本：1.0.0
 构建：3
-代码：已验证的代码存档编号（Git 提交）
+代码：测试通过时，在项目内运行 git rev-parse HEAD 的结果
 环境：用户访问的服务器，或无需联网的本地模式
 ```
 
-这些只是示例，不是真实提交记录。对外版本号和每次打包的构建号要与测试包一致。否则就可能测了构建 3，却给审核选了还有问题的构建 2。核对时，确认核心路径已真机验证，商店介绍对应实际能力；如果应用依赖服务器，从外部网络实际测一次，确保苹果审核人员能正常访问服务。
+以上为示例。版本号供用户识别更新，构建号区分同一版本的安装包，须与测试包一致。避免测了构建 3，却送审有问题的 2。在真机走完主要功能，核对结果与商店介绍；若依赖服务器，用手机流量测试，确认审核人员也能访问。
 
 ## 最后检查四组内容
 
-定好版本后，第一组是程序：图标、启动、关键功能、设备适配、崩溃与数据保存。第二组是商店资料：截图、语言、分级、支持网址、隐私和版权。第三组是审核条件：联系人、登录、必要配置和操作说明。第四组是业务条件：价格、地区、协议与合规问题。
+定好版本后，第一组是程序：图标、启动、关键功能、设备适配、崩溃与数据保存。第二组是商店资料：截图、语言、分级、支持网址、隐私和版权。第三组是审核条件：你在后台填联系人、演示账号，并说明审核人员需在应用内做哪些设置、怎样操作。第四组是业务条件：价格、地区、协议与合规问题。
 
-后台会提示填报出口合规（对外分发的加密申报），按应用及所用他人代码的加密情况回答。是否豁免、是否需要文件，按 [Apple 出口合规说明](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/)核对，不能为了消除提示一律选择“没有加密”。
+后台会询问出口合规（对外分发的加密申报）：HTTPS 联网也算加密，他人代码查文档或问提供者。按 [Apple 出口合规说明](https://developer.apple.com/help/app-store-connect/manage-app-information/overview-of-export-compliance/)核对豁免与文件要求，如实申报加密情况。
 
-后台显示的必填校验只是其中一部分。它能发现空字段，通常不能替你判断演示密码实际能不能登录，或第一张截图是不是放错语言。可按[正式提交流程](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)操作，检查版本是否已关联正确构建，并完成实际“提交审核”，不要只停在保存资料或加入待提交列表。
+后台显示的必填校验只是其中一部分。它能发现空字段，密码能否登录、首张截图语言是否正确仍需你检查。按[正式提交流程](https://developer.apple.com/help/app-store-connect/manage-submissions-to-app-review/submit-an-app/)，在版本页选测试包、保存，点“添加以供审核”，再到审核页点“提交审核”，显示“等待审核”即已送审。
 
 ## 选好审核通过后的动作
 
-提交时还要选发布方式：手动发布、审核通过后自动发布，或通过且不早于指定日期发布。首次上线想再做一次确认，可以选择手动发布，但要记得审核通过后还有一步。“指定日期”不能保证 Apple 一定在那之前完成审核。发布选项的含义见[官方发布方式说明](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option/)。
+提交时还要选发布方式：手动发布、审核通过后自动发布，或通过且不早于指定日期发布。首次上线若想再确认，可选手动发布，审核通过后在版本页点“发布此版本”并确认。“指定日期”不能保证 Apple 一定在那之前完成审核。发布选项的含义见[官方发布方式说明](https://developer.apple.com/help/app-store-connect/manage-your-apps-availability/select-an-app-store-version-release-option/)。
 
 ## 看懂状态，才知道还缺什么
 
@@ -52,7 +52,7 @@ tags: ["ios", "app-review", "app-store-connect", "release"]
 
 | 后台状态示例 | 当前含义 | 接下来关注什么 |
 | --- | --- | --- |
-| Prepare for Submission | 仍在准备 | 缺项与构建关联 |
+| Prepare for Submission | 仍在准备 | 补齐必填项、选对测试包 |
 | Waiting for Review | 已提交并等待审核 | 通知与审核条件是否持续有效 |
 | In Review | 正在审核 | 是否收到问题或补充要求 |
 | Rejected | 本次有未通过项 | 具体条款、说明与复现 |
