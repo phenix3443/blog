@@ -22,13 +22,11 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 ## 创建工程时怎么填
 
-准备做这个计数应用时，先从 Mac App Store 或 Apple 官方下载渠道安装与 Mac 系统兼容的 Xcode，才能建出装代码和设置的工程。首次启动选装 iOS 平台和模拟器运行环境。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。
-
-产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。数据存储 Storage 选 None，云同步 Host in CloudKit 留空。组织标识可自拟 `cn.zhangsan` 这类域名倒写字符串，换成自己的名字，与产品名组成唯一标识 Bundle ID，真机运行时看 Xcode 重名提示。具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
+准备做这个计数应用时，先从 Mac App Store 或 Apple 官方下载渠道安装与 Mac 系统兼容的 Xcode，才能建出装代码和设置的工程，首次启动选装 iOS 平台和模拟器运行环境。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。接着，产品名可填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。数据存储 Storage 选 None，云同步 Host in CloudKit 留空。组织标识可自拟 `cn.zhangsan` 这类域名倒写字符串，换成自己的名字，与产品名组成唯一标识 Bundle ID，真机运行时看 Xcode 重名提示。具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
 
 ## 只认识五个位置
 
-建好后，点左侧列表顶部的蓝色同名工程图标，在 TARGETS 下找构建目标；顶部工具栏的工程名是构建方案，右侧 iPhone 名是运行设备。
+建好后，点左侧列表顶部的蓝色同名工程图标，在 TARGETS 下找构建目标；顶部工具栏的工程名是构建方案，右侧 iPhone 名是运行设备。其中，点工程图标后的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。较新的工具也能支持旧系统，本次用默认设置；以后用到系统的新功能接口（API），按 Xcode 提示检查它支持的系统版本。
 
 | 位置或名词 | 现在需要知道什么 |
 |---|---|
@@ -37,8 +35,6 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 | 构建方案（Scheme） | 如何构建、运行和测试这些目标 |
 | 运行设备 | 这次在模拟器还是实际 iPhone 上执行 |
 | 编辑区与调试区 | 改代码、看错误和运行日志 |
-
-点工程图标后出现的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。较新的工具也能支持旧系统，本次沿用默认设置；以后用到系统的新功能接口（API），按 Xcode 提示检查它支持的系统版本。
 
 ## 做一个可重复的小实验
 
@@ -73,9 +69,7 @@ struct ContentView: View {
 
 ## 怎样判断真的做对了
 
-点击三次“完成一件”，应看到数字 3。停止运行，再重新运行同一个模拟器中的应用，数字应保留。点击“重新计数”，应回到 0。
-
-如果点击无反应，先确认模拟器里前台运行的是刚构建的应用。如果数字重启后变回 0，检查是否用了 `@State`、换了 Bundle ID、清除了模拟器数据，或者实际上启动了另一台模拟器。卸载应用后本地数据通常会被移除。[运行到模拟器或真机](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)是排查工具差异的官方入口。
+点击三次“完成一件”，应看到数字 3；停止运行，再重新运行同一个模拟器中的应用，数字应保留。点击“重新计数”，应回到 0。如果点击无反应，先确认模拟器里前台运行的是刚构建的应用。如果数字重启后变回 0，检查是否用了 `@State`、换了 Bundle ID、清除了模拟器数据，或者实际上启动了另一台模拟器。卸载应用后本地数据通常会被移除。[运行到模拟器或真机](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)是排查工具差异的官方入口。
 
 ## 从实验走到可用产品，还差什么
 
