@@ -30,6 +30,7 @@
 | `palette.accent_fill` | `#f3e9e5` | 强调节点的浅橙填充，与 `accent` 描边配合 |
 | `palette.terminal_fill` | `#e4e5e8` | 起止节点（胶囊形）填充 |
 | `palette.divider` | `#e1e1e3` | 图例上方的分隔线 |
+| `palette.illus_*` | 见 `style.json` | 拟物插图（如身份证、工牌这类日常类比图）专用的配色：`illus_ink` 线条和文字、`illus_note` 次要文字、`illus_rule` 卡片上的示意横线、`illus_photo` 照片底色、`illus_blue` / `illus_mint` / `illus_orange` 三种卡片色、`illus_canvas` 画布；流程图仍用上面的基础色 |
 | `font.mono_family` | 等宽字体栈 | 代码、命令、字段名 |
 | `font.label_size` | `18` | 连线标签、图例文字，显示为 12.6 像素 |
 | `font.title_weight` / `font.body_weight` | `600` / `400` | 标题和说明的字重 |
