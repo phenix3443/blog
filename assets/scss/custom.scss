@@ -146,3 +146,9 @@
   // text-indent 会继承，外链图标、行内公式这类 inline-block 会在自己内部再缩进一次。
   * { text-indent: 0; }
 }
+
+.single .content {
+  line-height: 1.75;
+
+  > p { margin-block: 0; }
+}
