@@ -16,9 +16,7 @@ tags: ["ios", "testflight", "app-store-connect", "distribution"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-从 Xcode 装到自己手机，仍然要求你在电脑旁操作。想让朋友远程安装、更新并反馈，就需要一个合适的分发渠道。
-
-TestFlight 是 Apple 的测试分发工具。它让别人安装并测试你的 App。
+从 Xcode 装到自己手机，仍然要求你在电脑旁操作。想让朋友远程安装、更新并反馈，就需要一个合适的分发渠道。TestFlight 是 Apple 的测试分发工具。
 
 <!--more-->
 
@@ -32,9 +30,7 @@ TestFlight 是 Apple 的测试分发工具。它让别人安装并测试你的 A
 
 ## 从工程生成可上传的归档
 
-建好应用记录后，要把工程打包上传，先在 Xcode 的应用目标（Target）里核对与记录一致的 Bundle ID、版本号、构建号、开发者团队（Team）和分发配置。选择适合归档的设备目标，按当前 Xcode 的 Product → Archive 生成归档，再在 Organizer 中选择相应的 App Store Connect 分发方式，验证并上传。
-
-归档（Archive）保留构建及符号等资料；导出的 IPA 是用于相应分发场景的应用包。模拟器产物不能直接作为商店安装包。按上面的 Xcode 流程可以直接从归档上传。
+建好应用记录后，要把工程打包上传，先在 Xcode 的应用目标（Target）里核对与记录一致的 Bundle ID、版本号、构建号、开发者团队（Team）和分发配置。选择适合归档的设备目标，按当前 Xcode 的 Product → Archive 生成归档，再在 Organizer 中选择相应的 App Store Connect 分发方式，验证并上传。归档（Archive）保留构建及符号等资料；导出的 IPA 是用于相应分发场景的应用包。模拟器产物不能直接作为商店安装包。
 
 每次准备重新上传时增加构建号。例如修复首次测试的问题后，将 `1.0.0 (1)` 更新为 `1.0.0 (2)` 再上传。Apple 按应用标识与包内版本等信息关联构建，见[上传构建说明](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)。
 
