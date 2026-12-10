@@ -34,7 +34,7 @@ tags: ["ios", "app-store", "xcode"]
 
 ## 两个后台，一个制作工具
 
-新手常在几个网站和电脑软件间迷路，因为整条上架流程拆在三个地方：一个装在 Mac 上的制作软件，加两个职责不同的苹果网页后台。Xcode 是 Mac 上制作应用的软件，写代码、排查运行问题、打包成安装包都在这里完成。刚起步时，用免费 Apple 账号（就是平时登录 iPhone 的 Apple ID）就能学开发，并把应用装到自己的手机上试跑。<!-- source: docs/research/ios-series-sources.md -->
+路线看清了，接着要知道每一步在哪儿做。整条流程拆在三个地方：一个装在 Mac 上的制作软件，加两个职责不同的苹果网页后台。Xcode 是 Mac 上制作应用的软件，写代码、排查运行问题、打包成安装包都在这里完成。刚起步时，用免费 Apple 账号（就是平时登录 iPhone 的 Apple ID）就能学开发，并把应用装到自己的手机上试跑。<!-- source: docs/research/ios-series-sources.md -->
 
 Apple Developer 是苹果管理开发者会员资格的网站。开通付费会员，以及管理签名相关设置，都要在这个网站完成。<!-- source: docs/research/ios-series-sources.md -->App Store Connect 是管理应用上架的网站，用来给应用建立应用记录（也就是在 App Store Connect 登记的资料记录）；管理上传的安装包、安排 TestFlight 测试、提交审核和发布也都在这里完成。<!-- source: docs/research/ios-series-sources.md -->想把应用放到 App Store 让别人下载，需要加入苹果付费的开发者会员计划 Apple Developer Program。<!-- source: docs/research/ios-series-sources.md -->
 
@@ -42,7 +42,7 @@ Apple Developer 是苹果管理开发者会员资格的网站。开通付费会�
 
 ## 签名把身份、应用和设备连起来
 
-要把应用装到自己的 iPhone，或者提交到 App Store 上架，手机系统和苹果都要核验两件事：这个安装包来自谁、是否获准安装。这套核验来源和安装许可的机制叫签名，可以理解成给安装包盖上专属印章。<!-- source: docs/research/ios-series-sources.md -->Xcode 在制作和打包应用时会完成签名。把应用装到自己手机时，手机系统会核验签名与安装许可；上传安装包时，苹果服务器也会自动核验。这些自动核验确认来源和许可，能否上架由后面的人工审核决定（见 [Xcode 应用分发说明](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases.md)）。<!-- source: docs/research/ios-series-sources.md -->
+这三个地方里，你最先打交道的是 Xcode。第一次把应用装上自己的手机，就会碰到签名：无论装到自己的 iPhone，还是提交到 App Store 上架，手机系统和苹果都要核验两件事：这个安装包来自谁、是否获准安装。这套核验来源和安装许可的机制叫签名，可以理解成给安装包盖上专属印章。<!-- source: docs/research/ios-series-sources.md -->Xcode 在制作和打包应用时会完成签名。把应用装到自己手机时，手机系统会核验签名与安装许可；上传安装包时，苹果服务器也会自动核验。这些自动核验确认来源和许可，能否上架由后面的人工审核决定（见 [Xcode 应用分发说明](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases.md)）。<!-- source: docs/research/ios-series-sources.md -->
 
 ![Xcode 给安装包签名，手机安装和上传苹果服务器时分别核验来源与安装许可。](signing-chain.svg)
 
@@ -50,7 +50,7 @@ Apple Developer 是苹果管理开发者会员资格的网站。开通付费会�
 
 ## 同一个版本，可以有不同安装包
 
-把安装包传到 App Store Connect 前，先要给应用定好唯一编号 Bundle ID。Xcode 里填的编号必须和 App Store Connect 应用记录里登记的一致。<!-- source: docs/research/ios-series-sources.md -->下面用虚构的教学例子“口袋清单”来演示。假设它的示例 Bundle ID 是 `com.example.pocketlist`，这类编号通常用倒过来的域名，目的是保证全世界唯一。<!-- source: docs/research/ios-series-sources.md -->
+签名回答的是“谁做的”。等你准备上传，苹果还要知道“这是哪个应用、哪一版”，这就要靠 Bundle ID、版本号和构建号。先说 Bundle ID：它是应用的唯一编号，要在把安装包传到 App Store Connect 前定好。Xcode 里填的编号必须和 App Store Connect 应用记录里登记的一致。<!-- source: docs/research/ios-series-sources.md -->下面用虚构的教学例子“口袋清单”来演示。假设它的示例 Bundle ID 是 `com.example.pocketlist`，这类编号通常用倒过来的域名，目的是保证全世界唯一。<!-- source: docs/research/ios-series-sources.md -->
 
 除了 Bundle ID，每次打包还要填版本号和构建号。用户只看商店页面上的版本号；同一版本修小问题重新上传时，苹果靠构建号区分不同安装包，所以每次重新上传都要换一个新的构建号。<!-- source: docs/research/ios-series-sources.md -->按这个例子，口袋清单首次准备发布 `1.0.0` 版本时，先上传构建号 1 的安装包；修完问题重打再传，版本号仍是 `1.0.0`，构建号改成 2。以后发正式更新时，再把版本号升到 `1.1.0`，并上传新的安装包。<!-- source: docs/research/ios-series-sources.md -->
 
@@ -58,7 +58,7 @@ Apple Developer 是苹果管理开发者会员资格的网站。开通付费会�
 
 ## 上传之后，还要经过哪些步骤
 
-上传前要先在 App Store Connect 建好应用记录（见 [App Store Connect 工作流](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-workflow/)）；安装包传上去后，还要等苹果服务器处理完，这一版安装包才会出现在 App Store Connect 的可选列表里。<!-- source: docs/research/ios-series-sources.md -->
+编号和版本号都定好，就到了比喻里“贴标签送检”的那一步。上传前要先在 App Store Connect 建好应用记录（见 [App Store Connect 工作流](https://developer.apple.com/help/app-store-connect/get-started/app-store-connect-workflow/)）；安装包传上去后，还要等苹果服务器处理完，这一版安装包才会出现在 App Store Connect 的可选列表里。<!-- source: docs/research/ios-series-sources.md -->
 
 安装包处理完成后，可以先通过 TestFlight 邀请人试跑：内部测试面向团队成员，外部测试面向团队以外的邀请用户。<!-- source: docs/research/ios-series-sources.md -->TestFlight 外部测试审核按苹果规范决定测试版能否交给团队以外的人试用，首次外部测试安装包需要审核，后续安装包也可能再次审核。正式上架审核则决定应用能否在 App Store 公开发布，两道审核分开进行（见 [App 审核指南](https://developer.apple.com/app-store/review/guidelines/)）。<!-- source: docs/research/ios-series-sources.md -->
 
@@ -78,7 +78,7 @@ App Store Connect 会用“状态”标明当前进度。提交后状态变为 W
 
 ## 第一次动手，先走最短的一段
 
-刚入门时，先把路分成三小步，按顺序走完最短的一段：<!-- source: docs/research/ios-series-sources.md -->
+整条路上的环节都认识了。刚入门时，先把路分成三小步，按顺序走完最短的一段：<!-- source: docs/research/ios-series-sources.md -->
 
 1. 用 Mac 和 Xcode 新建工程（存放代码和设置的应用项目），先在电脑上模拟手机运行，把界面和基本功能跑通。
 2. 电脑上跑通后，用免费 Apple 账号通过 Xcode 装到自己的 iPhone 上，看应用在真实手机上的表现。
