@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="700" height="103" viewBox="0 0 1000 147" role="img" aria-labelledby="t d">
+<title id="t">Apple Developer 管理会员与签名资源，App Store Connect 管理应用、审核与销售。</title>
+<desc id="d">Apple Developer 管理会员与签名资源，App Store Connect 管理应用、审核与销售。</desc>
+<metadata id="blog-figure-spec">{&quot;alt&quot;: &quot;Apple Developer 管理会员与签名资源，App Store Connect 管理应用、审核与销售。&quot;, &quot;nodes&quot;: [{&quot;id&quot;: &quot;developer&quot;, &quot;title&quot;: &quot;Apple Developer&quot;, &quot;note&quot;: &quot;会员与签名资源&quot;, &quot;kind&quot;: &quot;step&quot;, &quot;at&quot;: [0, 0]}, {&quot;id&quot;: &quot;store&quot;, &quot;title&quot;: &quot;App Store Connect&quot;, &quot;note&quot;: &quot;应用、审核与销售&quot;, &quot;kind&quot;: &quot;step&quot;, &quot;at&quot;: [1, 0]}], &quot;edges&quot;: []}</metadata>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#4f5d75"/></marker><marker id="ka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" orient="auto-start-reverse" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10Z" fill="#eb6c36"/></marker><style>text{font-family:PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif}.t,.n{text-anchor:middle}.t{font-size:23px;font-weight:600;fill:#2d3142}.n{font-size:20px;font-weight:400;fill:#7a8399}.l{font-size:18px;font-weight:400;fill:#7a8399}</style></defs>
+<rect width="1000" height="147" rx="10" fill="#f5f5f5"/>
+
+<rect x="107.0" y="24.0" width="310" height="99" rx="10" fill="#ffffff" stroke="#2d3142" stroke-width="2"/><text x="262.0" y="66.0" class="t">Apple Developer</text><text x="262.0" y="96.0" class="n">会员与签名资源</text>
+<rect x="583.0" y="24.0" width="310" height="99" rx="10" fill="#ffffff" stroke="#2d3142" stroke-width="2"/><text x="738.0" y="66.0" class="t">App Store Connect</text><text x="738.0" y="96.0" class="n">应用、审核与销售</text>
+
+</svg>

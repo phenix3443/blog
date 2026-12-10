@@ -53,6 +53,8 @@ Team ID 之外，还有一个 Issuer ID。后者用于团队 API 密钥鉴权，
 
 这些标识分在两个后台：去 [Apple Developer 账号](https://developer.apple.com/account/)查看会员与签名资源；去 [App Store Connect](https://appstoreconnect.apple.com/)管理应用、构建（安装包）、TestFlight、价格、审核和销售。成员邀请与应用访问权限在 App Store Connect 的“用户和访问”中管理。个人开发者邀请的协作者只获得商店后台权限；组织的团队权限安排有所不同，按[官方角色说明](https://developer.apple.com/help/account/access/roles/)核对。另外，自己的免费账号也可以被邀请协助已有付费团队。能操作什么，由角色与资源授权共同决定。
 
+![Apple Developer 管理会员与签名资源，App Store Connect 管理应用、审核与销售。](account-backends.svg)
+
 ## 注册完检查这些结果
 
 确认你能看到正确的会员身份与有效期，能找到 Team ID，能用同一个身份登录 App Store Connect。如果涉及多个团队，确认当前选中的团队属于这款应用。把续费提醒放进日历，记录应用归属，协作者按职责分配权限。账号信息、银行卡和税务状态是后续事项：要收款，还得签好收费协议、备齐收款条件。第 07 篇会继续处理这条线。
