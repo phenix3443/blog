@@ -36,7 +36,7 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
 
 列完清单后先做截图：中文和英文属于不同的商店本地化。你需要选择相应语言，填写对应文案，并上传那种语言的图片。再核对设备类别、像素尺寸与方向。iPhone 和 iPad 截图、App 预览视频、用于自定义产品页的宣传素材各有各的上传入口。拖文件前先确认是哪个入口。
 
-在[截图规格页](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)核对当前要求，使用目标模拟器或真机截取实际界面。合规的宣传排版可以解释功能，但不能用不存在的功能或虚构界面误导用户。上传入口与限制见[截图上传说明](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)。排顺序时，口袋清单可以依次展示添加事项、查看未完成、管理已完成。截图上别留下个人姓名、真实客户内容或测试密码。
+在[截图规格页](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)核对当前要求，使用目标模拟器或真机截取实际界面。合规的宣传排版可以解释功能，但不能用不存在的功能或虚构界面误导用户。上传入口与限制见[截图上传说明](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)。截图排序时，口袋清单可依次展示添加事项、查看未完成、管理已完成。截图上别留下个人姓名、真实客户内容或测试密码。
 
 ## 四种“隐私”要分开理解
 
