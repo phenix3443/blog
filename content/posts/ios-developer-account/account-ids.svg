@@ -25,12 +25,12 @@
     <line class="line" x1="116" y1="66" x2="250" y2="66"/>
     <line class="line" x1="116" y1="94" x2="226" y2="94"/>
     <line class="line" x1="116" y1="122" x2="240" y2="122"/>
-    <text class="name" x="0" y="212">身份证 = Apple 账号</text>
-    <text class="what" x="0" y="244">你是谁</text>
+    <text class="name" x="137.5" y="212" text-anchor="middle">身份证 = Apple 账号</text>
+    <text class="what" x="137.5" y="244" text-anchor="middle">你是谁</text>
   </g>
 
   <!-- 工牌 = Team ID -->
-  <g transform="translate(335 30)">
+  <g transform="translate(330 30)">
     <path d="M118 0 v26 M158 0 v26" stroke="#eb6c36" stroke-width="7"/>
     <rect class="card" x="70" y="22" width="136" height="150" rx="12"/>
     <rect x="118" y="30" width="40" height="8" rx="4" class="soft"/>
@@ -39,8 +39,8 @@
     <circle class="ink" cx="138" cy="74" r="16"/>
     <path class="ink" d="M110 126 q28 -40 56 0 z"/>
     <text class="mono" x="138" y="162" text-anchor="middle" fill="#ffffff" style="fill:#ffffff">TEAM</text>
-    <text class="name" x="0" y="212">工牌 = Team ID</text>
-    <text class="what" x="0" y="244">你属于哪个团队</text>
+    <text class="name" x="137.5" y="212" text-anchor="middle">工牌 = Team ID</text>
+    <text class="what" x="137.5" y="244" text-anchor="middle">你属于哪个团队</text>
   </g>
 
   <!-- 产品条码 = Bundle ID -->
@@ -58,18 +58,18 @@
       <rect x="217" y="28" width="9" height="90"/><rect x="232" y="28" width="6" height="90"/>
     </g>
     <text class="mono" x="137.5" y="146" text-anchor="middle">com.zhangsan.notes</text>
-    <text class="name" x="0" y="212">产品条码 = Bundle ID</text>
-    <text class="what" x="0" y="244">是哪款应用</text>
+    <text class="name" x="137.5" y="212" text-anchor="middle">产品条码 = Bundle ID</text>
+    <text class="what" x="137.5" y="244" text-anchor="middle">是哪款应用</text>
   </g>
 
   <!-- 商品标签 = 商店 Apple ID -->
-  <g transform="translate(325 330)">
+  <g transform="translate(330 330)">
     <path class="card" d="M60 20 h180 a14 14 0 0 1 14 14 v102 a14 14 0 0 1 -14 14 h-180 l-46 -65 z"/>
     <circle cx="48" cy="85" r="9" fill="#f5f5f5" stroke="#2d3142" stroke-width="2.5"/>
     <rect x="80" y="40" width="150" height="34" rx="6" fill="#e4e5e8"/>
     <text class="mono" x="155" y="63" text-anchor="middle">上架编号</text>
     <text class="mono" x="155" y="110" text-anchor="middle" style="font-size:20px">6449 0012 37</text>
-    <text class="name" x="0" y="212">商品标签 = 商店 Apple ID</text>
-    <text class="what" x="0" y="244">商店里是哪条记录</text>
+    <text class="name" x="137.5" y="212" text-anchor="middle">商品标签 = 商店 Apple ID</text>
+    <text class="what" x="137.5" y="244" text-anchor="middle">商店里是哪条记录</text>
   </g>
 </svg>
