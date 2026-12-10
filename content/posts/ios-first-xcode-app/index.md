@@ -16,7 +16,7 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-想在 Mac 上做出一个能运行、能保存数字的计数应用，打开开发工具 Xcode 后会看到左边的文件、顶部的设备和中间的项目设置。这一篇只完成一件事：创建一个工程，在模拟器里改出可见行为，再确认数据能留下来。
+想在 Mac 上做一个能保存数字的计数应用，可以用开发工具 Xcode。这篇先建存放代码和设置的工程，再用 Xcode 的模拟器在 Mac 上模拟 iPhone，运行应用、修改界面，确认数字能保存。
 
 我们用一个“完成事项计数”的小实验认识工具。它是示例清单应用“口袋清单”的学习片段。
 
@@ -24,15 +24,13 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 ## 创建工程时怎么填
 
-准备做这个计数应用时，先从 Mac App Store 或 Apple 官方下载渠道安装与 Mac 系统兼容的 Xcode，才能建出装代码和设置的工程。首次启动按提示安装需要的平台组件。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。
+准备做这个计数应用时，先从 Mac App Store 或 Apple 官方下载渠道安装与 Mac 系统兼容的 Xcode，才能建出装代码和设置的工程。首次启动选装 iOS 平台和模拟器运行环境。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。
 
-产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。暂时不启用不理解的数据、云同步或其他额外能力。组织标识填写自己规划的反向域名式前缀，再检查最终 Bundle ID 是否唯一。
-
-具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
+产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。数据存储 Storage 选 None，云同步 Host in CloudKit 留空。组织标识用域名倒写格式，如 `cn.zhangsan`，将名字换成自己的，它与产品名组成应用的唯一标识 Bundle ID，运行真机时查看 Xcode 的重名提示。具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
 
 ## 只认识五个位置
 
-填好这些选项并创建完成后，Xcode 会打开新工程，动手改代码并运行前先认清界面里这五个位置。
+建好工程后，点左侧工程图标，在 TARGETS 下找应用的构建目标；顶部设备名左侧是构建方案，规定运行、测试哪些目标，改代码前先认清这五处。
 
 | 位置或名词 | 现在需要知道什么 |
 |---|---|
@@ -42,7 +40,7 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 | 运行设备 | 这次在模拟器还是实际 iPhone 上执行 |
 | 编辑区与调试区 | 改代码、看错误和运行日志 |
 
-点工程图标后出现的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。你可以用较新的工具构建支持较旧系统的应用，但调用新 API 时仍需考虑兼容性。
+点工程图标后出现的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。较新的工具也能支持旧系统，本次沿用默认设置；以后用到系统的新功能接口（API），按 Xcode 提示检查它支持的系统版本。
 
 ## 做一个可重复的小实验
 
