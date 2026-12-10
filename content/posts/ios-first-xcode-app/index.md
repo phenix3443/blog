@@ -16,9 +16,7 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-想在 Mac 上做一个能保存数字的计数应用，可以用开发工具 Xcode。这篇先建存放代码和设置的工程，再用 Xcode 的模拟器在 Mac 上模拟 iPhone，运行应用、修改界面，确认数字能保存。
-
-我们用一个“完成事项计数”的小实验认识工具。它是示例清单应用“口袋清单”的学习片段。
+想在 Mac 上做一个能保存数字的计数应用，可以用开发工具 Xcode。这篇先建存放代码和设置的工程，再用 Xcode 的模拟器在 Mac 上模拟 iPhone，运行应用、修改界面，确认数字能保存。我们用一个“完成事项计数”的小实验认识工具。它是示例清单应用“口袋清单”的学习片段。
 
 <!--more-->
 
@@ -26,11 +24,11 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 准备做这个计数应用时，先从 Mac App Store 或 Apple 官方下载渠道安装与 Mac 系统兼容的 Xcode，才能建出装代码和设置的工程。首次启动选装 iOS 平台和模拟器运行环境。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。
 
-产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。数据存储 Storage 选 None，云同步 Host in CloudKit 留空。组织标识用域名倒写格式，如 `cn.zhangsan`，将名字换成自己的，它与产品名组成应用的唯一标识 Bundle ID，运行真机时查看 Xcode 的重名提示。具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
+产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。数据存储 Storage 选 None，云同步 Host in CloudKit 留空。组织标识可自拟 `cn.zhangsan` 这类域名倒写字符串，换成自己的名字，与产品名组成唯一标识 Bundle ID，真机运行时看 Xcode 重名提示。具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
 
 ## 只认识五个位置
 
-建好工程后，点左侧工程图标，在 TARGETS 下找应用的构建目标；顶部设备名左侧是构建方案，规定运行、测试哪些目标，改代码前先认清这五处。
+建好后，点左侧列表顶部的蓝色同名工程图标，在 TARGETS 下找构建目标；顶部工具栏的工程名是构建方案，右侧 iPhone 名是运行设备。
 
 | 位置或名词 | 现在需要知道什么 |
 |---|---|
@@ -44,7 +42,7 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 ## 做一个可重复的小实验
 
-认清编辑区和运行设备后，就可以动手把模板改成计数界面，先保留模板生成的应用入口文件。找到包含 `ContentView` 的 Swift 文件，将该视图替换为：
+保留入口文件 `PocketListApp.swift`；用 Xcode 顶部三角形按钮运行、方形按钮停止。用以下代码替换 `ContentView.swift` 全文：
 
 ```swift
 import SwiftUI
@@ -71,17 +69,13 @@ struct ContentView: View {
 }
 ```
 
-`ContentView` 描述屏幕内容。`VStack` 将内容纵向排列，按钮后面的代码在点击时执行。`@AppStorage` 把这个小数值保存在用户偏好中，重新启动应用仍可读取。
-
-在顶部选择一个已安装的 iPhone 模拟器，然后点击运行。第一次启动可能需要下载运行环境或等待模拟器开机，先看 Xcode 是否报告具体错误，不要反复点击运行。
+`ContentView` 描述屏幕内容。`VStack` 将内容纵向排列，按钮后面的代码在点击时执行。`@AppStorage` 将数值存入用户偏好供重启读取，`@State` 只在运行时保留数值。在顶部选择一个已安装的 iPhone 模拟器，然后点击运行。第一次启动可能需要下载运行环境或等待模拟器开机，先看 Xcode 是否报告具体错误，不要反复点击运行。
 
 ## 怎样判断真的做对了
 
 点击三次“完成一件”，应看到数字 3。停止运行，再重新运行同一个模拟器中的应用，数字应保留。点击“重新计数”，应回到 0。
 
-如果点击无反应，先确认模拟器里前台运行的是刚构建的应用。如果数字重启后变回 0，检查是否用了 `@State`、换了 Bundle ID、清除了模拟器数据，或者实际上启动了另一台模拟器。卸载应用后本地数据通常会被移除。
-
-[运行到模拟器或真机](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)是排查工具差异的官方入口。
+如果点击无反应，先确认模拟器里前台运行的是刚构建的应用。如果数字重启后变回 0，检查是否用了 `@State`、换了 Bundle ID、清除了模拟器数据，或者实际上启动了另一台模拟器。卸载应用后本地数据通常会被移除。[运行到模拟器或真机](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)是排查工具差异的官方入口。
 
 ## 从实验走到可用产品，还差什么
 
