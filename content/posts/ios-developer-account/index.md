@@ -53,8 +53,6 @@ tags: ["ios", "apple-developer", "app-store-connect"]
 
 表里的编号分别在两个后台查看和管理：去 [Apple Developer 账号](https://developer.apple.com/account/)查看会员与签名资源；去 [App Store Connect](https://appstoreconnect.apple.com/)管理应用、构建（安装包）、TestFlight、价格、审核和销售。成员邀请与应用访问权限在 App Store Connect 的“用户和访问”中管理。个人开发者邀请的协作者只获得商店后台权限；组织的团队权限安排有所不同，按[官方角色说明](https://developer.apple.com/help/account/access/roles/)核对。如果别人的付费团队邀请你协助，用免费账号就能加入，能做什么由对方给你的角色决定。
 
-![Apple Developer 管理会员与签名资源，App Store Connect 管理应用、审核与销售。](account-backends.svg)
-
 ## 注册完检查这些结果
 
 注册完成后，花几分钟核对一下：能看到正确的会员身份与有效期，能找到 Team ID，能用同一个账号登录 App Store Connect。以后加入多个团队时，做应用前先确认当前选中的是哪个团队。把续费提醒放进日历，记录应用归属，协作者按职责分配权限。要卖收费应用，还要另外签收费协议、填好银行卡和税务信息，第 07 篇会接着讲。
