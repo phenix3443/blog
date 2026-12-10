@@ -38,7 +38,7 @@ tags: ["ios", "app-store", "pricing", "payments"]
 
 ## 收费需要单独处理协议
 
-免费应用可以在相应开发者协议下分发；提供收费应用或内购时，还要接受适用的付费应用协议，并完成后台要求的税务与银行资料。在管理应用的 App Store Connect 网站中，协议入口可能显示为“商务”等，按账号实际页面寻找协议状态。法律协议由账号持有人签署，个人账号就是注册入会的本人。核对[签署与更新协议说明](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/)，确认负责签署的人和状态。
+免费应用按相应开发者协议分发；付费下载或内购（App 内购买永久功能、订阅等）须接受适用的付费应用协议，补齐所需税务与银行资料。在 App Store Connect 应用管理网站查看协议状态，入口可能叫“商务”等。法律协议由账号持有人签署，个人账号就是注册入会的本人。核对[签署与更新协议说明](https://developer.apple.com/help/app-store-connect/manage-agreements/sign-and-update-agreements/)，确认负责签署的人和状态。
 
 资料填完也要查看是否已通过验证。协议显示“有效”（Active）表示已生效，接收 Apple 的销售结算款还需满足税务、银行资料等收款条件。
 
@@ -50,17 +50,17 @@ Apple 的[税务资料说明](https://developer.apple.com/help/app-store-connect
 
 ## 小型企业计划为什么值得了解
 
-App Store Small Business Program 为符合条件并获准参加的开发者，对适用的付费应用和内购交易提供 15% 佣金安排。计划以开发者及关联开发者账号的收益等条件判断资格，需要单独申请并获准参加。
+获准参加 App Store Small Business Program 后，适用的付费应用和内购交易由 Apple 从销售收入中收取 15% 佣金。资格取决于开发者及关联开发者账号收益等条件，须单独申请获准。
 
 当前官方门槛为上一日历年相关收益不超过 100 万美元，并计入关联开发者账号等要求；新开发者也有相应资格条件。这里的收益按扣除 Apple 佣金及部分税项和调整后的口径计算，不能直接替换成用户支付总额；申请、超过门槛后的处理及应用转移影响，都应看[官方计划页面](https://developer.apple.com/app-store/small-business-program/)。
 
-没有收入的开发者也应按该页核对新开发者条件，真实披露关联情况并提交申请。提交后等确认，不能先把收入预测全部按 15% 计算。不同地区或特定协议还可能适用其他条款。
+没有收入的开发者也应按该页核对新开发者条件，真实披露关联情况并提交申请。获准后才按 15% 佣金估算所得。不同地区或特定协议还可能适用其他条款。
 
 ## 定价和地区分别选择
 
-想“卖 6 美元”，应在后台选择实际可用的美元价格点，并核对其他地区的换算与税费安排。用户支付价格不等于你的最终到账金额；不要只用价格乘以 85% 就当财务结算结果。选择销售地区时，也要看当地合规要求。中国大陆的应用可用性可能涉及 ICP 备案及特定类别材料，按[应用信息要求](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)核对。
+想“卖 6 美元”，须选后台预设的美元金额（价格点），并核对其他地区换算与税费。用户支付价格不等于你的最终到账金额；不要只用价格乘以 85% 就当财务结算结果。选择销售地区时，也要看当地合规要求。中国大陆上架可能需向工信部登记 App 信息（ICP 备案），游戏、出版等还需许可材料，按[应用信息要求](https://developer.apple.com/help/app-store-connect/reference/app-information/app-information/)核对。
 
-向欧盟分发时，还要按真实情况申报《数字服务法》（DSA）交易者身份。个人开发者也可能属于交易者；相关地址、电话和邮箱经验证后会展示给欧盟商店用户，不要与仅供审核使用的联系人混淆。先阅读 [Apple 的欧盟交易者要求](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)，不要仅凭“我是个人”就代替事实判断。
+向欧盟分发时，须按《数字服务法》（DSA）如实申报交易者身份，即是否为商业或职业等目的提供 App。个人开发者也可能属于交易者；其地址、电话和邮箱验证后向欧盟商店用户展示，与仅供审核的联系人分开。先阅读 [Apple 的欧盟交易者要求](https://developer.apple.com/help/app-store-connect/manage-compliance-information/manage-european-union-digital-services-act-trader-requirements/)，不要仅凭“我是个人”就代替事实判断。
 
 
 
