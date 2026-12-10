@@ -9,7 +9,15 @@
     "accent": "#eb6c36",
     "accent_fill": "#f3e9e5",
     "terminal_fill": "#e4e5e8",
-    "divider": "#e1e1e3"
+    "divider": "#e1e1e3",
+    "illus_ink": "#2b2d3a",
+    "illus_note": "#5b5f73",
+    "illus_rule": "#b8bccb",
+    "illus_photo": "#d9dbe6",
+    "illus_blue": "#cfe3ff",
+    "illus_mint": "#d5f0e3",
+    "illus_orange": "#ef8a3c",
+    "illus_canvas": "#f4f4f5"
   },
   "font": {
     "family": "PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Source Han Sans SC, Microsoft YaHei, sans-serif",
