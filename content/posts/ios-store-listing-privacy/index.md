@@ -16,9 +16,7 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-上架前要先准备 App Store 上的介绍。读者靠它决定是否下载，审核员也需要用它理解应用。资料和实际功能不一致，即使程序不崩溃，也可能带来审核与用户信任问题。
-
-这一篇按“用户会看到什么、Apple 需要知道什么、审核员怎么操作”来整理材料。
+上架前要先准备 App Store 上的介绍。读者靠它决定是否下载，审核员也需要用它理解应用。资料和实际功能不一致，即使程序不崩溃，也可能带来审核与用户信任问题。这一篇按“用户会看到什么、Apple 需要知道什么、审核员怎么操作”来整理材料。
 
 <!--more-->
 
@@ -38,17 +36,13 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
 
 ## 截图先确认语言和设备
 
-准备清单里的截图时，先分清中英文商店本地化。你需要选择相应语言，填写对应文案，并上传那种语言的图片。
+准备清单里的截图时，先分清中英文商店本地化。你需要选择相应语言，填写对应文案，并上传那种语言的图片。再核对设备类别、像素尺寸与方向。iPhone 和 iPad 截图、App 预览视频、自定义产品页（推广页）素材各有入口，按需上传。不要只看“可以拖文件”就直接上传。按[截图规格页](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)列出的设备，选真机或在电脑上模拟该设备运行后截图。
 
-再核对设备类别、像素尺寸与方向。iPhone 和 iPad 截图、App 预览视频、自定义产品页（推广页）素材各有入口，按需上传。不要只看“可以拖文件”就直接上传。
-
-在[截图规格页](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)核对当前要求，使用目标模拟器或真机截取实际界面。合规的宣传排版可以解释功能，但不能用不存在的功能或虚构界面误导用户。上传入口与限制见[截图上传说明](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)。
-
-对口袋清单，截图顺序可以是添加事项、查看未完成、管理已完成，而不是连续放三张登录页。截图上别留下个人姓名、真实客户内容或测试密码。
+合规的宣传排版可以解释功能，但不能用不存在的功能或虚构界面误导用户。上传入口与限制见[截图上传说明](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)。对口袋清单，截图顺序可以是添加事项、查看未完成、管理已完成，而不是连续放三张登录页。截图上别留下个人姓名、真实客户内容或测试密码。
 
 ## 四种“隐私”要分开理解
 
-截图之外，清单里的隐私分四项：**隐私政策**是给用户看的说明；**商店隐私标签**是后台填写的数据收集和使用声明；**系统权限说明**是在访问相机等资源时告诉用户原因；**隐私清单（Privacy Manifest）**是应用和部分依赖（外部组件）供系统读取的声明文件。核对数据收集时，广告只是其中一项。你还需要看登录、分析、崩溃报告、服务器日志和第三方 SDK。先画出实际数据流：
+截图之外，清单里的隐私分四项：**隐私政策**是给用户看的说明；**商店隐私标签**是后台填写的数据收集和使用声明；**系统权限说明**是在访问相机等资源时告诉用户原因；**隐私清单（Privacy Manifest）**是应用和部分依赖（外部组件）供系统读取的声明文件。核对数据收集时，广告只是其中一项。你还需要看登录、分析、崩溃报告、服务器日志和[第三方组件](https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app)。先画出实际数据流：
 
 ```text
 用户输入 → 手机本地保存
@@ -57,27 +51,21 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
          → 保存多久、怎样删除？
 ```
 
-只在设备上处理的数据与离开设备的数据，Apple 有不同口径。填写前逐项对照 [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/)，而不是照抄另一个应用的“不收集”。
+Apple 的“收集”指数据离开设备后仍可被访问，超过实时处理所需时间。填写前逐项对照 [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) 中的收集定义。
 
 ## 示例也可能涉及隐私清单
 
-对照隐私清单时，也要看第 02 篇用 `@AppStorage` 保存数值的示例。准备分发时，还要核对它背后的 UserDefaults 等 API 是否涉及“必须说明使用理由的 API”，并选择与实际用途对应的官方理由。
-
-应用自身与依赖的 API 调用要分别核对。不要为了通过校验随便填理由代码，按[隐私清单文档](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)和实际调用核查。
+核对隐私清单时，也要看[第 02 篇的 `@AppStorage` 示例](/posts/ios-first-xcode-app/)。它通过 UserDefaults 保存数值，这是代码使用的系统接口（API）；分发前按[官方列表](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)核对所用接口与理由，将用途对应的理由代码[填入隐私清单](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest)。按上述列表检查自己的代码，再核对外部组件的清单与文档。不要为了通过校验随便填理由代码，按[隐私清单文档](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)和实际调用核查。
 
 同样，使用登录、定位或相机时，应先明确是否真的必要，再处理对应政策和权限。若应用支持创建账号，还需按[审核指南的账号删除要求](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)提供应用内发起删除的能力；退出登录和删除应用不等于删除服务端账号。教学计数片段只做演示，送审按完整工程核查。
 
 ## 审核员要能看到完整功能
 
-隐私核对后，接着让审核员体验完整功能；本地清单直接打开即可。若产品本身要求登录，就准备有效的演示账号或符合 Apple 要求的功能完整演示模式，说明进入路径、必要配置和测试数据。
-
-演示后台要在审核期间保持可达，不能只在开发者电脑开机时可用，也不能要求审核员访问你的 `localhost`。将演示环境与生产数据隔离；不要交出生产管理员密码。参考[完整审核所需信息](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)。
+隐私核对后，接着让审核员体验完整功能；本地清单直接打开即可。若产品本身要求登录，就准备有效的演示账号或符合 Apple 要求的功能完整演示模式，说明进入路径、必要配置和测试数据。演示后台要在审核期间保持可达，不能只在开发者电脑开机时可用，也不能要求审核员访问你的 `localhost`。将演示环境与生产数据隔离；不要交出生产管理员密码。参考[完整审核所需信息](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)。
 
 ## 做一次“陌生人检查”
 
-资料与演示环境备齐后，退出管理登录，打开支持与隐私链接；换干净环境测试演示路径；分别查看中英文资料和各设备截图。检查是不是还有占位文案、失效链接、无权访问页面或未说明的服务器条件。
-
-做完后，将资料整理成可重用的目录。把公开文案与虚构截图纳入版本管理，私密审核信息单独保存。下一篇再决定如何收费与收款。
+资料与演示环境备齐后，退出管理登录，打开支持与隐私链接；换干净环境测试演示路径；分别查看中英文资料和各设备截图。检查是不是还有占位文案、失效链接、无权访问页面或未说明的服务器条件。做完后，将资料整理成可重用的目录。把公开文案与虚构截图纳入版本管理，私密审核信息单独保存。下一篇再决定如何收费与收款。
 
 ---
 
