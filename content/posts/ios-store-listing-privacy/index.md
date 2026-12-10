@@ -44,6 +44,8 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
 
 截图之外，清单里的隐私分四项：**隐私政策**是给用户看的说明；**商店隐私标签**是后台填写的数据收集和使用声明；**系统权限说明**是在访问相机等资源时告诉用户原因；**隐私清单（Privacy Manifest）**是应用和部分依赖（外部组件）供系统读取的声明文件。核对数据收集时，广告只是其中一项。你还需要看登录、分析、崩溃报告、服务器日志和[第三方组件](https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app)。先画出实际数据流：
 
+![数据可能流向手机、服务器或第三方，逐处核对保存期限和删除方式。](privacy-data-flow.svg)
+
 ```text
 用户输入 → 手机本地保存
          → 是否上传服务器？
@@ -51,21 +53,21 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
          → 保存多久、怎样删除？
 ```
 
-Apple 的“收集”指数据离开设备后仍可被访问，超过实时处理所需时间。填写前逐项对照 [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) 中的收集定义。
+Apple 的“收集”指数据传出设备后，超过处理请求所需时间仍可访问；核对是否处理完就丢弃数据。逐项核对 [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) 的定义。
 
 ## 示例也可能涉及隐私清单
 
-核对隐私清单时，也要看[第 02 篇的 `@AppStorage` 示例](/posts/ios-first-xcode-app/)。它通过 UserDefaults 保存数值，这是代码使用的系统接口（API）；分发前按[官方列表](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)核对所用接口与理由，将用途对应的理由代码[填入隐私清单](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest)。按上述列表检查自己的代码，再核对外部组件的清单与文档。不要为了通过校验随便填理由代码，按[隐私清单文档](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)和实际调用核查。
+核对隐私清单时，也要看[第 02 篇的 `@AppStorage` 示例](/posts/ios-first-xcode-app/)。它用系统接口（API）UserDefaults 保存数值；分发前按[官方列表](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)选符合实际用途和限制的理由代码（Apple 的用途编号），[填入隐私清单](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest)。按[创建步骤](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)在 Xcode 添加清单，再核对自己的代码及外部组件的清单、文档。不要为了通过校验随便填理由代码，按[隐私清单文档](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)和实际调用核查。
 
 同样，使用登录、定位或相机时，应先明确是否真的必要，再处理对应政策和权限。若应用支持创建账号，还需按[审核指南的账号删除要求](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)提供应用内发起删除的能力；退出登录和删除应用不等于删除服务端账号。教学计数片段只做演示，送审按完整工程核查。
 
 ## 审核员要能看到完整功能
 
-隐私核对后，接着让审核员体验完整功能；本地清单直接打开即可。若产品本身要求登录，就准备有效的演示账号或符合 Apple 要求的功能完整演示模式，说明进入路径、必要配置和测试数据。演示后台要在审核期间保持可达，不能只在开发者电脑开机时可用，也不能要求审核员访问你的 `localhost`。将演示环境与生产数据隔离；不要交出生产管理员密码。参考[完整审核所需信息](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)。
+隐私核对后，让审核员体验完整功能；仅在手机保存事项的清单应用可直接打开。产品要求登录时，准备有效演示账号或符合 Apple 要求的完整演示模式，写明进入路径、必要配置和测试数据。演示后台要在审核期间保持可达，不能只在开发者电脑开机时可用，也不能要求审核员访问你的 `localhost`。将演示环境与生产数据隔离；不要交出生产管理员密码。参考[完整审核所需信息](https://developer.apple.com/help/app-review/before-submitting-for-review/complete-review/)。
 
 ## 做一次“陌生人检查”
 
-资料与演示环境备齐后，退出管理登录，打开支持与隐私链接；换干净环境测试演示路径；分别查看中英文资料和各设备截图。检查是不是还有占位文案、失效链接、无权访问页面或未说明的服务器条件。做完后，将资料整理成可重用的目录。把公开文案与虚构截图纳入版本管理，私密审核信息单独保存。下一篇再决定如何收费与收款。
+资料与演示环境备齐后，退出管理登录，打开支持与隐私链接；用未登录、无旧数据的新装应用测试演示路径；分别查看中英文资料和各设备截图。再查占位文案、失效链接、无权访问页面和未说明的服务器条件。做完后，整理资料目录供以后复用。公开文案与虚构截图按版本存档、记录修改，私密审核信息单独保存。下一篇再决定如何收费与收款。
 
 ---
 
