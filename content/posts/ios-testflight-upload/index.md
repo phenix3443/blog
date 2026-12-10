@@ -22,21 +22,15 @@ tags: ["ios", "testflight", "app-store-connect", "distribution"]
 
 ## 先创建商店里的应用记录
 
-要用 TestFlight 分发，先在管理上架与测试的 [App Store Connect 后台](https://appstoreconnect.apple.com/)的“我的 App”新增应用，选择平台、主要语言和与 Xcode 工程一致的应用标识（Bundle ID，查看位置见下节）。名称用于展示，SKU 是你自定的内部编号，商店数字 Apple ID 则由 Apple 生成。
-
-这条记录以后承载版本、构建（一次打包的结果）、测试者、资料和审核历史。应用每次更新都复用它。[新增应用记录](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app)说明了字段与权限要求。
-
-
+要用 TestFlight 分发，先在管理上架与测试的 [App Store Connect 后台](https://appstoreconnect.apple.com/)的“我的 App”新增应用，选择平台、主要语言和与 Xcode 工程一致的应用标识（Bundle ID，查看位置见下节）。名称用于展示，SKU 是你自定的内部编号，商店数字 Apple ID 则由 Apple 生成。这条记录以后承载版本、构建（一次打包的结果）、测试者、资料和审核历史。应用每次更新都复用它。[新增应用记录](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app)说明了字段与权限要求。
 
 ## 从工程生成可上传的归档
 
-建好记录后，在 Xcode 左侧点工程（代码与设置的项目），从 TARGETS 选择 App 的应用目标（Target，即打包对象），在 General 核对 Bundle Identifier 与记录一致、Version（对外版本号，如 `1.0.0`）、Build（同版打包序号，如 `1`），再按[签名配置说明](https://developer.apple.com/documentation/xcode/preparing-your-app-for-distribution)核对 Team（应用的会员团队）、分发证书与描述文件。选择 Any iOS Device 设备目标，用 Product → Archive 生成归档，再从 Window → Organizer 打开归档管理窗口，按 [App Store Connect 上传步骤](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)选择分发方式、验证并上传。归档（Archive）保留构建及符号等资料；导出的 IPA 是用于相应分发场景的应用包。模拟器产物不能直接作为商店安装包。
-
-每次准备重新上传时增加构建号。例如修复首次测试的问题后，将 `1.0.0 (1)` 更新为 `1.0.0 (2)` 再上传。Apple 按应用标识与包内版本等信息关联构建，见[上传构建说明](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)。
+建好记录后，在 Xcode 左侧点工程（代码与设置的项目），从 TARGETS 选择 App 的应用目标（Target，即打包对象），在 General 核对 Bundle Identifier 与记录一致、Version（对外版本号，如 `1.0.0`）、Build（同版打包序号，如 `1`），再按[签名配置说明](https://developer.apple.com/documentation/xcode/preparing-your-app-for-distribution)核对 Team（应用的会员团队）、分发证书与描述文件。选择 Any iOS Device 设备目标，用 Product → Archive 生成归档，再从 Window → Organizer 打开归档管理窗口，按 [App Store Connect 上传步骤](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases)选择分发方式、验证并上传。归档（Archive）保留构建及符号等资料；导出的 IPA 是用于相应分发场景的应用包。模拟器产物不能直接作为商店安装包。每次准备重新上传时增加构建号，例如修复首次测试的问题后，将 `1.0.0 (1)` 更新为 `1.0.0 (2)` 再上传。Apple 按应用标识与包内版本等信息关联构建，见[上传构建说明](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)。
 
 ## 上传成功以后还要等处理
 
-上传工具成功，只证明传输流程完成。到 App Store Connect 的 TestFlight 中查找这次的版本和构建号，确认 Apple 已完成处理，查看是否还有出口合规或其他待处理提示。
+上传工具成功，只证明传输流程完成。到 App Store Connect 的 TestFlight 中查找这次的版本和构建号，确认 Apple 已完成处理，查看是否还有出口合规或其他待处理提示。没有看到构建时，先核对账号、应用、版本和处理状态。邮箱里的处理失败通知或后台具体错误，往往比上传进度条更有诊断价值。
 
 ```text
 Xcode 归档完成
@@ -46,17 +40,13 @@ Xcode 归档完成
   → 测试者可以安装
 ```
 
-没有看到构建时，先核对账号、应用、版本和处理状态。邮箱里的处理失败通知或后台具体错误，往往比上传进度条更有诊断价值。
-
 ## 内部和外部测试怎么选
 
 内部测试面向具备相应应用访问权限的 App Store Connect 用户。外部测试面向受邀测试者或通过测试链接加入的人。按最小必要权限安排协作，再选择对应测试渠道。[TestFlight 概览](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/)解释了两类测试者的差别。首次用于外部测试的构建需要经过 TestFlight 审核，后续构建也可能要求审核；测试审核和正式上架审核是不同环节。邀请前填写测试说明，告诉测试者要看什么，并提供必要的测试登录条件。
 
 ## 测试版也有有效期
 
-TestFlight 的每个构建可测试 90 天。到期后需要分发新的可用构建。具体限制见 [TestFlight 官方说明](https://developer.apple.com/testflight/)。
-
-测试者先安装 TestFlight，再接受邀请并安装你的 App。开发者检查构建可用状态，测试者体验安装与更新流程，最好两边都实际验证一次。
+TestFlight 的每个构建可测试 90 天。到期后需要分发新的可用构建。具体限制见 [TestFlight 官方说明](https://developer.apple.com/testflight/)。测试者先安装 TestFlight，再接受邀请并安装你的 App。开发者检查构建可用状态，测试者体验安装与更新流程，最好两边都实际验证一次。
 
 ## 给测试者一个明确任务
 
