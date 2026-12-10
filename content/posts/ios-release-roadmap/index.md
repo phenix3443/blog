@@ -91,8 +91,6 @@ App Store Connect 会用“状态”标明当前进度。提交后状态变为 W
 - 安装包已上传，卡在测试、审核或发布状态：从第 05 篇[《上传与 TestFlight：把测试版交给别人安装》](/posts/ios-testflight-upload/)读到第 08 篇[《首次提交审核：从准备资料到真正公开下载》](/posts/ios-app-review-release/)。
 - 应用已上线，准备发新版或日常维护：看第 09 篇[《上架以后怎么更新：版本、数据迁移、逐步发布与故障处理》](/posts/ios-app-updates-maintenance/)和第 10 篇[《把发布流程自动化：Xcode、Fastlane、API 密钥和 CI 怎样配合》](/posts/ios-release-automation/)。
 
-读完可以顺手自测一下：如果一个应用已经在自己的 iPhone 上运行正常，又刚通过 Xcode 上传完成，离目标地区的用户在 App Store 下载到它，中间还隔着哪几步？
-
 ## 参考文档
 
 - [About Your Developer Account（开发者账号基础）](https://developer.apple.com/help/account/basics/about-your-developer-account)
