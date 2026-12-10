@@ -16,7 +16,7 @@ tags: ["ios", "fastlane", "ci", "app-store-connect"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-第一次上架手工点击，有助于认识后台。第二次仍然从聊天记录找密码、猜哪个构建最新、重新粘贴中英文介绍，就容易出错了。自动化的价值，是让已经理解的步骤可以重复执行，并把目标和结果记录下来。它不能替你确认税务声明，也不能保证应用符合审核政策。
+第一次上架手工点击，有助于认识后台。再次找密码、辨认哪份安装包最新、重贴中英文介绍容易出错，适合交给工具自动执行。自动化的价值，是让已经理解的步骤可以重复执行，并把目标和结果记录下来。它不能替你确认税务声明，也不能保证应用符合审核政策。
 
 <!--more-->
 
@@ -32,7 +32,7 @@ tags: ["ios", "fastlane", "ci", "app-store-connect"]
 | EAS | 提供云构建、提交与相关工作流，也支持已有原生工程 |
 | 持续集成（CI） | 在规定环境和触发条件下执行这些步骤 |
 
-[Fastlane](https://docs.fastlane.tools/)、[ASC CLI](https://github.com/rorkai/App-Store-Connect-CLI) 和 [EAS](https://docs.expo.dev/build/introduction/) 有能力重叠，按需选装即可。ASC CLI Skills、Expo 官方技能则是配套代理操作说明，实际构建仍由这些工具完成。一个项目明确一个发布编排入口。已有 Xcode + Fastlane 路径通过验证，就继续沿用；需要云端 Mac 环境或多人协作时，再比较 EAS 等方案的实际成本与适配。文档说支持、配置能解析和真实上传成功，是三种不同证据。
+[Fastlane](https://docs.fastlane.tools/)、[ASC CLI](https://github.com/rorkai/App-Store-Connect-CLI) 和 [EAS](https://docs.expo.dev/build/introduction/) 有能力重叠，按需选装即可。ASC CLI Skills、Expo（EAS 的提供方）官方技能是给 AI 助手的操作说明，构建仍由这些工具完成。一个项目选定一套工具，统一安排发布步骤。已有 Xcode + Fastlane 路径通过验证，就继续沿用；需要云端 Mac 环境或多人协作时，再比较 EAS 等方案的实际成本与适配。文档说支持、配置能解析和真实上传成功，是三种不同证据。
 
 ## API 密钥解决什么
 
@@ -42,7 +42,7 @@ tags: ["ios", "fastlane", "ci", "app-store-connect"]
 
 ## 凭据放在哪里
 
-拿到密钥后，公开仓库只放变量名称和占位示例。私钥、证书导出密码及审核登录使用本地受保护文件或 CI 的秘密存储，不打进客户端包，不写进日志。本地 `.p8` 文件可以限制为仅所有者读写，例如 `chmod 600`。CI 在临时目录安全创建文件，使用临时钥匙串并在任务结束时清理。Fastlane 的依赖版本通过 `Gemfile` 与锁文件固定；命令统一经 `bundle exec fastlane` 执行，避免本地与 CI 偷偷用了不同版本。签名与 CI 配置可参考[官方 GitHub 指南](https://docs.fastlane.tools/best-practices/continuous-integration/github/)。
+拿到密钥后，公开存放代码的仓库只放配置项的名字和虚构示例。私钥、证书导出密码及审核登录使用本地受保护文件或 CI 的秘密存储，不打进客户端包，不写进日志。本地 `.p8` 文件可以限制为仅所有者读写，例如 `chmod 600`。CI 在临时目录安全创建文件，使用临时钥匙串并在任务结束时清理。`Gemfile` 列出 Fastlane 所需软件，锁文件记录版本；用 `bundle exec fastlane` 按这些版本运行，使本地与 CI 一致。签名与 CI 配置可参考[官方 GitHub 指南](https://docs.fastlane.tools/best-practices/continuous-integration/github/)。
 
 ## 把一个大按钮拆成六个阶段
 
@@ -64,7 +64,7 @@ bundle exec fastlane ios metadata
 bundle exec fastlane ios submit
 ```
 
-真正使用前要在项目 `Fastfile` 中实现并验证相应 lane。构建可调用 `build_app`，上传测试版可用 `upload_to_testflight`，资料与提交可用 `upload_to_app_store`，参数职责见 [deliver 文档](https://docs.fastlane.tools/actions/deliver/)。
+`Fastfile` 文件记录项目的 Fastlane 步骤，lane 是一组命名步骤，使用前须写好并验证。构建可调用 `build_app`，上传测试版可用 `upload_to_testflight`，资料与提交可用 `upload_to_app_store`，参数职责见 [deliver 文档](https://docs.fastlane.tools/actions/deliver/)。
 
 ## 防止自动化替你重复提审
 
