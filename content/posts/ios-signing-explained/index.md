@@ -14,23 +14,19 @@ categories: [软件工程]
 tags: ["ios", "code-signing", "xcode", "app-store-connect"]
 ---
 
-[系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
+- [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-把应用装到 iPhone 或提交到 App Store，都要先通过签名确认开发者身份。签名依赖几项互相对应的资源，缺一项或对不上就会失败。
-
-这篇先讲清这些资源负责什么，再说明怎样让 Xcode 自动管理常规情况。
+把应用装到 iPhone 或提交到 App Store，都要先通过签名确认开发者身份。签名依赖几项互相对应的资源，缺一项或对不上就会失败。这篇讲清这些资源负责什么，再讲怎样让 Xcode 自动管理常规情况。
 
 <!--more-->
 
 ## 先问：给谁安装
 
-认识资源前，先看应用装给谁，用途决定签名方式。开发时从 Xcode 装到自己的 iPhone，与提交给 App Store，是两种用途。开发签名需要满足设备与开发授权条件；商店分发使用相应的分发流程，最终用户不需要逐个把设备登记到你的开发者账号。
-
-因此，“能在我的手机运行”不能证明同一个产物就可以上传商店，模拟器构建也不能直接当作 iPhone 分发包。Apple 在[证书说明](https://developer.apple.com/help/account/certificates/certificates-overview/)中区分了相关用途。
+认识资源前，先看应用装给谁，用途决定签名方式。开发时从 Xcode 装到自己的 iPhone，与提交给 App Store，是两种用途。开发签名需要满足设备与开发授权条件；商店分发使用相应的分发流程，最终用户不需要逐个把设备登记到你的开发者账号。因此，“能在我的手机运行”不能证明同一个产物就可以上传商店，模拟器构建也不能直接当作 iPhone 分发包。Apple 在[证书说明](https://developer.apple.com/help/account/certificates/certificates-overview/)中区分了相关用途。
 
 ## 四种材料放在同一张图里
 
-分清安装用途后，先理顺四种材料的对应关系。
+分清安装用途后，先理顺四种材料的对应关系。**私钥**是真正用于签名的秘密材料。**证书**包含公钥和身份等信息，由 Apple 签发。下载到的证书不一定包含配对私钥，这就是为什么把 `.cer` 复制到另一台电脑，仍可能无法签名。**应用标识**对应具体 App；**描述文件（Provisioning Profile）**把相应应用、签名资源和授权能力组合起来。开发描述文件还涉及注册测试设备，[开发描述文件的创建要求](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/)能帮助理解这些关联。
 
 ```text
 开发者团队 ── 拥有 ── 应用标识与签名资源
@@ -39,23 +35,15 @@ tags: ["ios", "code-signing", "xcode", "app-store-connect"]
 描述文件   ── 约束 ── 应用、签名、能力与适用安装范围
 ```
 
-**私钥**是真正用于签名的秘密材料。**证书**包含公钥和身份等信息，由 Apple 签发。下载到的证书不一定包含配对私钥，这就是为什么把 `.cer` 复制到另一台电脑，仍可能无法签名。
-
-**应用标识**对应具体 App；**描述文件（Provisioning Profile）**把相应应用、签名资源和授权能力组合起来。开发描述文件还涉及注册测试设备。[开发描述文件的创建要求](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/)能帮助理解这些关联。
-
 `.p12` 常用于导出证书及配对私钥，导出时可设密码。它带有私钥，与只含证书的文件不同。
 
 ## 初学者先用自动签名
 
-认清四种材料后，常规签名先交给自动管理。在 Xcode 的应用 Target 中找到 Signing & Capabilities，选择正确的 Team，并启用自动管理签名。确认 Bundle ID 唯一，连接并配对测试设备，让 Xcode 管理支持自动处理的资源。
-
-开启自动管理后，工具替你准备并匹配证书和描述文件。遇到问题仍要检查 Team、应用标识、能力和设备是否对应。
-
-不要把别人的 Team ID 直接粘进自己的工程。Team ID 是身份标识，不会因为你知道这个字符串，就把对应团队的签名权限赋给你。
+认清四种材料后，常规签名先交给自动管理。在 Xcode 的应用 Target 中找到 Signing & Capabilities，选择正确的 Team，并启用自动管理签名。确认 Bundle ID 唯一，连接并配对测试设备，让 Xcode 管理支持自动处理的资源。开启自动管理后，工具替你准备并匹配证书和描述文件。遇到问题仍要检查 Team、应用标识、能力和设备是否对应。不要把别人的 Team ID 直接粘进自己的工程：Team ID 是身份标识，不会因为你知道这个字符串，就把对应团队的签名权限赋给你。
 
 ## 报错先定位缺哪一层
 
-启用自动签名后若报错，按现象查缺了哪一环。
+启用自动签名后若报错，按现象查缺了哪一环。先记录完整错误所在的构建步骤，再核对资源。证书撤销会影响依赖它的工作流，不能把“撤销全部重来”当成无害的第一步。
 
 | 现象 | 先检查什么 | 不要急着做什么 |
 |---|---|---|
@@ -65,11 +53,9 @@ tags: ["ios", "code-signing", "xcode", "app-store-connect"]
 | 新增能力后签名失败 | 团队是否支持，描述文件是否更新 | 一次启用所有能力 |
 | 本地成功、CI 失败 | CI 是否有签名私钥、访问权限和正确配置 | 将整个钥匙串公开上传 |
 
-先记录完整错误所在的构建步骤，再核对资源。证书撤销会影响依赖它的工作流，不能把“撤销全部重来”当成无害的第一步。
-
 ## API 密钥为什么不在这条签名链里
 
-掌握签名排查后，发布流程还会用到另一套凭据。App Store Connect API 密钥让发布工具访问 Apple 后台，例如查询版本、上传相关流程或管理资料。
+掌握签名排查后，发布流程还会用到另一套凭据。App Store Connect API 密钥让发布工具访问 Apple 后台，例如查询版本、上传相关流程或管理资料。下表中的三套凭据可能一起出现在发布机器上，但不能互相替代。API 密钥的范围见[官方创建说明](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api)。
 
 | 你正在做什么 | 需要关注的凭据 |
 |---|---|
@@ -77,14 +63,11 @@ tags: ["ios", "code-signing", "xcode", "app-store-connect"]
 | 自动访问商店后台 | API 密钥及其角色权限 |
 | 让用户登录你的服务 | 你的应用认证与会话机制 |
 
-这三套凭据可能一起出现在发布机器上，但不能互相替代。API 密钥的范围见[官方创建说明](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api)。
-
 ## 怎样保存才方便以后更新
 
-区分三套凭据后，归类存好才能顺利换机和更新。工程配置与构建脚本进入 Git；私钥、导出密码和 API 密钥进入合适的私密存储。迁移电脑时按授权迁移必要签名材料，并在新环境重新验证，不靠“旧电脑当时能用”的记忆。
-
-任何准备公开的截图、日志、示例配置都去掉私钥内容、设备标识与个人信息。
+区分三套凭据后，归类存好才能顺利换机和更新。工程配置与构建脚本进入 Git；私钥、导出密码和 API 密钥进入合适的私密存储。迁移电脑时按授权迁移必要签名材料，并在新环境重新验证，不靠“旧电脑当时能用”的记忆。公开前，截图、日志、示例配置都去掉私钥内容、设备标识与个人信息。
 
 ---
 
-[上一篇：02｜从空白工程到第一款应用：认识 Xcode 与 SwiftUI](/posts/ios-first-xcode-app/) · [下一篇：04｜真机调试与测试：应用能打开以后还要检查什么](/posts/ios-testing-on-device/)
+- [上一篇：02｜从空白工程到第一款应用：认识 Xcode 与 SwiftUI](/posts/ios-first-xcode-app/)
+- [下一篇：04｜真机调试与测试：应用能打开以后还要检查什么](/posts/ios-testing-on-device/)
