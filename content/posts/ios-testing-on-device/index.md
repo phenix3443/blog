@@ -26,8 +26,8 @@ tags: ["ios", "xcode", "testing", "iphone"]
 
 ## 第一次连接手机
 
-1. 确认兼容后，用数据线连接并解锁 iPhone，按提示信任电脑。在 Xcode 登录 Apple 账号后，到项目签名页选所属开发者团队（Team）、启用自动签名，再选 iPhone 运行安装。
-2. 支持开发者模式的系统中，通常还需要在“设置 → 隐私与安全 → 开发者模式”开启，按提示重启并再次确认。入口可能在 Xcode 开始设备配对（建立调试连接）后出现；旧系统没有此开关可跳过。具体按[开发者模式文档](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)处理。这些要求针对开发调试。正常从 App Store 或 TestFlight 安装应用的用户，不应被要求照这套流程打开开发者模式。
+1. 确认兼容后，用数据线连接并解锁 iPhone，按提示信任电脑。按[账号、团队签名与设备选择说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)设置，下一项完成后运行安装。
+2. 支持此功能的系统中，运行前开启“设置 → 隐私与安全 → 开发者模式”，按提示重启并再次确认。入口可能在 Xcode 开始设备配对（建立调试连接）后出现；旧系统没有此开关可跳过。具体按[开发者模式文档](https://developer.apple.com/documentation/xcode/enabling-developer-mode-on-a-device)处理。这些要求针对开发调试。正常从 App Store 或 TestFlight 安装应用的用户，不应被要求照这套流程打开开发者模式。
 
 ## 用“口袋清单”写一份小测试表
 
@@ -40,19 +40,19 @@ tags: ["ios", "xcode", "testing", "iphone"]
 | 添加、完成、撤销、删除 | 每一步都作用在正确事项上 |
 | 关闭后重新打开 | 已保存内容仍在 |
 | 打开大字体、切深浅色 | 文字可读，关键操作不被遮挡 |
-| 手机横竖屏切换 | 按应用支持范围正确布局 |
+| 手机横竖屏切换 | 按项目设定方向显示，文字、按钮完整可用 |
 | 切后台、锁屏、恢复 | 状态可恢复，不无限停在加载中 |
 
-如果产品连接服务器，再加断网、服务超时、登录过期、地址错误和权限不足。
+如果产品连接服务器，再加[断网、等待超时](https://developer.apple.com/documentation/xcode/testing-a-release-build)、[登录过期、地址错误和权限不足](https://webkit.org/web-inspector/local-overrides/)的模拟测试，检查错误提示。
 测试时既用一台目标老设备，也覆盖较新的系统环境。支持范围越广，验证成本越高；最低系统版本是产品承诺，要按验证结果选择。
 
 ## 三层测试分别解决什么
 
-有了测试表，在 Xcode 写并运行**单元测试**代码，验证拒绝空白标题、事项排序等小段逻辑。**界面测试**模拟操作路径，例如添加后能否找到新事项。**人工真机验收**检查键盘、可读性、操作反馈等实际体验。三者互相补充。自动测试通过后，仍要人工检查键盘遮挡等体验；每次改动后也要重新验证。Xcode 的测试能力见[测试入门](https://developer.apple.com/documentation/xcode/testing-your-apps-in-xcode)。可以先用自动测试和人工验收覆盖最关键的“新增 → 保存 → 重启 → 读取”，再按风险补测试。
+有了测试表，按[创建说明](https://developer.apple.com/documentation/xcode/adding-tests-to-your-xcode-project)添加**单元测试**和界面测试，以 `Product → Test` 运行，验证空白标题拒绝、事项排序逻辑。**界面测试**模拟操作路径，例如添加后能否找到新事项。**人工真机验收**检查键盘、可读性、操作反馈等实际体验。三者互相补充。自动测试通过后，仍要人工检查键盘遮挡等体验；每次改动后也要重新验证。Xcode 的测试能力见[测试入门](https://developer.apple.com/documentation/xcode/testing-your-apps-in-xcode)。可以先用自动测试和人工验收覆盖最关键的“新增 → 保存 → 重启 → 读取”，再按风险补测试。
 
 ## 遇到白屏，按证据排查
 
-白屏时，按安装记录核对安装包（构建）版本，重现失败步骤，在 Xcode 底部调试区看控制台日志。用系统按钮等组件写的原生界面，查启动或画页面时的报错；展示网页的应用，还要检查页面加载、脚本错误、导航与网络请求。在手机里访问 `localhost`，指向的是手机自己，不是开发 Mac。开发环境能访问的内网地址，也不代表审核员或客户能够访问。排查生产问题时，应先确认请求有没有发出、失败在哪一层。应用卡住时记录时间、版本、操作和完整错误，保留必要且脱敏的日志。调大超时或反复重试也许能暂时缓解，但不能当作已经找到了原因。
+白屏时，按[版本说明](https://developer.apple.com/documentation/xcode/preparing-your-app-for-distribution)核对并重装安装包，重现失败步骤，在 Xcode 底部调试区看控制台日志。用系统按钮等组件写的原生界面，查启动或画页面时的报错；网页应用按[检查说明](https://developer.apple.com/documentation/safari-developer-tools/inspecting-ios)查加载、脚本错误、页面跳转与网络请求。调试网页时，`localhost` 是当前设备自身的地址；手机连接 Mac 服务要用 Mac 的局域网地址。开发环境能访问的内网地址，也不代表审核员或客户能够访问。排查生产问题时，应先确认请求有没有发出、失败在哪一层。应用卡住时记录时间、版本、操作和完整错误，保留必要且脱敏的日志。调大超时或反复重试也许能暂时缓解，但不能当作已经找到了原因。
 
 ## 发布前做一次脱离调试器的检查
 
