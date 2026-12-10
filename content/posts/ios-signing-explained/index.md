@@ -14,34 +14,30 @@ categories: [软件工程]
 tags: ["ios", "code-signing", "xcode", "app-store-connect"]
 ---
 
-[系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
-
-把第一款 iOS 应用装到手机或上架前，要先做签名，证明它来自你的开发者账号。这一步可能遇到“找不到签名证书”报错，因为签名依赖几项互相对应的文件。
-
-这一篇先理清这些文件各自负责什么，再说明怎样让 Xcode 自动管理。
+[系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。把第一款 iOS 应用装到手机或上架前，要先做签名，证明它来自你的开发者账号。这一步可能遇到“找不到签名证书”报错，因为签名依赖几项互相对应的文件。这一篇先理清这些文件各自负责什么，再说明怎样让 Xcode 自动管理。
 
 <!--more-->
 
 ## 先问：给谁安装
 
-准备签名前先分清安装对象：开发时从 Xcode 装到自己的 iPhone，与提交 App Store 是两种用途。开发签名需要满足设备与开发授权条件；商店分发使用相应的分发流程，最终用户不需要逐个把设备登记到你的开发者账号。
+准备签名前先分清安装对象：开发时从 Xcode 装到自己的 iPhone，与提交 App Store 是两种用途。开发时，账号须有权使用开发证书，设备须已注册，Xcode 可自动处理；商店分发时，用户无需逐个登记设备。
 
-因此，“能在我的手机运行”不能证明同一个产物就可以上传商店，模拟器构建也不能直接当作 iPhone 分发包。Apple 在[证书说明](https://developer.apple.com/help/account/certificates/certificates-overview/)中区分了相关用途。
+因此，上传商店要按商店用途签名；给电脑上的模拟器生成的应用，要改为面向 iPhone 生成才能装到手机。Apple 在[证书说明](https://developer.apple.com/help/account/certificates/certificates-overview/)中区分了相关用途。
 
 ## 四种材料放在同一张图里
 
-两种安装用途都依赖团队名下的四种材料：私钥、证书、应用标识和描述文件。
+两种用途都依赖开发者团队（个人账号也有团队）的四种材料：私钥、证书、应用标识和描述文件。
 
 ```text
 开发者团队 ── 拥有 ── 应用标识与签名资源
 私钥       ── 执行 ── 数字签名
-证书       ── 证明 ── 签名公钥与开发者身份的关系
-描述文件   ── 约束 ── 应用、签名、能力与适用安装范围
+证书       ── 证明 ── 公钥（验证配对私钥的签名）与开发者身份的关系
+描述文件   ── 规定 ── 允许的应用、证书、功能与安装范围
 ```
 
 **私钥**是真正用于签名的秘密材料。**证书**包含公钥和身份等信息，由 Apple 签发。下载到的证书不一定包含配对私钥，这就是为什么把 `.cer` 复制到另一台电脑，仍可能无法签名。
 
-**应用标识**对应具体 App；**描述文件（Provisioning Profile）**把相应应用、签名资源和授权能力组合起来。开发描述文件还涉及注册测试设备。[开发描述文件的创建要求](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/)能帮助理解这些关联。
+**应用标识**对应具体 App；**描述文件（Provisioning Profile）**把应用、签名证书和获准使用的功能组合起来。开发描述文件还记录可安装的测试设备，生成前须注册设备。[开发描述文件的创建要求](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/)能帮助理解这些关联。
 
 `.p12` 常用于导出证书及配对私钥，导出时可设密码。不要把它和只含证书的文件当成同一份东西。
 
@@ -49,9 +45,7 @@ tags: ["ios", "code-signing", "xcode", "app-store-connect"]
 
 理解这四种材料后，配置可以交给工具处理：在 Xcode 的应用 Target 中找到 Signing & Capabilities，选好 Team，启用自动管理签名。确认 Bundle ID 唯一，连接并配对测试设备，让 Xcode 管理支持自动处理的资源。
 
-自动管理时，工具替你准备、匹配证书和描述文件。遇到问题仍要检查 Team、应用标识、能力和设备是否对应。
-
-工程中填写你有签名权限的团队 Team ID。Team ID 标识对应团队，签名权限取决于账号授权。
+自动管理时，工具替你准备、匹配证书和描述文件。遇到问题仍要检查 Team、应用标识、能力和设备是否对应。工程中填写你有签名权限的团队 Team ID。Team ID 标识对应团队，签名权限取决于账号授权。
 
 ## 报错先定位缺哪一层
 
