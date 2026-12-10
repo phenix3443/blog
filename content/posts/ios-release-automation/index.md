@@ -16,7 +16,7 @@ tags: ["ios", "fastlane", "ci", "app-store-connect"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-第一次上架手工点击，有助于认识后台。第二次仍然从聊天记录找密码、猜哪个构建最新、重新粘贴中英文介绍，就容易出错了。自动化的价值，是让已经理解的步骤可以重复执行，并把目标和结果记录下来。它不能替你确认税务声明，也不能保证应用符合审核政策。
+第一次上架手工点击，有助于认识后台。再次从聊天记录找密码、辨认最新安装包、重贴中英文介绍，容易出错。自动化让工具按已掌握的步骤制成安装包、上传、填资料，并记录目标与结果。它不能替你确认税务声明，也不能保证应用符合审核政策。
 
 <!--more-->
 
@@ -32,17 +32,19 @@ tags: ["ios", "fastlane", "ci", "app-store-connect"]
 | EAS | 提供云构建、提交与相关工作流，也支持已有原生工程 |
 | 持续集成（CI） | 在规定环境和触发条件下执行这些步骤 |
 
-[Fastlane](https://docs.fastlane.tools/)、[ASC CLI](https://github.com/rorkai/App-Store-Connect-CLI) 和 [EAS](https://docs.expo.dev/build/introduction/) 有能力重叠，按需选装即可。ASC CLI Skills、Expo 官方技能则是配套代理操作说明，实际构建仍由这些工具完成。一个项目明确一个发布编排入口。已有 Xcode + Fastlane 路径通过验证，就继续沿用；需要云端 Mac 环境或多人协作时，再比较 EAS 等方案的实际成本与适配。文档说支持、配置能解析和真实上传成功，是三种不同证据。
+[Fastlane](https://docs.fastlane.tools/)、[ASC CLI](https://github.com/rorkai/App-Store-Connect-CLI) 和 [EAS](https://docs.expo.dev/build/introduction/) 有能力重叠，按需选装即可。ASC CLI Skills、Expo（EAS 提供方）的官方技能是 AI 助手操作说明，安装包仍由工具制作。每个项目用一套命令串起发布步骤。已验证的 Xcode + Fastlane 路径可沿用；需云端 Mac 环境或多人协作时，再比较 EAS 等方案的成本与适配。文档说支持、配置能解析和真实上传成功，是三种不同证据。
 
 ## API 密钥解决什么
 
 分工定好后，工具要替你操作后台，先得获得授权：网页里用账号登录，自动化工具通常用 App Store Connect API 密钥。它包含下载的 `.p8` 私钥文件以及对应标识，但不替代第 03 篇讲的应用签名材料。团队 API 密钥配置需要密钥标识（Key ID）、签发者标识（Issuer ID）与私钥。团队密钥可按角色限制操作，但不能只限定某一个 App，会作用于账号下所有应用；个人 API 密钥不设置 Issuer ID，其访问取决于所属用户的权限和应用范围。它还有不能管理相关签名资源等限制，见[官方 API 密钥文档](https://developer.apple.com/documentation/appstoreconnectapi/creating-api-keys-for-app-store-connect-api)。
 
+![门禁卡、工牌及标识对应 API 密钥。](api-key-cards.svg)
+
 私钥只提供一次下载机会，应在生成时安全保存；丢失后不能从 Apple 再次下载同一份私钥，需要按权限重新生成并更新配置。Team ID 和 Issuer ID 不能互填。请求返回 `401` 时，先检查密钥类型、标识与授权，不要立刻删除重建所有密钥。
 
 ## 凭据放在哪里
 
-拿到密钥后，公开仓库只放变量名称和占位示例。私钥、证书导出密码及审核登录使用本地受保护文件或 CI 的秘密存储，不打进客户端包，不写进日志。本地 `.p8` 文件可以限制为仅所有者读写，例如 `chmod 600`。CI 在临时目录安全创建文件，使用临时钥匙串并在任务结束时清理。Fastlane 的依赖版本通过 `Gemfile` 与锁文件固定；命令统一经 `bundle exec fastlane` 执行，避免本地与 CI 偷偷用了不同版本。签名与 CI 配置可参考[官方 GitHub 指南](https://docs.fastlane.tools/best-practices/continuous-integration/github/)。
+拿到密钥后，公开存放代码的仓库只写凭据名称和示例假值。私钥、证书导出密码及审核登录使用本地受保护文件或 CI 的秘密存储，不打进客户端包，不写进日志。本地 `.p8` 文件可以限制为仅所有者读写，例如 `chmod 600`。CI 在临时目录安全创建文件，使用临时钥匙串并在任务结束时清理。用 `Gemfile` 列明 Fastlane 所需软件，锁文件固定版本；统一用 `bundle exec fastlane`，本地与 CI 都按此运行。签名与 CI 配置可参考[官方 GitHub 指南](https://docs.fastlane.tools/best-practices/continuous-integration/github/)。
 
 ## 把一个大按钮拆成六个阶段
 
@@ -64,7 +66,7 @@ bundle exec fastlane ios metadata
 bundle exec fastlane ios submit
 ```
 
-真正使用前要在项目 `Fastfile` 中实现并验证相应 lane。构建可调用 `build_app`，上传测试版可用 `upload_to_testflight`，资料与提交可用 `upload_to_app_store`，参数职责见 [deliver 文档](https://docs.fastlane.tools/actions/deliver/)。
+先在文件 `Fastfile` 定义并验证任务（lane）。构建可用 `build_app`，测试版上传可用 `upload_to_testflight`，资料与提审可用 `upload_to_app_store`，参数见 [deliver 文档](https://docs.fastlane.tools/actions/deliver/)。
 
 ## 防止自动化替你重复提审
 
