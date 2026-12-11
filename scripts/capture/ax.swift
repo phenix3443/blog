@@ -5,6 +5,7 @@
 //   ax find <app> <role> <text> [depth]     JSON frame of the first element with this role whose
 //                                           title, description, value or identifier is <text>
 //   ax press <app> <role> <text> [depth]    AXPress on that element
+//   ax focus <app> <role> <text> [depth]    gives that element the keyboard focus
 //   ax pressdefault <app>                   AXPress on the bottom-right plain button of the front window
 // <app> is a process name (Xcode, Simulator). Searches go through the windows front first, depth first.
 import AppKit
@@ -85,10 +86,14 @@ case "dump":
     }
     windows(app(args[2])).forEach { walk($0, 0) }
     print(out.joined(separator: "\n"))
-case "find", "press":
+case "find", "press", "focus":
     let depth = args.count > 5 ? Int(args[5]) ?? 30 : 30
     guard let e = search(app(args[2]), args[3], args[4], depth) else { fail("no \(args[3]) \"\(args[4])\" in \(args[2])") }
-    if args[1] == "find" { print(json(frame(e) ?? [:])) } else { AXUIElementPerformAction(e, kAXPressAction as CFString) ; print("ok") }
+    switch args[1] {
+    case "find": print(json(frame(e) ?? [:]))
+    case "focus": AXUIElementSetAttributeValue(e, kAXFocusedAttribute as CFString, kCFBooleanTrue); print("ok")
+    default: AXUIElementPerformAction(e, kAXPressAction as CFString); print("ok")
+    }
 case "pressdefault":
     guard let w = windows(app(args[2])).first else { fail("no window") }
     var buttons: [(AXUIElement, [String: Int])] = []

@@ -147,10 +147,11 @@ class Run:
 
     def fill(self, s):
         for label, value in s.get("fields", {}).items():
-            f = find("AXTextField", f"{label}:")
-            if not f:
+            if not find("AXTextField", f"{label}:"):
                 raise Failed(f"no field {label}")
-            click(*center(f))
+            # a click from System Events does not move the focus between the fields of this sheet
+            ax("focus", "Xcode", "AXTextField", f"{label}:")
+            time.sleep(0.3)
             keys("a", mods="command down")
             keys(value)
             time.sleep(0.5)
