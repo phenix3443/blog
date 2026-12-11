@@ -35,37 +35,40 @@ OpenClaw 的设计核心，是把所有外部入口（聊天软件、命令行�
 
 ```mermaid
 flowchart TB
-    subgraph Clients["外部客户端与通道"]
+    subgraph Clients["外部客户端、通道与远端执行"]
         IM["即时通讯渠道插件\nTelegram / Discord / Slack / Feishu 等"]
         CLI["CLI 命令行"]
         WebUI["Web 控制面板\nSolidJS"]
         Mobile["桌面与移动应用\nmacOS / iOS / Android"]
-        Node["远程设备节点\nNode Host"]
+        Node["远程设备节点\nNode Host（单命令 / 桌面 / 本地 MCP）"]
+        Worker["远端 Worker（src/worker）\n隔离执行完整会话与工作区"]
     end
 
     subgraph GW["Gateway 网关进程（单端口 18789）"]
-        Transport["HTTP / WebSocket 传输层\n鉴权 / 限流 / 强类型帧协议"]
-        Router["路由引擎\n9 级 Binding 匹配 → agentId + sessionKey"]
+        Transport["HTTP / WebSocket 传输层\n鉴权 / 限流 / 帧协议"]
+        Router["路由引擎\n9 级 Binding → agentId + sessionKey"]
         Queue["并发队列 Command Lane\n按会话串行 + 全局容量组"]
-        Runner["Embedded Agent Runner\n系统提示词 / 上下文引擎 / 模型回退"]
-        Core["@openclaw/agent-core\n多轮推理 / 并发工具 / 转向 / 重复守卫"]
-        Async["异步调度\nCron / 主动巡检 / Subagent / Swarm"]
-        PluginHost["Plugin SDK 宿主\n工具 / 渠道 / 钩子 / HTTP 与 RPC 扩展"]
+        Runner["Embedded Agent Runner（业务编排层）\n拼提示词 / 读历史 / 模型回退 / 落盘"]
+        Core["@openclaw/agent-core（通用循环库）\n纯推理与并发工具循环 / 转向 / 防死循环"]
+        Async["异步调度\nCron / 主动巡检 / Subagent"]
+        PluginHost["Plugin SDK 宿主\n工具 / 渠道 / 钩子 / RPC 扩展"]
     end
 
-    subgraph Storage["状态与执行底座"]
+    subgraph Storage["状态与本地执行底座"]
         Config["openclaw.json\nJSON5 / Zod 校验 / 热重载"]
-        StateDB["双模状态库\nSQLite (node:sqlite) / PostgreSQL"]
+        StateDB["双模状态库\nSQLite / PostgreSQL"]
         Memory["记忆引擎\n向量 + BM25 + 时间衰减 + MMR"]
-        Sandbox["执行环境\n宿主机 / Docker / Podman / 远程 Node"]
+        Sandbox["本地与容器执行环境\n宿主机 / Docker / Podman 沙箱"]
     end
 
     IM & CLI & WebUI & Mobile & Node --> Transport
-    Transport --> Router --> Queue --> Runner --> Core
+    Worker <-->|"反向 WS + 准入握手"| Transport
+    Transport --> Router --> Queue --> Runner
+    Runner -->|"传入消息、工具与模型函数"| Core
     Async --> Queue
-    PluginHost -.扩展注册.-> Transport & Router & Core & Memory
+    PluginHost -.扩展注册.-> Transport & Router & Runner & Memory
     Runner --> Config & StateDB & Memory
-    Core --> Sandbox
+    Core -->|"本地/沙箱工具调用"| Sandbox
     Core -->|"node.invoke"| Node
 ```
 
@@ -83,7 +86,9 @@ flowchart TB
 Gateway 启动由 [`src/gateway/server.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/gateway/server.ts#L73-L287) 和 [`src/gateway/server-start.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/gateway/server-start.ts#L20-L156) 协同完成，启动时做了几项关键的工程治理：
 
 - **单实例所有权锁**：通过 `acquireGatewayLock` 获取状态目录与端口的独占权，一旦锁丢失立即触发优雅停机或恢复回调，防止多个网关实例并发写坏状态库。
-- **双模数据库与只读工作线程**：支持 SQLite 和 PostgreSQL 两种后端（[`src/state/openclaw-state-db.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/state/openclaw-state-db.ts#L1-L120)）。在 SQLite 模式下，Gateway 会创建专门的只读 Worker 作用域（`createSqliteReadOnlyWorkerScope`），将读查询与主线程写事务隔离开。
+- **双模数据库与只读工作线程**：支持 SQLite 和 PostgreSQL 两种后端（[`src/state/openclaw-state-db.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/state/openclaw-state-db.ts#L1-L120)）。之所以同时支持两种引擎，是为了用同一套代码覆盖两类部署形态：
+  - **SQLite（默认，基于 Node 内置 `node:sqlite`）**：面向个人与单机 VPS 场景，零外部依赖、开箱即用；为规避本地文件锁对高并发读的影响，Gateway 在 SQLite 模式下会创建专门的只读 Worker 作用域（`createSqliteReadOnlyWorkerScope`），将读查询与主线程写事务隔离开。
+  - **PostgreSQL（可选）**：面向云端托管、多用户/团队协作（如 `user_profiles`、`workboard`、`team-reports`）及多 Worker 远端协同（如 `worker_session_placements`、`worker_transcript_commits`）场景，解决单机 SQLite 无法跨节点共享状态、并发写受限与缺乏托管高可用的问题。
 - **Linux 子进程孵化代理（Spawn Broker）**：在 Linux 上初始化 cgroup 并拉起独立的 `startGatewaySpawnBroker`，由轻量代理进程负责派生工具子进程，规避大内存 Node 进程直接 `fork` 带来的页表复制开销。
 - **就绪延迟栅栏**：HTTP/WS 服务绑定完成后，等待 `500ms`（`POST_READY_WORK_START_DELAY_MS`）再释放后台巡检与定时任务，保证首屏连接和健康探针优先响应。
 
@@ -108,11 +113,15 @@ OpenClaw 的配置主文件为 `openclaw.json`，由 [`src/config/io.factory.ts`
 - **分段 Schema 校验**：使用 Zod 4 按领域拆分校验规则（Agent、渠道、网关、沙箱、记忆检索与各插件自有 Schema）。
 - **写锁与自愈快照**：写入经文件锁串行化；通过校验的配置自动晋升为 `openclaw.json.last-good`（晋升前会拦阻被脱敏占位符污染的密钥）。若主配置损坏，启动时可从 `.last-good` 恢复。在 `OPENCLAW_NIX_MODE=1` 或只读模式下，禁止一切自动写回。
 
-运行期的配置变更由 [`src/gateway/config-reload.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/gateway/config-reload.ts#L89-L180) 与 [`src/gateway/config-reload-plan.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/gateway/config-reload-plan.ts#L13-L120) 处理。热重载器对新旧配置做路径级差异比对（`diffConfigPaths`），将每项改动精确归类为三种动作：
+运行期的配置变更由 [`src/gateway/config-reload.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/gateway/config-reload.ts#L89-L210) 与 [`src/gateway/config-reload-plan.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/gateway/config-reload-plan.ts#L13-L140) 处理。所谓热重载，核心是指**监控 `openclaw.json`（含 `$include` 子文件及进程内 RPC 写配置），在不重启整个 Gateway 进程的前提下让新配置生效**。完整链路分四步：
 
-1. **无动作（`noop`）**：运行时直接读取最新快照即可生效。
-2. **局部热更新（`hot`）**：只重载受影响的子系统，例如重载 Hooks、重启 Cron、按渠道甚至**单账号粒度**重启渠道适配器、重载指定插件、刷新 Skills 列表或释放 MCP 运行时。
-3. **整进程重启（`restart`）**：仅当监听端口、核心底座等不可热替换项变化时，才通过插件生命周期租约有序安排网关重启。
+1. **监听与防抖**：外部文件修改走防抖（默认 `300ms`），进程内 RPC 修改则 `0ms` 立即触发；通过内容哈希（`rawHash`）过滤无效抖动。
+2. **读取与校验**：加载新配置并过 Zod Schema 校验；若文件正处于编辑中途或格式损坏，拒绝应用并保持当前运行态配置不变。
+3. **路径级差异比对与分级规划**：通过 `diffConfigPaths` 计算新旧字段路径差异，交给 `buildGatewayReloadPlan` 归类为三种动作：
+   - **无动作（`noop`）**：运行时按回合读取最新配置快照即可生效（如调整默认模型或提示词策略）；
+   - **局部热更新（`hot`）**：只重建受影响的子系统，例如重载 Hooks、重启 Cron、按渠道甚至**单账号粒度**重启渠道适配器、重载指定插件、刷新 Skills 列表或释放 MCP 运行时；
+   - **整进程重启（`restart`）**：仅当监听端口、核心底座等不可热替换项变化时，才通过插件生命周期租约有序安排网关重启。
+4. **生命周期代次防撕裂**：正在执行的回合会捕获启动时的配置快照与 `lifecycleGeneration`，热重载只作用于新开始的回合，不会把在途回合中途切坏。
 
 ## 四、消息如何流转：渠道、9 级路由与并发队列
 
@@ -126,7 +135,7 @@ sequenceDiagram
     participant Route as 路由引擎 resolveAgentRoute
     participant Lane as 并发队列 Command Lane
     participant Runner as Embedded Agent Runner
-    participant Loop as @openclaw/agent-core
+    participant AgentCore as @openclaw/agent-core
     participant LLM as 模型 Provider (@openclaw/ai)
     participant Tool as 工具 / 沙箱 / Node
 
@@ -135,17 +144,17 @@ sequenceDiagram
     Lane->>Lane: 进入 per-session 串行队列 + 全局容量组
     Lane->>Runner: 获得执行槽位，准入会话与模型
     Runner->>Runner: 组装 System Prompt（含缓存边界与 Workspace 文件）
-    Runner->>Loop: 启动 runAgentLoop
+    Runner->>AgentCore: 启动 runAgentLoop
     loop 工具调用循环（直至纯文本回复或中止）
-        Loop->>LLM: 流式请求（支持模型链回退与认证轮转）
-        LLM-->>Loop: 流式文本 / 思考 / tool_calls
-        Loop-->>User: EmbeddedBlockChunker 分块流式推送
+        AgentCore->>LLM: 流式请求（支持模型链回退与认证轮转）
+        LLM-->>AgentCore: 流式文本 / 思考 / tool_calls
+        AgentCore-->>User: EmbeddedBlockChunker 分块流式推送
         opt 包含 tool_calls
-            Loop->>Tool: 策略过滤 + 审批检查 + 并发执行工具
-            Tool-->>Loop: 工具结果回填（含重复调用与污点检查）
+            AgentCore->>Tool: 策略过滤 + 审批检查 + 并发执行工具
+            Tool-->>AgentCore: 工具结果回填（含重复调用与污点检查）
         end
     end
-    Loop-->>Runner: 回合结束，写入持久化会话记录（transcript）
+    AgentCore-->>Runner: 回合结束，写入持久化会话记录（transcript）
     Runner-->>User: 经 foregroundReplyLeases 严格保序交付终态回复
 ```
 
@@ -165,17 +174,36 @@ sequenceDiagram
 
 确定 `agentId` 后，[`src/routing/session-key.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/routing/session-key.ts#L91-L160) 生成规范化的 `sessionKey`（格式为 `agent:<agentId>:<rest>`），将不同私聊范围、群组范围或身份映射关联到独立的持久化会话。
 
-### 4.2 双层并发队列（Command Lane）
+### 4.2 双层并发队列（Command Lane）与单进程并发模型
 
-为防止同一会话同时触发两轮推理导致消息乱序或会话记录损坏，[`src/process/command-queue.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/process/command-queue.ts#L107-L180) 与 [`src/process/lanes.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/process/lanes.ts#L2-L43) 实现了一套双层排队机制：
+OpenClaw 的 Gateway 核心是一个**单 Node.js 进程**（仅把 SQLite 读查询交给只读 Worker，把 Linux 下的命令派生交给轻量 Spawn Broker 进程）。理解它的并发模型要分清三件事：
 
-- **按会话串行**：每个会话对应一个独立的 `maxConcurrent = 1` 队列，保证同一会话的回合严格串行；空闲动态队列会自动回收。
-- **按任务类别与容量组限流**：系统划分了 `main`、`cron`、`subagent`、`subagent:swarm:`、`background`、`active-memory` 等静态/动态队列，支持前景/默认/后台三级优先级、任务超时中断以及网关停机排空（`GatewayDrainingError`）。
-- **前景回复保序**：在派发层（[`src/auto-reply/dispatch.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/auto-reply/dispatch.ts#L103-L140)），同一目标会话的对外回复通过 `foregroundReplyLeases` 严格按先进先出顺序发出，同时对 `/status` 等只读控制命令放行，避免被长耗时推理卡住。
+- **队列不是按“接入端（平台）”划分，而是按“会话（`sessionKey`）”划分**：一个 Telegram Bot 或 Discord 服务器下同时可以有几十个私聊与群聊，每个聊天窗口对应各自的 `sessionKey` 队列，互不阻塞。
+- **不是一个 Agent 实例轮流阻塞处理，而是单进程事件循环内多实例并发推进**：一条用户消息进入后，从开始推理、多轮工具调用到最终吐完回复并落盘，这整段正在进行中、尚未结束的执行过程称为一个**活跃回合（Active Run）**。每次启动回合时，[`runEmbeddedAgent`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/agents/embedded-agent-runner/run-orchestrator.ts#L107-L180) 都会为该回合创建独立的轻量异步执行上下文（独立 `runId`、`AgentContext`、`AbortSignal` 与流式连接）。由于智能体绝大多数耗时都在等待网络 I/O（大模型流式返回）和外部子进程 I/O（终端命令与工具执行），Node.js 单线程事件循环可以在一个会话等待模型吐字的间隙，同时推进其他会话的工具调用和消息推送；而远端模型推理与操作系统级工具子进程本身就在多核与远端服务器上并行执行。
+- **两道并发闸门**：同一 `sessionKey` 内严格串行（`maxConcurrent = 1`），跨会话则受全局车道上限控制。
+
+这里的“并发”指的就是**单个 Gateway 进程里同时推进多个异步 Agent 执行回合（Run）时的并发调度与资源隔离**。[`src/process/command-queue.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/process/command-queue.ts#L107-L180)、[`src/process/lanes.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/process/lanes.ts#L2-L43) 与 [`src/gateway/server-lanes.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/gateway/server-lanes.ts#L20-L87) 通过“车道（Lane）”机制同时解决四类典型场景：
+
+1. **防止同一会话竞态（按会话串行）**：每个会话拥有独立的 `maxConcurrent = 1` 队列（空闲后自动回收）。当用户在聊天窗口连续发多条消息，或群里多人同时提及机器人时，同一会话的回合会严格串行，避免两个回合同时读写会话记录导致上下文错乱。派发层（[`src/auto-reply/dispatch.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/auto-reply/dispatch.ts#L103-L140)）再配合 `foregroundReplyLeases` 保证对外回复按先进先出顺序发出，同时豁免 `/status` 等只读命令不被长耗时推理卡住。
+2. **隔离前后台负载，防止后台任务饿死用户对话**：用户交互走 `main` 车道，定时任务走 `cron`，Webhook 走 `hook-dispatch`，后台维护走 `background`，重启恢复走 `restart-recovery`。即使大量定时任务同时触发，也不会挤占 `main` 的交互槽位。此外，`cron-nested` 与 `hook-dispatch` 共用名为 `cron-hooks` 的容量组，并强制为 `hook-dispatch` 预留至少 1 个保底槽位，防止定时任务把外部事件回调饿死。
+3. **避免嵌套等待导致的死锁**：如果一个占着槽位的回合在执行中途需要同步等待另一个内部回合（例如 Cron 任务内部触发子流程、父会话等待子代理返回、主回合等待主动记忆召回），子任务若排进同一个已满的车道就会死锁。因此 OpenClaw 拆出了专用内层车道：`cron` 内部调用自动转入 `cron-nested`，子代理按父会话归属拆出动态车道 `subagent:<parent>`，记忆召回走独立的 `active-memory`，跨会话发送走 `nested`。
+4. **优雅停机与热重载排空**：Gateway 准备重启时通过 `markGatewayRestartDraining` 停止接纳新任务（新请求返回 `GatewayDrainingError`），并等待各车道中已在执行的回合有序收尾。
 
 ## 五、Agent 核心执行引擎
 
-OpenClaw 将智能体执行引擎拆为两层：上层业务编排位于 `src/agents/embedded-agent-runner/`，底层推理与工具循环内化在 `packages/agent-core` 与 `packages/ai`。
+OpenClaw 默认使用**嵌入式（Embedded）Agent 运行时**，意思是把智能体的推理循环、上下文管理与工具分发直接“嵌进”Gateway 进程内部（in-process）运行，而不另起外部代理进程。它由**外层业务编排器**调用**内层通用循环库**构成：
+
+| 层次 | 源码位置 | 职责边界 |
+| :--- | :--- | :--- |
+| **外层业务编排：`Embedded Agent Runner`** | `src/agents/embedded-agent-runner/` | 懂 OpenClaw 的全部业务上下文：读 `openclaw.json` 和数据库历史、拼装含 `AGENTS.md`/`SOUL.md`/Skills 的系统提示词、按策略过滤工具清单、处理上下文压缩与模型/认证回退、把流式回复切块发回渠道，并在结束后落盘 |
+| **内层通用循环库：`@openclaw/agent-core`** | `packages/agent-core/`（配合 `packages/ai/`） | 不耦合任何渠道、配置或数据库概念，只接收“消息列表 + 工具清单 + 模型调用函数”，负责跑完纯粹的“流式推理 → 并发工具执行 → 中途转向/重复调用检查 → 结果回填”循环 |
+
+简言之，`Embedded Agent Runner` 负责**把一轮对话所需的全部上下文准备好、出错时换模型重试、结束后落盘**；`@openclaw/agent-core` 只负责**在单次尝试内把大模型推理与工具调用循环跑完**。
+
+与之相对，OpenClaw 也支持两类**非嵌入（外部进程）**运行时：
+
+- **CLI 后端运行器**（[`src/agents/cli-runner/execute.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/agents/cli-runner/execute.ts#L1-L90)）：当模型后端配置为外部命令行代理（如 Claude CLI）时，[`runEmbeddedAgent`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/agents/embedded-agent-runner/run-orchestrator.ts#L254) 会通过 `runEmbeddedAgentViaCliBackendIfEligible` 分流出去，派生外部 CLI 子进程完成整轮推理与工具调用，Gateway 只负责传递提示词、接收流式输出与记录用量。
+- **ACP 外部代理**（`src/agents/acp-spawn.ts`）：通过 Agent Client Protocol（ACP）启动并驱动外部独立智能体进程。
 
 ### 5.1 系统提示词组装与前缀缓存优化
 
@@ -227,7 +255,8 @@ OpenClaw 的绝大多数业务能力都建立在插件体系之上：
 
 - **Cron 与默认主动巡检**：[`CronService`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/cron/service.ts#L32-L120) 基于 `croner` 管理定时与事件驱动任务，热重载时通过移交机制停发新任务并等待在途任务收尾。系统会为主 Agent 自动创建默认主动巡检任务（[`src/cron/default-proactive-job.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/cron/default-proactive-job.ts#L23-L72)）：默认每 30 分钟仅在空闲时触发，若检查清单为空则直接跳过，无事可报时输出 `NO_REPLY`。
 - **Subagent 与 Swarm 派生**：[`spawnSubagentDirect`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/agents/subagents/spawn/subagent-spawn.ts#L73-L130) 负责检查嵌套深度上限、计算委派工具策略交集、申请 Swarm 并发槽位、创建隔离会话或绑定线程并进入 `subagent:` 队列运行；也支持通过 ACP 协议派生外部代理。结束后由 `subagent-announce` 模块提取成果、直接回复或唤醒父会话。
-- **远程设备节点（Node Host）**：远程终端（macOS/Linux/移动端或 Rust `openclaw-node-host`）以 `role: "node"` 连入网关。Agent 调用 `node.invoke` 后，节点侧 [`src/node-host/invoke.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/node-host/invoke.ts#L1-L120) 净化宿主机环境变量并绑定规范化工作目录，再分发给本地命令执行（经本地审批）、本地 MCP 工具、文件系统、桌面流操控或插件注册的节点命令。
+- **远程设备节点（Node Host）**：远程终端（macOS/Linux/移动端或 Rust `openclaw-node-host`）以 `role: "node"` 连入网关，用于**按次执行单个远程工具或设备命令**。Agent 调用 `node.invoke` 后，节点侧 [`src/node-host/invoke.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/node-host/invoke.ts#L1-L120) 净化宿主机环境变量并绑定规范化工作目录，再分发给本地命令执行（经本地审批）、本地 MCP 工具、文件系统、桌面流操控或插件注册的节点命令。
+- **远端 Worker（`src/worker/`，控制面与执行面分离）**：当部署形态需要把**整个会话的执行环境与工作区**剥离出中心 Gateway 进程（例如云端多节点部署或强隔离执行）时，独立的 Worker 进程会主动通过 WebSocket 反向连接 Gateway（[`src/worker/worker-connection-admission.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/worker/worker-connection-admission.ts#L56-L100)、[`src/worker/worker-command.runtime.ts`](https://github.com/openclaw/openclaw/blob/v2026.11.10/src/worker/worker-command.runtime.ts#L55-L100)），握手核对 `environmentId`、`sessionId` 与防脑裂代次 `ownerEpoch`。Gateway 充当控制面（配合 PostgreSQL 维护会话放置 `worker_session_placements`、权威记录提交 `worker_transcript_commits` 与工具授权），Worker 充当执行面（托管目标机器上的工作区、本地 MCP、浏览器与进程树回收）。简言之，**Node Host 偏向“给网关远程调单条设备命令”，Worker 偏向“把整套会话执行环境分布到远端节点”**。
 
 ## 九、安全与权限模型
 

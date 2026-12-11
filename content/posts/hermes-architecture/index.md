@@ -74,23 +74,34 @@ flowchart TB
 
 ## 二、七种运行时形态与进程拓扑
 
-无论用户通过哪种界面与 Hermes 交互，底层都运行同一个 `run_agent.py:AIAgent`（[`run_agent.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/run_agent.py#L216-L295)），差别仅在于外层如何管理进程生命周期和异步并发：
+Hermes 把真正干活的大脑（`run_agent.py:AIAgent`，[`run_agent.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/run_agent.py#L216-L295)）做成了统一的核心引擎，所谓**七种运行时形态**，就是给这个大脑套上 7 种不同的“外壳”（交互界面、协议入口与进程托管方式）。无论从哪种入口进入，底层共享同一套记忆、技能、工具和模型逻辑，区别只在于外层怎么管进程生命周期和并发：
 
-1. **经典 Python CLI REPL**（[`hermes_cli/main.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/main.py#L196-L244)）：直接在当前进程内同步实例化 `AIAgent`，通过 `prompt_toolkit` 与 `rich` 交互。
-2. **新一代 Ink TUI 与本地常驻网关**（[`tui_gateway/agent_factory.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tui_gateway/agent_factory.py#L691)）：Node/React Ink 进程在本地模式下自动拉起或复用当前 Profile 的常驻 Gateway，经私密子进程管道换取单次票据后通过 WebSocket 连接。关闭 TUI 只断开连接不终止会话，支持多视图同时挂载同一会话与断线恢复。
-3. **Web 控制台与 Electron 桌面端**（[`hermes_cli/web_server.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/web_server.py#L1-L150)）：`hermes dashboard` 启动 FastAPI + Uvicorn 托管前端静态资源与管理 API；Electron 桌面端直连本地或经 SSH 转发的远程 Dashboard。当节点上未运行 Gateway 时，Dashboard 后端会自动接管本地所有 Profile 的 Cron 定时调度。
-4. **多通道 Gateway 守护进程**（[`gateway/run.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/gateway/run.py#L53-L120)）：单一异步事件循环托管所有启用的平台适配器，内置 128 槽、空闲过期 1 小时的 `AIAgent` LRU 缓存，将同步的 `run_conversation` 派发到无界线程池（`gateway/turn_executor.py`）执行，避免阻塞消息平台心跳。支持单个 Gateway 进程同时服务多个命名 Profile（`gateway.multiplex_profiles`）。
-5. **OpenAI 兼容 API Server**（[`gateway/platforms/api_server.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/gateway/platforms/api_server.py#L1-L100)）：作为 Gateway 的内置平台适配器运行（默认 `http://localhost:8642/v1`），提供 `/v1/chat/completions`、`/v1/responses`、`/v1/runs`（含 SSE 事件流、审批、转向与停止）以及 `/p/<profile>/...` 多 Profile 路由前缀。
-6. **ACP（Agent Client Protocol）IDE 适配器**（[`acp_adapter/server.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/acp_adapter/server.py#L1-L150)）：日志全部脱敏重定向到 `stderr`，`stdout` 专供 ACP JSON-RPC 通信，内部用 4 线程 `ThreadPoolExecutor` 把同步 `AIAgent` 桥接到异步 IDE 协议。
-7. **后台任务与子代理运行器**：Cron 调度器（[`cron/scheduler.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/cron/scheduler.py)）、子代理派生（`agent/subagents/spawn.py`）、后台复盘（[`agent/background_review.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/agent/background_review.py)）和批处理运行器均直接构造 `AIAgent`，并通过参数（如 `skip_memory`、`enabled_toolsets`、`parent_session_id`）裁剪权限。
+| 运行时形态 | 进程与通信方式 | 典型使用场景 |
+| :--- | :--- | :--- |
+| **1. 经典 Python CLI REPL**（[`hermes_cli/main.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/main.py#L196-L244)） | 在当前终端进程内直接同步实例化 `AIAgent`（`prompt_toolkit` + `rich`），关终端即结束 | SSH 登录服务器临时排障、极简终端环境快速对话 |
+| **2. 新一代 Ink TUI + 本地常驻 Gateway**（[`tui_gateway/agent_factory.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tui_gateway/agent_factory.py#L691)） | React Ink 终端前端拉起或复用常驻 Gateway，经私密管道换取单次票据后走 WebSocket 连接；关 TUI 不终止会话 | 主力终端开发，需要断线重连恢复现场、多窗口同时挂载同一会话 |
+| **3. Web 控制台与 Electron 桌面端**（[`hermes_cli/web_server.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/web_server.py#L1-L150)） | `hermes dashboard` 启动 FastAPI + Uvicorn 托管前端与管理 API；Electron 桌面端连本地或 SSH 远端 Dashboard（无 Gateway 时自动接管本地 Cron） | 偏好图形界面、查看长文与预览文件、集中管理多套档案和定时任务 |
+| **4. 多通道 Gateway 守护进程**（[`gateway/run.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/gateway/run.py#L53-L120)） | 单一异步事件循环托管所有消息平台，内置 128 槽（空闲 1 小时过期）`AIAgent` LRU 缓存，同步回合派发至无界线程池；支持单进程多 Profile 多路复用 | 7×24 小时在线的个人或团队 IM 聊天助理（Telegram、Discord、Slack 等） |
+| **5. OpenAI 兼容 API Server**（[`gateway/platforms/api_server.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/gateway/platforms/api_server.py#L1-L100)） | 作为 Gateway 内置适配器运行（默认 `http://localhost:8642/v1`），提供 `/v1/chat/completions`、`/v1/responses`、`/v1/runs`（SSE + 审批/转向/停止）与 `/p/<profile>/` 路由 | 外部应用、自定义前端或自动化脚本把带工具和记忆的 Hermes 当标准大模型 API 调用 |
+| **6. ACP IDE 适配器**（[`acp_adapter/server.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/acp_adapter/server.py#L1-L150)） | 日志脱敏走 `stderr`，`stdout` 专供 Agent Client Protocol（ACP）JSON-RPC，内部以 4 线程池桥接同步 `AIAgent` | 接入支持 ACP 的 IDE，或被外部编排系统以子进程方式精准驱动 |
+| **7. 后台与批处理运行器**（[`cron/scheduler.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/cron/scheduler.py)、[`agent/background_review.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/agent/background_review.py)） | 直接实例化 `AIAgent` 并按构造参数（`skip_memory`、`enabled_toolsets`、`parent_session_id`）裁剪能力边界 | 无人值守定时巡检/简报（Cron）、子代理并行拆活、回合后后台复盘沉淀、批量评测 |
 
 ## 三、多 Profile 配置隔离与 SQLite WAL 状态库
 
-### 3.1 `HERMES_HOME` 与多 Profile 作用域
+### 3.1 `HERMES_HOME` 与多 Profile 隔离
 
-Hermes 通过 [`hermes_constants.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_constants.py#L31-L217) 实现无全局污染的路径解析，优先级为：**线程/协程局部 `ContextVar`（`hermes_scope`）→ `HERMES_HOME` 环境变量 → 平台默认目录（POSIX `~/.hermes`）**。
+所谓 **Profile（档案）**，可以理解为智能体的一个**独立分身或独立工位**。每个命名 Profile 存放在 `~/.hermes/profiles/<name>/`（[`hermes_cli/profiles.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/profiles.py#L46-L100)），拥有完全隔离的 `config.yaml`、`.env`、`SOUL.md`、`memories/`、`sessions/`、`skills/`、`logs/`、`plans/`、`workspace/`、`cron/` 和 `state.db`。
 
-每个命名 Profile 位于 `~/.hermes/profiles/<name>/`（[`hermes_cli/profiles.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/profiles.py#L46-L100)），拥有完全独立的 `memories/`、`sessions/`、`skills/`、`logs/`、`plans/`、`workspace/`、`cron/` 和 `state.db`。克隆 Profile 时会复制配置、人设与记忆文件，同时刻意排除运行态锁文件、历史库和定时任务目录，避免同一任务双跑。
+它主要解决三类典型场景：
+
+- **按专业角色拆分专家**：例如把运维、营销、调研拆成不同 Profile，各自配置不同的模型、工具权限和人设，技能与记忆互不串味；
+- **工作与个人 / 不同客户隔离**：不同项目使用独立的 API 密钥、审批严格度与长期记忆，防止跨项目信息泄露；
+- **低成本克隆实验**：克隆已有 Profile 测试新模型或新提示词时，系统会自动排除运行态锁文件、历史库和定时任务目录（避免同一任务双跑），试错后可直接整目录删除。
+
+在实现上，[`hermes_constants.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_constants.py#L31-L217) 通过**线程/协程局部 `ContextVar`（`hermes_scope`）→ `HERMES_HOME` 环境变量 → 平台默认目录（POSIX `~/.hermes`）**的优先级解析路径，不污染进程级全局环境变量。这也支撑了 **多 Profile 多路复用（`gateway.multiplex_profiles`）**：
+
+- **含义**：常规模式下 1 个 Gateway 进程只服务 1 个 Profile，有 5 个档案就要常驻 5 个 Python 进程；开启多路复用后，**只跑 1 个 Gateway 进程即可同时托管所有命名 Profile**。每条入站消息（按 `source.profile`）或 API 请求（按 `/p/<profile>/...` 路径前缀）在执行时通过 `ContextVar` 动态绑定对应 Profile 的 `HERMES_HOME`，读取各自独立的配置、白名单、记忆、技能和 `state.db`，互不串味。
+- **使用场景**：适合在内存有限的单台服务器或个人电脑上同时运行多个角色助理（省去多份 Python 进程常驻内存），或用一个统一 API 端口按路径分发不同角色，并支持进程内低开销跨 Profile 唤醒。需要注意的是，多路复用属于**进程内逻辑隔离**，若需要操作系统级强安全隔离，仍应分进程或分沙箱部署。
 
 ### 3.2 `config.yaml`、`.env` 与 `SOUL.md`
 
@@ -112,30 +123,30 @@ Hermes 通过 [`hermes_constants.py`](https://github.com/NousResearch/hermes-age
 ```mermaid
 sequenceDiagram
     participant User as 用户 / 渠道 / API
-    participant Loop as conversation_loop.py
+    participant ConvLoop as conversation_loop.py
     participant Prompt as SystemPrompt + PromptCaching
     participant Comp as ContextCompressor
     participant API as 五协议适配器 + 凭据池
     participant Tool as Tool Registry + Approval + Terminal
     participant Rev as BackgroundReview Fork
 
-    User->>Loop: 提交用户输入
-    Loop->>Prompt: 会话首次构建并冻结三层 System Prompt
+    User->>ConvLoop: 提交用户输入
+    ConvLoop->>Prompt: 会话首次构建并冻结三层 System Prompt
     loop 工具迭代循环（受迭代与时间预算约束）
-        Loop->>Loop: 检查中断信号 / 80% 耗时预算收尾提示
-        Loop->>Comp: 预检上下文窗口，超限时剪枝并摘要压缩
-        Loop->>Prompt: 编排 4 个 cache_control 断点与 5m/1h TTL
-        Loop->>API: 流式调用模型（401 轮换凭据 / 限流退避 / 主备 Fallback）
-        API-->>Loop: 归一化文本、思考块与 tool_calls
-        Loop-->>User: 实时推送流式增量（网关经 StreamConsumer 渐进编辑）
+        ConvLoop->>ConvLoop: 检查中断信号 / 80% 耗时预算收尾提示
+        ConvLoop->>Comp: 预检上下文窗口，超限时剪枝并摘要压缩
+        ConvLoop->>Prompt: 编排 4 个 cache_control 断点与 5m/1h TTL
+        ConvLoop->>API: 流式调用模型（401 轮换凭据 / 限流退避 / 主备 Fallback）
+        API-->>ConvLoop: 归一化文本、思考块与 tool_calls
+        ConvLoop-->>User: 实时推送流式增量（网关经 StreamConsumer 渐进编辑）
         opt 包含 tool_calls
-            Loop->>Tool: 参数校验 → 审批门禁 → 终端/MCP/内置工具执行
-            Tool-->>Loop: 脱敏截断后的工具结果回填上下文
+            ConvLoop->>Tool: 参数校验 → 审批门禁 → 终端/MCP/内置工具执行
+            Tool-->>ConvLoop: 脱敏截断后的工具结果回填上下文
         end
     end
-    Loop->>Loop: finalize_turn：持久化 state.db + 触发插件后置钩子
-    Loop-->>User: 返回最终回复
-    Loop--)Rev: 后台线程 Fork 审查代理（复用父前缀缓存，沉淀记忆与技能）
+    ConvLoop->>ConvLoop: finalize_turn：持久化 state.db + 触发插件后置钩子
+    ConvLoop-->>User: 返回最终回复
+    ConvLoop--)Rev: 后台线程 Fork 审查代理（复用父前缀缓存，沉淀记忆与技能）
 ```
 
 ### 4.1 三层冻结的系统提示词与缓存编排
@@ -198,7 +209,8 @@ Hermes 把“越用越聪明”拆解为四层相互配合的机制：
    - 读取时走渐进式披露（[`tools/skills_tool.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tools/skills_tool.py#L1-L140)）：System Prompt 只放目录摘要 → `skills_list` 查列表（带目录签名缓存）→ `skill_view` 按需读全文。
    - 写入时由 [`tools/skill_manager_tool.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tools/skill_manager_tool.py#L1-L140) 提供创建、打补丁与原子批操作，按技能哈希顺序加排他锁防死锁，并经 `skills_guard` 做安全扫描。
 4. **后台自我复盘（`background_review`）**：
-   - 每轮对话结束后，[`agent/background_review.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/agent/background_review.py#L1-L100) 在后台守护线程中 **Fork 一个审查 `AIAgent`**，继承父代理的模型、凭据和已冻结的系统提示词，直接复用同一份前缀缓存。
+   - 并非每轮对话结束都会无条件触发，而是由 [`agent/turn_finalizer.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/agent/turn_finalizer.py#L634-L648) 按门控条件决定：需要本轮正常完成且未中断、未设置 `skip_background_review`（如 Cron 等无人值守任务默认跳过以节省约 30K token 的复盘开销），并且达到了记忆或技能的触发间隔阈值（`_memory_nudge_interval` / `_skill_nudge_interval`）。
+   - 满足条件时，[`agent/background_review.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/agent/background_review.py#L1-L100) 会在回复交付后的后台守护线程中 **Fork 一个审查 `AIAgent`**，继承父代理的模型、凭据和已冻结的系统提示词，直接复用同一份前缀缓存。
    - 审查代理仅拥有 `memory + skills` 受限工具白名单，评估本轮是否产生了值得长期记住的偏好或可复用的技能并写回磁盘；一旦用户发起新一轮对话，后台复盘立即优雅取消让路。
 
 ## 七、多通道网关、定时任务与扩展生态
@@ -211,9 +223,9 @@ Hermes 把“越用越聪明”拆解为四层相互配合的机制：
 
 ### 7.2 子代理委派、Cron 与插件/MCP 生态
 
-- **子代理委派（`delegate_task`）**（[`tools/delegate_task_tool.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tools/delegate_task_tool.py#L1-L140)）：支持批量派生隔离子代理（受最大并发数与最大嵌套深度限制，子代理禁用记忆与定时任务）。交互会话中默认后台异步执行并在父代理两轮之间回注结果；一次性任务中则同步等待返回。
+- **子代理委派（`delegate_task`）**（[`tools/delegate_task_tool.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tools/delegate_task_tool.py#L1-L140)）：用于把复杂任务拆给多个隔离子代理处理，核心解决三个问题——**并行提速**（同时调研多个代码库或网页）、**上下文隔离**（把会产生大量中间噪音的探索留在子代理里消化，只把精炼结论带回主会话，防止主上下文被撑爆）以及**权限收窄**（受最大并发数与最大嵌套深度限制，子代理默认禁用记忆、提问与定时任务）。交互会话中默认后台异步执行并在父代理两轮之间回注结果；一次性任务中则同步等待返回。
 - **Cron 调度器**（[`cron/scheduler.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/cron/scheduler.py#L1-L140)）：任务按 Profile 存储在 `~/.hermes/cron/jobs.json`，由后台线程每 60 秒轮询一次，借助跨进程文件锁 `~/.hermes/cron/.tick.lock` 保证单活执行；支持固定模型路由（不借用全局回退链）与连续失败告警。
-- **四级插件系统与 MCP 集成**（[`hermes_cli/plugins.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/plugins.py#L1-L100)、[`tools/mcp/manager.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tools/mcp/manager.py#L1-L100)）：插件按“内置 → 用户目录 → 项目目录（需显式开启）→ pip entry points”四级加载，可注册工具、钩子、斜杠命令、提示词区块及各类 Provider；`MCPManager` 按 Profile 隔离连接池与凭据作用域，支持并发发现、指数退避冷却与熔断器保护。
+- **四级插件系统与 MCP 生态集成**（[`hermes_cli/plugins.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/hermes_cli/plugins.py#L1-L100)、[`tools/mcp/manager.py`](https://github.com/NousResearch/hermes-agent/blob/v1.0.0/tools/mcp/manager.py#L1-L100)）：插件按“内置 → 用户目录 → 项目目录（需显式开启）→ pip entry points”四级加载，可注册工具、钩子、斜杠命令、提示词区块及各类 Provider。**模型上下文协议（MCP）**相当于智能体世界的通用外设接口标准：任何外部系统（数据库、GitHub、监控、文档、浏览器等）只需提供一个标准 MCP Server，即可被 Hermes 即插即用，不必为每个框架重复写适配插件。`MCPManager` 按 Profile 隔离连接池与凭据作用域，支持并发发现、指数退避冷却与熔断器保护，并配合 BM25 延迟发现防止大量远端工具撑爆上下文。
 
 ## 八、安全与权限模型
 
