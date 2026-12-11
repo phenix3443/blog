@@ -89,7 +89,7 @@ class Run:
             d = os.path.join(DEBUG, f"{len(os.listdir(DEBUG)):02d}-{name}")
             subprocess.run(["screencapture", "-x", d + ".png"])
             with open(d + ".ax.txt", "w") as f:
-                f.write(ax("dump", "Xcode", "9", check=False))
+                f.write(ax("dump", "Xcode", "14", "0", check=False))
 
     # steps -----------------------------------------------------------------
     def launch(self, s):
@@ -130,10 +130,15 @@ class Run:
             raise Failed(f"no platform tab {platform}")
         click(*center(tab))
         time.sleep(1.5)
+        self.debug("chooser")
         icon = next((f for r in ("AXStaticText", "AXButton", "AXCell", "AXImage") if (f := find(r, name, depth=24))), None)
-        if not icon:
-            raise Failed(f"no template {name}")
-        click(*center(icon))
+        if icon:
+            click(*center(icon))
+        else:
+            # the template grid hides its items from accessibility; the chooser opens with its filter field
+            # focused, and filtering leaves the first match selected
+            keys(name)
+            time.sleep(1.5)
         time.sleep(1)
 
     def next(self, s):
