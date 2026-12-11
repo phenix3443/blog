@@ -1,0 +1,370 @@
+"""Runs Xcode capture scenes on a macOS runner: python3 xcode.py <scenes.json> <scene ids> <out dir>.
+
+A scene is a list of steps from a fixed vocabulary (STEPS); nothing in a scene is run as a command.
+Screenshots go to <out>/xcode/<name>.png and <out>/xcode/results.json lists each scene's files.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+AX = os.path.join(HERE, "ax.js")
+WORK = os.path.expanduser("~/Captures")
+NAME = re.compile(r"^[a-z0-9-]{1,60}$")
+FIELD = re.compile(r"^[A-Za-z0-9 ._-]{1,60}$")
+FILE = re.compile(r"^[A-Za-z0-9_-]{1,40}(/[A-Za-z0-9_-]{1,40}){0,3}\.swift$")
+DEBUG = os.environ.get("CAPTURE_DEBUG")
+
+
+class Failed(Exception):
+    pass
+
+
+def osa(script: str) -> str:
+    p = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
+    if p.returncode:
+        raise Failed(f"osascript: {p.stderr.strip()}")
+    return p.stdout.strip()
+
+
+def ax(*args: str, check=True) -> str:
+    p = subprocess.run(["osascript", "-l", "JavaScript", AX, *args], capture_output=True, text=True, timeout=120)
+    if p.returncode and check:
+        raise Failed(f"ax {' '.join(args[:4])}: {p.stderr.strip()}")
+    return p.stdout.strip() if not p.returncode else ""
+
+
+def keys(text: str = "", code: int | None = None, mods: str = "") -> None:
+    using = f" using {{{mods}}}" if mods else ""
+    what = f"key code {code}" if code is not None else f"keystroke {json.dumps(text)}"
+    osa(f'tell application "System Events" to {what}{using}')
+
+
+def click(x: float, y: float) -> None:
+    osa(f'tell application "System Events" to click at {{{round(x)}, {round(y)}}}')
+
+
+def center(f: dict) -> tuple[float, float]:
+    return f["x"] + f["w"] / 2, f["y"] + f["h"] / 2
+
+
+def find(role: str, text: str, proc="Xcode", depth=14) -> dict | None:
+    got = ax("find", proc, role, text, str(depth), check=False)
+    return json.loads(got) if got else None
+
+
+def wait_for(what, timeout: float, every=2.0, label=""):
+    end = time.time() + timeout
+    while time.time() < end:
+        got = what()
+        if got:
+            return got
+        time.sleep(every)
+    raise Failed(f"timed out waiting for {label}")
+
+
+def windows(proc="Xcode") -> list[dict]:
+    got = ax("windows", proc, check=False)
+    return json.loads(got) if got else []
+
+
+def front() -> None:
+    osa('tell application "System Events" to set frontmost of process "Xcode" to true')
+
+
+class Run:
+    def __init__(self, out: str):
+        self.out = os.path.join(out, "xcode")
+        os.makedirs(self.out, exist_ok=True)
+        self.files: list[str] = []
+        self.project = None
+        self.bundle = None
+        self.shots: dict[str, tuple[str, dict]] = {}
+
+    def debug(self, name: str) -> None:
+        if DEBUG:
+            d = os.path.join(DEBUG, f"{len(os.listdir(DEBUG)):02d}-{name}")
+            subprocess.run(["screencapture", "-x", d + ".png"])
+            with open(d + ".ax.txt", "w") as f:
+                f.write(ax("dump", "Xcode", "11", check=False))
+
+    # steps -----------------------------------------------------------------
+    def launch(self, s):
+        app = os.path.realpath(os.path.join(subprocess.check_output(["xcode-select", "-p"], text=True).strip(), "../.."))
+        subprocess.run(["open", app], check=True)
+        wait_for(lambda: windows(), 120, label="an Xcode window")
+        time.sleep(3)
+
+    def onboarding(self, s):
+        """Answers Xcode's first-launch dialogs until the welcome window: no component download, the
+        default choice everywhere else."""
+        for _ in range(8):
+            ws = windows()
+            if any(w["title"] == "Welcome to Xcode" for w in ws):
+                return
+            if find("AXStaticText", "Components", depth=5):
+                ax("press", "Xcode", "AXCheckBox", "1", "7", check=False)
+            ax("pressdefault", "Xcode")
+            time.sleep(4)
+        raise Failed("the welcome window did not appear")
+
+    def new_project(self, s):
+        front()
+        keys("n", mods="command down, shift down")
+        wait_for(lambda: find("AXStaticText", "Choose Template…", depth=8), 20, label="the new project picker")
+        time.sleep(1)
+
+    def template(self, s):
+        platform, name = s["platform"], s["template"]
+        if find("AXStaticText", "Choose Template…", depth=8):
+            click(*center(find("AXStaticText", "Choose Template…", depth=8)))
+            wait_for(lambda: find("AXStaticText", "Choose a template for your new project:"), 20, label="the template chooser")
+        tab = next((f for r in ("AXRadioButton", "AXButton", "AXCheckBox") if (f := find(r, platform))), None)
+        if not tab:
+            raise Failed(f"no platform tab {platform}")
+        click(*center(tab))
+        time.sleep(1.5)
+        icon = find("AXStaticText", name)
+        if not icon:
+            raise Failed(f"no template {name}")
+        click(*center(icon))
+        time.sleep(1)
+
+    def next(self, s):
+        f = find("AXButton", "Next")
+        if not f:
+            raise Failed("no Next button")
+        click(*center(f))
+        time.sleep(2)
+
+    def fill(self, s):
+        for label, value in s.get("fields", {}).items():
+            f = find("AXStaticText", f"{label}:")
+            if not f:
+                raise Failed(f"no field {label}")
+            click(f["x"] + f["w"] + 120, f["y"] + f["h"] / 2)
+            keys("a", mods="command down")
+            keys(value)
+            time.sleep(0.5)
+        for label, value in s.get("choices", {}).items():
+            f = find("AXStaticText", f"{label}:")
+            if not f:
+                raise Failed(f"no choice {label}")
+            click(f["x"] + f["w"] + 120, f["y"] + f["h"] / 2)
+            time.sleep(1)
+            item = find("AXMenuItem", value, depth=18)
+            if not item:
+                keys(code=53)
+                raise Failed(f"no {value} for {label}")
+            click(*center(item))
+            time.sleep(0.5)
+        if "Product Name" in s.get("fields", {}):
+            self.project = s["fields"]["Product Name"]
+        if "Organization Identifier" in s.get("fields", {}) and self.project:
+            self.bundle = f'{s["fields"]["Organization Identifier"]}.{self.project}'
+
+    def save(self, s):
+        os.makedirs(WORK, exist_ok=True)
+        wait_for(lambda: find("AXButton", "Create"), 20, label="the save panel")
+        keys("g", mods="command down, shift down")
+        time.sleep(1)
+        keys(WORK)
+        keys(code=36)
+        time.sleep(1.5)
+        click(*center(find("AXButton", "Create")))
+        wait_for(lambda: any(self.project and w["title"] and w["title"].startswith(self.project) for w in windows()),
+                 60, label="the project window")
+        time.sleep(8)
+
+    def select(self, s):
+        hits = []
+        for role in ("AXStaticText", "AXTextField"):
+            if f := find(role, s["item"], depth=16):
+                hits.append(f)
+        if not hits:
+            raise Failed(f"no navigator item {s['item']}")
+        click(*center(min(hits, key=lambda f: (f["x"], f["y"]))))
+        time.sleep(3)
+
+    def edit(self, s):
+        path = os.path.join(WORK, self.project, s["file"])
+        if not os.path.isfile(path):
+            raise Failed(f"no {s['file']} in the project")
+        with open(path, "w") as f:
+            f.write(s["content"])
+        time.sleep(3)
+
+    def toggle(self, s):
+        k = {"debug": ("y", "command down, shift down"), "canvas": (None, None)}[s["area"]]
+        front()
+        if s["area"] == "canvas":
+            keys(code=36, mods="command down, option down")
+        else:
+            keys(k[0], mods=k[1])
+        time.sleep(2)
+
+    def destinations(self, s):
+        """Opens the run destination menu."""
+        for role, text in (("AXPopUpButton", "Run Destination"), ("AXButton", "Run Destination"),
+                           ("AXPopUpButton", "Destination"), ("AXMenuButton", "Run Destination")):
+            if f := find(role, text, depth=8):
+                click(*center(f))
+                time.sleep(2)
+                return
+        raise Failed("no run destination menu")
+
+    def destination(self, s):
+        item = find("AXMenuItem", s["device"], depth=20)
+        if not item:
+            keys(code=53)
+            raise Failed(f"no destination {s['device']}")
+        click(*center(item))
+        time.sleep(2)
+
+    def run(self, s):
+        front()
+        keys("r", mods="command down")
+
+        def launched():
+            p = subprocess.run(["xcrun", "simctl", "spawn", "booted", "launchctl", "list"], capture_output=True, text=True)
+            return p.returncode == 0 and f"UIKitApplication:{self.bundle}" in p.stdout
+        wait_for(launched, 600, every=5, label=f"{self.bundle} running in Simulator")
+        time.sleep(6)
+
+    def stop(self, s):
+        front()
+        keys(".", mods="command down")
+        time.sleep(4)
+
+    def tap(self, s):
+        osa('tell application "Simulator" to activate')
+        time.sleep(1)
+        for _ in range(int(s.get("times", 1))):
+            f = next((f for r in ("AXButton", "AXStaticText") if (f := find(r, s["label"], "Simulator", 30))), None)
+            if not f:
+                raise Failed(f"no {s['label']} in Simulator")
+            click(*center(f))
+            time.sleep(1)
+        time.sleep(1)
+
+    def pause(self, s):
+        time.sleep(min(float(s["s"]), 30))
+
+    def shot(self, s):
+        path = os.path.join(self.out, f"{s['name']}.png")
+        of = s.get("of", "window")
+        if of == "simulator":
+            subprocess.run(["xcrun", "simctl", "io", "booted", "screenshot", path], check=True, capture_output=True)
+            box = None
+        else:
+            if of == "screen":
+                box = None
+            else:
+                ws = [w for w in windows() if w["frame"]]
+                if of == "apps":
+                    ws += [w for w in windows("Simulator") if w["frame"]]
+                elif of == "dialog":
+                    ws = ws[:1]
+                else:
+                    ws = [max(ws, key=lambda w: w["frame"]["w"] * w["frame"]["h"])]
+                if not ws:
+                    raise Failed("nothing to capture")
+                x0 = min(w["frame"]["x"] for w in ws); y0 = min(w["frame"]["y"] for w in ws)
+                x1 = max(w["frame"]["x"] + w["frame"]["w"] for w in ws); y1 = max(w["frame"]["y"] + w["frame"]["h"] for w in ws)
+                box = {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
+            args = ["screencapture", "-x"] + ([f"-R{box['x']},{box['y']},{box['w']},{box['h']}"] if box else []) + [path]
+            subprocess.run(args, check=True)
+        marks = []
+        for m in s.get("marks", []):
+            f = self.region(m)
+            if box:
+                f = {**f, "x": f["x"] - box["x"], "y": f["y"] - box["y"]}
+            marks.append({**m, "frame": f})
+        if marks:
+            annotate(path, marks)
+        self.files.append(f"xcode/{s['name']}.png")
+
+    def region(self, m: dict) -> dict:
+        if "frame" in m:
+            return m["frame"]
+        f = find(m["role"], m["text"], m.get("proc", "Xcode"), int(m.get("depth", 16)))
+        if not f:
+            raise Failed(f"no {m['role']} {m['text']} to mark")
+        pad = int(m.get("pad", 4))
+        return {"x": f["x"] - pad, "y": f["y"] - pad, "w": f["w"] + 2 * pad, "h": f["h"] + 2 * pad}
+
+    def dump(self, s):
+        self.debug(s.get("name", "dump"))
+
+
+STEPS = {n for n in dir(Run) if not n.startswith("_") and n not in ("debug", "region")}
+
+
+def annotate(path: str, marks: list[dict]) -> None:
+    from PIL import Image, ImageDraw, ImageFont
+    accent = (0xEB, 0x6C, 0x36)
+    img = Image.open(path).convert("RGB")
+    d = ImageDraw.Draw(img)
+    font = None
+    for p in ("/System/Library/Fonts/SFNS.ttf", "/System/Library/Fonts/Helvetica.ttc"):
+        if os.path.exists(p):
+            font = ImageFont.truetype(p, 26)
+            break
+    for i, m in enumerate(marks, 1):
+        f = m["frame"]
+        x, y, w, h = f["x"], f["y"], f["w"], f["h"]
+        d.rounded_rectangle([x, y, x + w, y + h], radius=8, outline=accent, width=4)
+        r = 20
+        cx, cy = x + r - 4, y + r - 4
+        if m.get("badge") == "right":
+            cx = x + w - r + 4
+        d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=accent, outline=(255, 255, 255), width=3)
+        label = str(m.get("label", i))
+        d.text((cx, cy), label, fill=(255, 255, 255), font=font, anchor="mm")
+    img.save(path)
+
+
+def check(scene: dict) -> None:
+    if not isinstance(scene.get("steps"), list) or not scene["steps"]:
+        raise Failed("a scene needs steps")
+    for s in scene["steps"]:
+        if s.get("do") not in STEPS:
+            raise Failed(f"unknown step {s.get('do')!r}")
+        if "name" in s and not NAME.match(s["name"]):
+            raise Failed(f"bad name {s['name']!r}")
+        for v in list(s.get("fields", {}).values()) + list(s.get("choices", {}).values()):
+            if not isinstance(v, str) or not FIELD.match(v):
+                raise Failed(f"bad field value {v!r}")
+        if s["do"] == "edit" and not (FILE.match(s.get("file", "")) and isinstance(s.get("content"), str)):
+            raise Failed(f"bad file {s.get('file')!r}")
+
+
+def main(scenes_path: str, ids: str, out: str) -> int:
+    with open(scenes_path) as f:
+        listed = {s["id"]: s for s in json.load(f)["scenes"]}
+    results = []
+    for sid in [i for i in ids.split(",") if i.startswith("xcode/")]:
+        scene = listed.get(sid)
+        run = Run(out)
+        try:
+            if scene is None:
+                raise Failed("unknown scene")
+            check(scene)
+            for s in scene["steps"]:
+                print(f"{sid}: {json.dumps({k: v for k, v in s.items() if k != 'content'}, ensure_ascii=False)}", flush=True)
+                getattr(Run, s["do"])(run, s)
+            results.append({"id": sid, "status": "ok", "files": run.files})
+        except Exception as e:  # noqa: BLE001 - every failure is reported in results.json
+            run.debug("failed")
+            results.append({"id": sid, "status": "failed", "files": run.files, "error": str(e)[:500]})
+            print(f"{sid}: failed: {e}", flush=True)
+    with open(os.path.join(out, "xcode", "results.json"), "w") as f:
+        json.dump(results, f, ensure_ascii=False, indent=1)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:4]))

@@ -1,0 +1,57 @@
+name: capture
+run-name: capture ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.pull_request.number) || inputs.request }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      scenes:
+        description: Comma-separated scene IDs from capture/scenes.json
+        required: true
+      request:
+        description: A unique string naming this run
+        required: true
+  pull_request:
+    paths:
+      - ".github/workflows/capture.yml"
+      - "capture/**"
+      - "scripts/capture/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: capture-${{ github.event.pull_request.number || inputs.request }}
+  cancel-in-progress: true
+
+jobs:
+  xcode:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    env:
+      SCENES: ${{ github.event_name == 'pull_request' && 'xcode/first-app' || inputs.scenes }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: python -m pip install --quiet pillow==12.1.1
+      - name: Capture
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/debug"
+          swift scripts/capture/display.swift 1600
+          CAPTURE_DEBUG="$RUNNER_TEMP/debug" python scripts/capture/xcode.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out"
+          python scripts/capture/manifest.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capture-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/out/manifest.json
+            ${{ runner.temp }}/out/xcode/*.png
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: debug-${{ github.run_id }}
+          path: ${{ runner.temp }}/debug
+          retention-days: 3
