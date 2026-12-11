@@ -33,7 +33,12 @@ def osa(script: str) -> str:
 def ax(*args: str, check=True) -> str:
     # AX_BIN: ax.swift compiled; osascript's JavaScript takes minutes to walk Xcode's main window
     cmd = [os.environ["AX_BIN"]] if os.environ.get("AX_BIN") else ["osascript", "-l", "JavaScript", AX]
-    p = subprocess.run(cmd + list(args), capture_output=True, text=True, timeout=120)
+    try:
+        p = subprocess.run(cmd + list(args), capture_output=True, text=True, timeout=120)
+    except subprocess.TimeoutExpired:
+        if check:
+            raise Failed(f"ax {' '.join(args[:4])}: timed out")
+        return ""
     if p.returncode and check:
         raise Failed(f"ax {' '.join(args[:4])}: {p.stderr.strip()}")
     return p.stdout.strip() if not p.returncode else ""
@@ -98,10 +103,7 @@ class Run:
         if DEBUG:
             d = os.path.join(DEBUG, f"{len(os.listdir(DEBUG)):02d}-{name}")
             subprocess.run(["screencapture", "-x", d + ".png"])
-            try:
-                tree = ax("dump", "Xcode", "12", check=False)
-            except subprocess.TimeoutExpired:
-                tree = "timed out"
+            tree = ax("dump", "Xcode", "12", check=False) or "no tree (failed or timed out)"
             with open(d + ".ax.txt", "w") as f:
                 f.write(tree)
 
