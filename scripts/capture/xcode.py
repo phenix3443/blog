@@ -26,13 +26,6 @@ class Failed(Exception):
     pass
 
 
-def osa(script: str) -> str:
-    p = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
-    if p.returncode:
-        raise Failed(f"osascript: {p.stderr.strip()}")
-    return p.stdout.strip()
-
-
 def ax(*args: str, check=True) -> str:
     # AX_BIN: ax.swift compiled; osascript's JavaScript takes minutes to walk Xcode's main window
     cmd = [os.environ["AX_BIN"]] if os.environ.get("AX_BIN") else ["osascript", "-l", "JavaScript", AX]
@@ -82,6 +75,19 @@ def wait_for(what, timeout: float, every=2.0, label=""):
             return got
         time.sleep(every)
     raise Failed(f"timed out waiting for {label}")
+
+
+def screencapture(path: str, box: dict | None = None, check=True) -> bool:
+    """screencapture now and then fails with "could not create image from display" (seen twice in one
+    run on the hosted runner, cause unknown); a second try a moment later works."""
+    args = ["screencapture", "-x"] + ([f"-R{box['x']},{box['y']},{box['w']},{box['h']}"] if box else []) + [path]
+    for _ in range(4):
+        if subprocess.run(args, capture_output=True).returncode == 0:
+            return True
+        time.sleep(2)
+    if check:
+        raise Failed(f"screencapture failed for {path}")
+    return False
 
 
 def device_shot() -> str:
@@ -197,12 +203,6 @@ def windows(proc="Xcode") -> list[dict]:
     return json.loads(got) if got else []
 
 
-def subprocess_screen_width() -> int:
-    out = subprocess.run(["system_profiler", "SPDisplaysDataType"], capture_output=True, text=True).stdout
-    m = re.search(r"UI Looks like: (\d+) x", out) or re.search(r"Resolution: (\d+) x", out)
-    return int(m.group(1)) if m else 1600
-
-
 def front(proc="Xcode") -> None:
     # System Events stops answering while Xcode is busy; the helper asks the window server directly
     # while Xcode is busy activating it can hang; keys still reach the app in front
@@ -223,7 +223,7 @@ class Run:
     def debug(self, name: str) -> None:
         if DEBUG:
             d = os.path.join(DEBUG, f"{len(os.listdir(DEBUG)):02d}-{name}")
-            subprocess.run(["screencapture", "-x", d + ".png"])
+            screencapture(d + ".png", check=False)
             for proc in ("Xcode", SIMULATOR):
                 tree = ax("dump", proc, "30" if proc == SIMULATOR else "12", check=False) or "no tree (failed or timed out)"
                 with open(f"{d}.{proc.replace(' ', '-').lower()}.ax.txt", "w") as f:
@@ -444,10 +444,10 @@ class Run:
             raise Failed("no device window")
         win = max(ws, key=lambda f: f["w"] * f["h"])
         path = os.path.join(WORK, "screen.png")
-        subprocess.run(["screencapture", "-x", path], check=True)
+        screencapture(path, win)
         img = Image.open(path).convert("L")
-        k = img.width / subprocess_screen_width()
-        x0, y0, x1, y1 = (int(v * k) for v in (win["x"], win["y"], win["x"] + win["w"], win["y"] + win["h"]))
+        k = img.width / win["w"]
+        x0, y0, x1, y1 = 0, 0, img.width, img.height
         px = img.load()
         dark = [(x, y) for y in range(y0, min(y1, img.height)) for x in range(x0, min(x1, img.width)) if px[x, y] < 24]
         if not dark:
@@ -460,7 +460,7 @@ class Run:
         t = next(i for i in range(1, 40) if px[col, by0 + i] >= 24)
         w = bx1 - bx0 + 1 - 2 * t
         dw, dh = Image.open(os.path.join(WORK, "device.png")).size
-        return {"x": (bx0 + t) / k, "y": (by0 + t) / k, "w": w / k, "h": w * dh / dw / k}
+        return {"x": win["x"] + (bx0 + t) / k, "y": win["y"] + (by0 + t) / k, "w": w / k, "h": w * dh / dw / k}
 
     def pause(self, s):
         time.sleep(min(float(s["s"]), 30))
@@ -492,10 +492,8 @@ class Run:
                 x0 = min(w["frame"]["x"] for w in ws); y0 = min(w["frame"]["y"] for w in ws)
                 x1 = max(w["frame"]["x"] + w["frame"]["w"] for w in ws); y1 = max(w["frame"]["y"] + w["frame"]["h"] for w in ws)
                 box = {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
-            args = ["screencapture", "-x"] + ([f"-R{box['x']},{box['y']},{box['w']},{box['h']}"] if box else [])
-
             def grab():
-                subprocess.run(args + [path], check=True)
+                screencapture(path, box)
                 return path
             settle(grab, 90)
         marks = []
