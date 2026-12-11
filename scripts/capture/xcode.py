@@ -588,9 +588,12 @@ def main(scenes_path: str, ids: str, out: str, script_path: str = "") -> int:
                 raise Failed("unknown scene")
             check(scene)
             for s in scene["steps"]:
-                if s["do"] == "destination":
-                    run.boot(s["device"])
-            for s in scene["steps"]:
+                if s["do"] == "destinations":
+                    # not earlier: a simulator booting next to the canvas made Xcode shut the preview's
+                    # simulator down ("Simulator was shutdown during an update")
+                    for later in scene["steps"]:
+                        if later["do"] == "destination":
+                            run.boot(later["device"])
                 print(f"{sid}: {json.dumps({k: v for k, v in s.items() if k != 'content'}, ensure_ascii=False)}", flush=True)
                 getattr(Run, s["do"])(run, s)
             results.append({"id": sid, "status": "ok", "files": run.files})
