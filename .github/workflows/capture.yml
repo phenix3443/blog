@@ -44,6 +44,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/debug"
           swift scripts/capture/display.swift 1600
+          swiftc -O scripts/capture/ax.swift -o "$RUNNER_TEMP/ax"
+          echo "accessibility trusted: $("$RUNNER_TEMP/ax" trusted)"
+          export AX_BIN="$RUNNER_TEMP/ax"
           if [ -n "$SCRIPT" ]; then printf '%s' "$SCRIPT"; else echo '{"scenes": []}'; fi > "$RUNNER_TEMP/script.json"
           CAPTURE_DEBUG="$RUNNER_TEMP/debug" python scripts/capture/xcode.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out" "$RUNNER_TEMP/script.json"
           python scripts/capture/manifest.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out" "$RUNNER_TEMP/script.json"

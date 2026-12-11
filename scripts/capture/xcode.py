@@ -31,7 +31,9 @@ def osa(script: str) -> str:
 
 
 def ax(*args: str, check=True) -> str:
-    p = subprocess.run(["osascript", "-l", "JavaScript", AX, *args], capture_output=True, text=True, timeout=120)
+    # AX_BIN: ax.swift compiled; osascript's JavaScript takes minutes to walk Xcode's main window
+    cmd = [os.environ["AX_BIN"]] if os.environ.get("AX_BIN") else ["osascript", "-l", "JavaScript", AX]
+    p = subprocess.run(cmd + list(args), capture_output=True, text=True, timeout=120)
     if p.returncode and check:
         raise Failed(f"ax {' '.join(args[:4])}: {p.stderr.strip()}")
     return p.stdout.strip() if not p.returncode else ""
