@@ -1,0 +1,30 @@
+name: Capture Xcode screenshots
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/capture-xcode.yml"
+      - "scripts/capture/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  capture:
+    runs-on: xcode-27
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Capture
+        run: scripts/capture/discover.sh "$RUNNER_TEMP/capture"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xcode-screenshots
+          path: ${{ runner.temp }}/capture
+          retention-days: 7
