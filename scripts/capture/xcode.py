@@ -339,13 +339,15 @@ class Run:
         dark = [(x, y) for y in range(y0, min(y1, img.height)) for x in range(x0, min(x1, img.width)) if px[x, y] < 24]
         if not dark:
             raise Failed("no device bezel in the window")
-        bx0, by0 = min(x for x, _ in dark), min(y for _, y in dark)
-        bx1, by1 = max(x for x, _ in dark), max(y for _, y in dark)
-        mid = (by0 + by1) // 2
-        t = 0
-        while bx0 + t < bx1 and px[bx0 + t, mid] < 24:
-            t += 1
-        return {"x": (bx0 + t) / k, "y": (by0 + t) / k, "w": (bx1 - bx0 + 1 - 2 * t) / k, "h": (by1 - by0 + 1 - 2 * t) / k}
+        # the bezel is the widest dark shape; below it sit dark toolbar icons, so the height comes from the
+        # device's own aspect, and the top from a column clear of the camera cutout
+        bx0, bx1 = min(x for x, _ in dark), max(x for x, _ in dark)
+        col = bx0 + (bx1 - bx0) * 3 // 4
+        by0 = min(y for x, y in dark if x == col)
+        t = next(i for i in range(1, 40) if px[col, by0 + i] >= 24)
+        w = bx1 - bx0 + 1 - 2 * t
+        dw, dh = Image.open(os.path.join(WORK, "device.png")).size
+        return {"x": (bx0 + t) / k, "y": (by0 + t) / k, "w": w / k, "h": w * dh / dw / k}
 
     def pause(self, s):
         time.sleep(min(float(s["s"]), 30))
