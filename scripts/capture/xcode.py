@@ -265,6 +265,17 @@ class Run:
             raise Failed(f"no destination {s['device']}")
         click(*center(item))
         time.sleep(2)
+        # boot it before Run: a cold boot inside Run left Xcode on "Launching Counter" past ten minutes
+        # (the first device of this name in the menu is the one on the newest runtime)
+        got = json.loads(subprocess.run(["xcrun", "simctl", "list", "devices", "available", "-j"],
+                                        capture_output=True, text=True, check=True).stdout)["devices"]
+        def version(runtime):
+            return [int(n) for n in re.findall(r"\d+", runtime.rsplit(".", 1)[-1])]
+        udid = next((d["udid"] for rt in sorted(got, key=version, reverse=True) for d in got[rt]
+                     if d["name"] == s["device"]), None)
+        if not udid:
+            raise Failed(f"no simulator {s['device']}")
+        subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, capture_output=True, timeout=900)
 
     def run(self, s):
         front()
