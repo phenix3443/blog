@@ -95,6 +95,14 @@ class Run:
 
     # steps -----------------------------------------------------------------
     def launch(self, s):
+        # what a new project shows of the person who made it: the file header's author, and the author of
+        # the commit Xcode makes (without one it stops on a dialog asking for it)
+        macros = os.path.expanduser("~/Library/Developer/Xcode/UserData/IDETemplateMacros.plist")
+        os.makedirs(os.path.dirname(macros), exist_ok=True)
+        subprocess.run(["plutil", "-create", "xml1", macros], check=True)
+        subprocess.run(["plutil", "-insert", "FULLUSERNAME", "-string", "Your Name", macros], check=True)
+        for k, v in (("user.name", "Your Name"), ("user.email", "you@example.com")):
+            subprocess.run(["git", "config", "--global", k, v], check=True)
         app = os.path.realpath(os.path.join(subprocess.check_output(["xcode-select", "-p"], text=True).strip(), "../.."))
         subprocess.run(["open", app], check=True)
         wait_for(lambda: windows(), 120, label="an Xcode window")
@@ -213,13 +221,10 @@ class Run:
 
     def destinations(self, s):
         """Opens the run destination menu."""
-        for role, text in (("AXPopUpButton", "Run Destination"), ("AXButton", "Run Destination"),
-                           ("AXPopUpButton", "Destination"), ("AXMenuButton", "Run Destination")):
-            if f := find(role, text, depth=8):
-                click(*center(f))
-                time.sleep(2)
-                return
-        raise Failed("no run destination menu")
+        if not find("AXPopUpButton", "Active Run Destination", depth=10):
+            raise Failed("no run destination menu")
+        ax("press", "Xcode", "AXPopUpButton", "Active Run Destination", "10")
+        time.sleep(2)
 
     def destination(self, s):
         item = find("AXMenuItem", s["device"], depth=20)
