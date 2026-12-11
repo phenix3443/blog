@@ -132,15 +132,10 @@ class Run:
             raise Failed(f"no platform tab {platform}")
         click(*center(tab))
         time.sleep(1.5)
-        self.debug("chooser")
-        icon = next((f for r in ("AXStaticText", "AXButton", "AXCell", "AXImage") if (f := find(r, name, depth=24))), None)
-        if icon:
-            click(*center(icon))
-        else:
-            # the template grid hides its items from accessibility; the chooser opens with its filter field
-            # focused, and filtering leaves the first match selected
-            keys(name)
-            time.sleep(1.5)
+        icon = find("AXGroup", name, depth=20)
+        if not icon:
+            raise Failed(f"no template {name}")
+        click(*center(icon))
         time.sleep(1)
 
     def next(self, s):
@@ -152,20 +147,20 @@ class Run:
 
     def fill(self, s):
         for label, value in s.get("fields", {}).items():
-            f = find("AXStaticText", f"{label}:")
+            f = find("AXTextField", f"{label}:")
             if not f:
                 raise Failed(f"no field {label}")
-            click(f["x"] + f["w"] + 120, f["y"] + f["h"] / 2)
+            click(*center(f))
             keys("a", mods="command down")
             keys(value)
             time.sleep(0.5)
         for label, value in s.get("choices", {}).items():
-            f = find("AXStaticText", f"{label}:")
+            f = find("AXPopUpButton", f"{label}:")
             if not f:
                 raise Failed(f"no choice {label}")
-            click(f["x"] + f["w"] + 120, f["y"] + f["h"] / 2)
+            click(*center(f))
             time.sleep(1)
-            item = find("AXMenuItem", value, depth=18)
+            item = find("AXMenuItem", value, depth=20)
             if not item:
                 keys(code=53)
                 raise Failed(f"no {value} for {label}")
