@@ -238,6 +238,8 @@ class Run:
         for k, v in (("user.name", "Your Name"), ("user.email", "you@example.com")):
             subprocess.run(["git", "config", "--global", k, v], check=True)
         app = os.path.realpath(os.path.join(subprocess.check_output(["xcode-select", "-p"], text=True).strip(), "../.."))
+        # a crash inside the simulator (MobileCal) otherwise puts a "quit unexpectedly" dialog over the shots
+        subprocess.run(["defaults", "write", "com.apple.CrashReporter", "DialogType", "none"], check=True)
         subprocess.run(["open", app], check=True)
         wait_for(lambda: windows(), 120, label="an Xcode window")
         time.sleep(3)
@@ -423,6 +425,12 @@ class Run:
         except Failed:
             pass  # an app may draw one flat color
         settle(device_shot, 30)
+        # a simulator booted with simctl may have no window in Device Hub; opening the app shows it
+        if not json.loads(ax("cgwindows", SIMULATOR) or "[]"):
+            if subprocess.run(["open", "-a", SIMULATOR]).returncode:
+                subprocess.run(["open", "-b", "com.apple.iphonesimulator"], check=True)
+            wait_for(lambda: json.loads(ax("cgwindows", SIMULATOR) or "[]"), 60, label=f"a {SIMULATOR} window")
+            time.sleep(3)
 
     def stop(self, s):
         front()
