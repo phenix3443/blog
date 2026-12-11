@@ -6,6 +6,9 @@
 //                                           title, description, value or identifier is <text>
 //   ax press <app> <role> <text> [depth]    AXPress on that element
 //   ax focus <app> <role> <text> [depth]    gives that element the keyboard focus
+//   ax click <x> <y>                        a left click at this screen point
+//   ax type <text>                          types the text
+//   ax key <code> [cmd,shift,opt,ctrl]      presses a key with modifiers
 //   ax pressdefault <app>                   AXPress on the bottom-right plain button of the front window
 // <app> is a process name (Xcode, Simulator). Searches go through the windows front first, depth first.
 import AppKit
@@ -94,6 +97,42 @@ case "find", "press", "focus":
     case "focus": AXUIElementSetAttributeValue(e, kAXFocusedAttribute as CFString, kCFBooleanTrue); print("ok")
     default: AXUIElementPerformAction(e, kAXPressAction as CFString); print("ok")
     }
+case "click":
+    let pt = CGPoint(x: Double(args[2])!, y: Double(args[3])!)
+    for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
+        CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: pt, mouseButton: .left)!.post(tap: .cghidEventTap)
+        usleep(80_000)
+    }
+    print("ok")
+case "type":
+    for ch in args[2].utf16 {
+        for down in [true, false] {
+            let e = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: down)!
+            var c = ch
+            e.keyboardSetUnicodeString(stringLength: 1, unicodeString: &c)
+            e.post(tap: .cghidEventTap)
+        }
+        usleep(20_000)
+    }
+    print("ok")
+case "key":
+    var flags = CGEventFlags()
+    for m in (args.count > 3 ? args[3] : "").split(separator: ",") {
+        switch m {
+        case "cmd": flags.insert(.maskCommand)
+        case "shift": flags.insert(.maskShift)
+        case "opt": flags.insert(.maskAlternate)
+        case "ctrl": flags.insert(.maskControl)
+        default: fail("unknown modifier \(m)")
+        }
+    }
+    for down in [true, false] {
+        let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(Int(args[2])!), keyDown: down)!
+        e.flags = flags
+        e.post(tap: .cghidEventTap)
+        usleep(30_000)
+    }
+    print("ok")
 case "pressdefault":
     guard let w = windows(app(args[2])).first else { fail("no window") }
     var buttons: [(AXUIElement, [String: Int])] = []

@@ -39,14 +39,22 @@ def ax(*args: str, check=True) -> str:
     return p.stdout.strip() if not p.returncode else ""
 
 
+KEYCODES = {"a": 0, "g": 5, "n": 45, "r": 15, "y": 16, ".": 47}
+MODS = {"command down": "cmd", "shift down": "shift", "option down": "opt", "control down": "ctrl"}
+
+
 def keys(text: str = "", code: int | None = None, mods: str = "") -> None:
-    using = f" using {{{mods}}}" if mods else ""
-    what = f"key code {code}" if code is not None else f"keystroke {json.dumps(text)}"
-    osa(f'tell application "System Events" to {what}{using}')
+    """Typed text, or one key: a key code, or a letter with modifiers ("command down, shift down")."""
+    flags = ",".join(MODS[m.strip()] for m in mods.split(",") if m.strip())
+    if code is None and not flags:
+        ax("type", text)
+    else:
+        ax("key", str(code if code is not None else KEYCODES[text]), flags)
+    time.sleep(0.2)
 
 
 def click(x: float, y: float) -> None:
-    osa(f'tell application "System Events" to click at {{{round(x)}, {round(y)}}}')
+    ax("click", str(round(x)), str(round(y)))
 
 
 def center(f: dict) -> tuple[float, float]:
