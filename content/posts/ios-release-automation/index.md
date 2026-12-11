@@ -24,13 +24,7 @@ tags: ["ios", "fastlane", "ci", "app-store-connect"]
 
 要把手工步骤交给脚本重复执行，先理清几类工具各自负责哪一环。
 
-| 工具 | 主要职责 |
-|---|---|
-| Xcode / xcodebuild | 编译、测试、归档和配合签名 |
-| Fastlane | 将构建、上传、资料和提审串成可执行步骤 |
-| ASC CLI | 通过命令行查询或操作 App Store Connect，可承担商店流程编排 |
-| EAS | 提供云构建、提交与相关工作流，也支持已有原生工程 |
-| 持续集成（CI） | 在规定环境和触发条件下执行这些步骤 |
+![发布工具分三层：持续集成提供运行环境和触发条件；中间从 Fastlane、ASC CLI、EAS 里选一个作为发布编排入口；底层由 xcodebuild 构建签名，App Store Connect API 读写后台。](release-tool-layers.svg)
 
 [Fastlane](https://docs.fastlane.tools/)、[ASC CLI](https://github.com/rorkai/App-Store-Connect-CLI) 和 [EAS](https://docs.expo.dev/build/introduction/) 有能力重叠，可按需选用。ASC CLI Skills、Expo 官方技能则是配套的代理操作说明。一个项目明确一个发布编排入口。已有 Xcode + Fastlane 路径通过验证，就不必只因另一工具更新而重做；需要云端 Mac 环境或多人协作时，再比较 EAS 等方案的实际成本与适配。文档说支持、配置能解析和真实上传成功，是三种不同证据。
 
@@ -48,11 +42,7 @@ tags: ["ios", "fastlane", "ci", "app-store-connect"]
 
 凭据存好、环境固定后，把发布任务按顺序拆成六个阶段执行。
 
-```text
-查询状态 → 检查与构建 → 上传 → 等待处理
-                              ↓
-回读提交结果 ← 提审预检与提交 ← 更新商店资料
-```
+![发布任务按顺序执行：查询状态、检查与构建、上传、等待处理，接着更新商店资料、提审预检与提交、回读提交结果；预检读到版本正在审核、已批准或已发布时，停下交给人处理。](release-stages.svg)
 
 每个阶段都带明确应用、版本和构建号。上传使用本次生成的产物，关联使用明确构建 ID 或号码，不用“最新一个”猜测；并行构建和失败重试时，“最新”可能根本不是你刚验收的那份。
 
