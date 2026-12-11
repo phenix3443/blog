@@ -198,6 +198,71 @@
      "of": "simulator"
     }
    ]
+  },
+  {
+   "id": "xcode/probe",
+   "title": "probe",
+   "kind": "screenshot",
+   "steps": [
+    {
+     "do": "launch"
+    },
+    {
+     "do": "onboarding"
+    },
+    {
+     "do": "new_project"
+    },
+    {
+     "do": "template",
+     "platform": "iOS",
+     "template": "App"
+    },
+    {
+     "do": "next"
+    },
+    {
+     "do": "fill",
+     "fields": {
+      "Product Name": "Counter",
+      "Organization Identifier": "com.example"
+     },
+     "choices": {
+      "Interface": "SwiftUI",
+      "Language": "Swift"
+     }
+    },
+    {
+     "do": "next"
+    },
+    {
+     "do": "save"
+    },
+    {
+     "do": "destinations"
+    },
+    {
+     "do": "destination",
+     "device": "iPhone 17"
+    },
+    {
+     "do": "run"
+    },
+    {
+     "do": "shot",
+     "name": "probe-sim",
+     "of": "simulator"
+    },
+    {
+     "do": "dump",
+     "name": "devicehub"
+    },
+    {
+     "do": "tap",
+     "label": "Hello, world!",
+     "times": 1
+    }
+   ]
   }
  ]
 }

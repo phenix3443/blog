@@ -10,10 +10,13 @@
 //   ax click <x> <y>                        a left click at this screen point
 //   ax type <text>                          types the text
 //   ax key <code> [cmd,shift,opt,ctrl]      presses a key with modifiers
+//   ax ocr <png>                            JSON list of {text, x, y, w, h}: the text in the image, as fractions
+//                                           of its size from the top left
 //   ax pressdefault <app>                   AXPress on the bottom-right plain button of the front window
 // <app> is a process name (Xcode, Simulator). Searches go through the windows front first, depth first.
 import AppKit
 import ApplicationServices
+import Vision
 
 func fail(_ s: String) -> Never { FileHandle.standardError.write((s + "\n").data(using: .utf8)!); exit(1) }
 
@@ -143,6 +146,18 @@ case "key":
         usleep(30_000)
     }
     print("ok")
+case "ocr":
+    guard let img = NSImage(contentsOfFile: args[2]), let cg = img.cgImage(forProposedRect: nil, context: nil, hints: nil) else { fail("cannot read \(args[2])") }
+    let req = VNRecognizeTextRequest()
+    req.recognitionLevel = .accurate
+    req.recognitionLanguages = ["zh-Hans", "en-US"]
+    try VNImageRequestHandler(cgImage: cg).perform([req])
+    let found = (req.results ?? []).compactMap { o -> [String: Any]? in
+        guard let t = o.topCandidates(1).first else { return nil }
+        let b = o.boundingBox
+        return ["text": t.string, "x": b.minX, "y": 1 - b.maxY, "w": b.width, "h": b.height]
+    }
+    print(json(found))
 case "pressdefault":
     guard let w = windows(app(args[2])).first else { fail("no window") }
     var buttons: [(AXUIElement, [String: Int])] = []

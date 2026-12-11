@@ -106,9 +106,10 @@ class Run:
         if DEBUG:
             d = os.path.join(DEBUG, f"{len(os.listdir(DEBUG)):02d}-{name}")
             subprocess.run(["screencapture", "-x", d + ".png"])
-            tree = ax("dump", "Xcode", "12", check=False) or "no tree (failed or timed out)"
-            with open(d + ".ax.txt", "w") as f:
-                f.write(tree)
+            for proc in ("Xcode", SIMULATOR):
+                tree = ax("dump", proc, "30" if proc == SIMULATOR else "12", check=False) or "no tree (failed or timed out)"
+                with open(f"{d}.{proc.replace(' ', '-').lower()}.ax.txt", "w") as f:
+                    f.write(tree)
 
     # steps -----------------------------------------------------------------
     def launch(self, s):

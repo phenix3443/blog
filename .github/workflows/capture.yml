@@ -32,7 +32,7 @@ jobs:
     runs-on: xcode-27
     timeout-minutes: 40
     env:
-      SCENES: ${{ github.event_name == 'pull_request' && 'xcode/first-app' || inputs.scenes }}
+      SCENES: ${{ github.event_name == 'pull_request' && 'xcode/probe' || inputs.scenes }}
       SCRIPT: ${{ inputs.script }}
     steps:
       - uses: actions/checkout@v4
