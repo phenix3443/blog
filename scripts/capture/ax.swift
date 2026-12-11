@@ -107,7 +107,9 @@ case "click":
 case "type":
     for ch in args[2].utf16 {
         for down in [true, false] {
-            let e = CGEvent(keyboardEventSource: nil, virtualKey: 0, keyDown: down)!
+            // a private source and no flags: a modifier of an earlier key must not reach the typed text
+            let e = CGEvent(keyboardEventSource: CGEventSource(stateID: .privateState), virtualKey: 0, keyDown: down)!
+            e.flags = []
             var c = ch
             e.keyboardSetUnicodeString(stringLength: 1, unicodeString: &c)
             e.post(tap: .cghidEventTap)
@@ -127,7 +129,7 @@ case "key":
         }
     }
     for down in [true, false] {
-        let e = CGEvent(keyboardEventSource: nil, virtualKey: CGKeyCode(Int(args[2])!), keyDown: down)!
+        let e = CGEvent(keyboardEventSource: CGEventSource(stateID: .privateState), virtualKey: CGKeyCode(Int(args[2])!), keyDown: down)!
         e.flags = flags
         e.post(tap: .cghidEventTap)
         usleep(30_000)
