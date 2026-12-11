@@ -1,0 +1,207 @@
+{
+ "version": 1,
+ "scenes": [
+  {
+   "id": "xcode/first-app",
+   "title": "Create the Counter app in Xcode and run it in Simulator",
+   "kind": "screenshot",
+   "steps": [
+    {
+     "do": "launch"
+    },
+    {
+     "do": "shot",
+     "name": "xcode-components",
+     "of": "dialog"
+    },
+    {
+     "do": "onboarding"
+    },
+    {
+     "do": "shot",
+     "name": "xcode-welcome",
+     "of": "dialog"
+    },
+    {
+     "do": "new_project"
+    },
+    {
+     "do": "shot",
+     "name": "xcode-new-project",
+     "of": "dialog"
+    },
+    {
+     "do": "template",
+     "platform": "iOS",
+     "template": "App"
+    },
+    {
+     "do": "shot",
+     "name": "xcode-template",
+     "of": "window"
+    },
+    {
+     "do": "dump",
+     "name": "template"
+    },
+    {
+     "do": "next"
+    },
+    {
+     "do": "fill",
+     "fields": {
+      "Product Name": "Counter",
+      "Organization Identifier": "com.example"
+     },
+     "choices": {
+      "Interface": "SwiftUI",
+      "Language": "Swift"
+     }
+    },
+    {
+     "do": "shot",
+     "name": "xcode-options",
+     "of": "window"
+    },
+    {
+     "do": "dump",
+     "name": "options"
+    },
+    {
+     "do": "next"
+    },
+    {
+     "do": "save"
+    },
+    {
+     "do": "dump",
+     "name": "opened"
+    },
+    {
+     "do": "select",
+     "item": "Counter"
+    },
+    {
+     "do": "toggle",
+     "area": "debug"
+    },
+    {
+     "do": "shot",
+     "name": "xcode-main",
+     "of": "window",
+     "marks": [
+      {
+       "role": "AXOutline",
+       "text": "Project Navigator",
+       "label": "1",
+       "pad": 0
+      },
+      {
+       "role": "AXTextField",
+       "text": "Counter Target",
+       "label": "2"
+      },
+      {
+       "role": "AXPopUpButton",
+       "text": "Active Scheme",
+       "label": "3"
+      },
+      {
+       "role": "AXPopUpButton",
+       "text": "Active Run Destination",
+       "label": "4"
+      },
+      {
+       "frame": {
+        "x": 556,
+        "y": 118,
+        "w": 940,
+        "h": 564
+       },
+       "label": "5"
+      },
+      {
+       "role": "AXGroup",
+       "text": "debug area",
+       "label": "5",
+       "pad": 0
+      }
+     ]
+    },
+    {
+     "do": "dump",
+     "name": "main"
+    },
+    {
+     "do": "select",
+     "item": "ContentView.swift"
+    },
+    {
+     "do": "pause",
+     "s": 30
+    },
+    {
+     "do": "shot",
+     "name": "xcode-code-template",
+     "of": "window"
+    },
+    {
+     "do": "edit",
+     "file": "Counter/ContentView.swift",
+     "content": "import SwiftUI\n\nstruct ContentView: View {\n    @AppStorage(\"completedCount\") private var count = 0\n\n    var body: some View {\n        VStack(spacing: 20) {\n            Text(\"今天完成了 \\(count) 件事\")\n                .font(.title2)\n\n            Button(\"完成一件\") {\n                count += 1\n            }\n            .buttonStyle(.borderedProminent)\n\n            Button(\"重新计数\") {\n                count = 0\n            }\n        }\n        .padding()\n    }\n}\n"
+    },
+    {
+     "do": "pause",
+     "s": 30
+    },
+    {
+     "do": "shot",
+     "name": "xcode-code-counter",
+     "of": "window"
+    },
+    {
+     "do": "dump",
+     "name": "code"
+    },
+    {
+     "do": "destinations"
+    },
+    {
+     "do": "shot",
+     "name": "xcode-destinations",
+     "of": "window"
+    },
+    {
+     "do": "dump",
+     "name": "destinations"
+    },
+    {
+     "do": "destination",
+     "device": "iPhone 17"
+    },
+    {
+     "do": "run"
+    },
+    {
+     "do": "pause",
+     "s": 15
+    },
+    {
+     "do": "shot",
+     "name": "xcode-running",
+     "of": "apps"
+    },
+    {
+     "do": "tap",
+     "label": "完成一件",
+     "times": 3
+    },
+    {
+     "do": "shot",
+     "name": "simulator-count-3",
+     "of": "simulator"
+    }
+   ]
+  }
+ ]
+}
