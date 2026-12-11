@@ -86,8 +86,10 @@ def windows(proc="Xcode") -> list[dict]:
     return json.loads(got) if got else []
 
 
-def front() -> None:
-    osa('tell application "System Events" to set frontmost of process "Xcode" to true')
+def front(proc="Xcode") -> None:
+    # System Events stops answering while Xcode is busy; the helper asks the window server directly
+    ax("activate", proc)
+    time.sleep(0.5)
 
 
 class Run:
@@ -264,7 +266,7 @@ class Run:
         time.sleep(4)
 
     def tap(self, s):
-        osa('tell application "Simulator" to activate')
+        front("Simulator")
         time.sleep(1)
         for _ in range(int(s.get("times", 1))):
             f = next((f for r in ("AXButton", "AXStaticText") if (f := find(r, s["label"], "Simulator", 30))), None)

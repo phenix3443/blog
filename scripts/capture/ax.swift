@@ -6,6 +6,7 @@
 //                                           title, description, value or identifier is <text>
 //   ax press <app> <role> <text> [depth]    AXPress on that element
 //   ax focus <app> <role> <text> [depth]    gives that element the keyboard focus
+//   ax activate <app>                       brings the app to the front
 //   ax click <x> <y>                        a left click at this screen point
 //   ax type <text>                          types the text
 //   ax key <code> [cmd,shift,opt,ctrl]      presses a key with modifiers
@@ -97,6 +98,10 @@ case "find", "press", "focus":
     case "focus": AXUIElementSetAttributeValue(e, kAXFocusedAttribute as CFString, kCFBooleanTrue); print("ok")
     default: AXUIElementPerformAction(e, kAXPressAction as CFString); print("ok")
     }
+case "activate":
+    guard let a = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == args[2] }) else { fail("no process \(args[2])") }
+    a.activate()
+    print("ok")
 case "click":
     let pt = CGPoint(x: Double(args[2])!, y: Double(args[3])!)
     for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
