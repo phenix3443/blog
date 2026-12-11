@@ -18,7 +18,8 @@ pause 5; shot 01e-welcome; dump Xcode 8 01e-welcome
 ax 'set frontmost to true'
 ax 'keystroke "n" using {command down, shift down}'
 pause 6; shot 02-template; dump Xcode 14 02-template
+for k in 1 2 3 4; do ax 'key code 125'; done
 ax 'key code 36'
-pause 4; shot 03-options; dump Xcode 14 03-options
-ax 'keystroke "Counter"'
-pause 1; shot 03b-typed; dump Xcode 14 03b-typed
+pause 6; shot 03-chooser; dump Xcode 16 03-chooser
+ax 'key code 36'
+pause 5; shot 04-options; dump Xcode 16 04-options
