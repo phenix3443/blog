@@ -11,7 +11,8 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SIMULATOR = "Device Hub"  # Xcode 27 runs Simulator as the app Device Hub
+SIMULATOR = "Device Hub"
+BOOT_WAIT = 900  # Xcode 27 runs Simulator as the app Device Hub
 AX = os.path.join(HERE, "ax.js")
 WORK = os.path.expanduser("~/Captures")
 NAME = re.compile(r"^[a-z0-9-]{1,60}$")
@@ -95,7 +96,8 @@ def subprocess_screen_width() -> int:
 
 def front(proc="Xcode") -> None:
     # System Events stops answering while Xcode is busy; the helper asks the window server directly
-    ax("activate", proc)
+    # while Xcode is busy activating it can hang; keys still reach the app in front
+    ax("activate", proc, check=False)
     time.sleep(0.5)
 
 
@@ -107,6 +109,7 @@ class Run:
         self.project = None
         self.bundle = None
         self.shots: dict[str, tuple[str, dict]] = {}
+        self.boots: dict[str, subprocess.Popen] = {}
 
     def debug(self, name: str) -> None:
         if DEBUG:
@@ -265,17 +268,25 @@ class Run:
             raise Failed(f"no destination {s['device']}")
         click(*center(item))
         time.sleep(2)
-        # boot it before Run: a cold boot inside Run left Xcode on "Launching Counter" past ten minutes
-        # (the first device of this name in the menu is the one on the newest runtime)
-        got = json.loads(subprocess.run(["xcrun", "simctl", "list", "devices", "available", "-j"],
-                                        capture_output=True, text=True, check=True).stdout)["devices"]
-        def version(runtime):
-            return [int(n) for n in re.findall(r"\d+", runtime.rsplit(".", 1)[-1])]
-        udid = next((d["udid"] for rt in sorted(got, key=version, reverse=True) for d in got[rt]
-                     if d["name"] == s["device"]), None)
-        if not udid:
-            raise Failed(f"no simulator {s['device']}")
-        subprocess.run(["xcrun", "simctl", "bootstatus", udid, "-b"], check=True, capture_output=True, timeout=900)
+        self.boot(s["device"]).wait(BOOT_WAIT)
+
+    def boot(self, device: str) -> subprocess.Popen:
+        """Boots the simulator in the background; a cold boot takes up to ten minutes on the runner, and
+        inside Run it left Xcode on "Launching Counter" past the wait. The first device of this name in the
+        menu is the one on the newest runtime."""
+        if device not in self.boots:
+            got = json.loads(subprocess.run(["xcrun", "simctl", "list", "devices", "available", "-j"],
+                                            capture_output=True, text=True, check=True).stdout)["devices"]
+
+            def version(runtime):
+                return [int(n) for n in re.findall(r"\d+", runtime.rsplit(".", 1)[-1])]
+            udid = next((d["udid"] for rt in sorted(got, key=version, reverse=True) for d in got[rt]
+                         if d["name"] == device), None)
+            if not udid:
+                raise Failed(f"no simulator {device}")
+            self.boots[device] = subprocess.Popen(["xcrun", "simctl", "bootstatus", udid, "-b"],
+                                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        return self.boots[device]
 
     def run(self, s):
         front()
@@ -445,6 +456,9 @@ def main(scenes_path: str, ids: str, out: str, script_path: str = "") -> int:
             if scene is None:
                 raise Failed("unknown scene")
             check(scene)
+            for s in scene["steps"]:
+                if s["do"] == "destination":
+                    run.boot(s["device"])
             for s in scene["steps"]:
                 print(f"{sid}: {json.dumps({k: v for k, v in s.items() if k != 'content'}, ensure_ascii=False)}", flush=True)
                 getattr(Run, s["do"])(run, s)
