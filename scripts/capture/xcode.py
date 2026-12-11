@@ -365,19 +365,32 @@ class Run:
 
     def destinations(self, s):
         """Opens the run destination menu."""
+        # a simulator that finishes booting reorders the menu under the pointer: let the boots end first
+        for p in self.boots.values():
+            p.wait(BOOT_WAIT)
         if not find("AXPopUpButton", "Active Run Destination", depth=10):
             raise Failed("no run destination menu")
         ax("press", "Xcode", "AXPopUpButton", "Active Run Destination", "10")
         time.sleep(2)
 
     def destination(self, s):
-        item = find("AXStaticText", s["device"], depth=24)
-        if not item:
-            keys(code=53)
-            raise Failed(f"no destination {s['device']}")
-        click(*center(item))
-        time.sleep(2)
         self.boot(s["device"]).wait(BOOT_WAIT)
+        for _ in range(3):
+            item = find("AXStaticText", s["device"], depth=24)
+            if item:
+                click(*center(item))
+                time.sleep(2)
+            # the run destination shows the device once the click took; a missed click leaves the menu
+            # open or picks a neighbour
+            chosen = ax("value", "Xcode", "AXPopUpButton", "Active Run Destination", "10", check=False)
+            if chosen == s["device"] or chosen.startswith(s["device"] + " "):
+                return
+            keys(code=53)
+            time.sleep(1)
+            ax("press", "Xcode", "AXPopUpButton", "Active Run Destination", "10", check=False)
+            time.sleep(2)
+        keys(code=53)
+        raise Failed(f"could not choose {s['device']}")
 
     def boot(self, device: str) -> subprocess.Popen:
         """Boots the simulator in the background; a cold boot takes up to ten minutes on the runner, and

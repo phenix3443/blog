@@ -7,6 +7,7 @@
 //   ax find <app> <role> <text> [depth]     JSON frame of the first element with this role whose
 //                                           title, description, value or identifier is <text>
 //   ax press <app> <role> <text> [depth]    AXPress on that element
+//   ax value <app> <role> <text> [depth]    that element's value
 //   ax focus <app> <role> <text> [depth]    gives that element the keyboard focus
 //   ax activate <app>                       brings the app to the front
 //   ax click <x> <y>                        a left click at this screen point
@@ -95,11 +96,12 @@ case "dump":
     }
     windows(app(args[2])).forEach { walk($0, 0) }
     print(out.joined(separator: "\n"))
-case "find", "press", "focus":
+case "find", "press", "focus", "value":
     let depth = args.count > 5 ? Int(args[5]) ?? 30 : 30
     guard let e = search(app(args[2]), args[3], args[4], depth) else { fail("no \(args[3]) \"\(args[4])\" in \(args[2])") }
     switch args[1] {
     case "find": print(json(frame(e) ?? [:]))
+    case "value": print(text(e, kAXValueAttribute) ?? "")
     case "focus": AXUIElementSetAttributeValue(e, kAXFocusedAttribute as CFString, kCFBooleanTrue); print("ok")
     default: AXUIElementPerformAction(e, kAXPressAction as CFString); print("ok")
     }
