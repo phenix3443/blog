@@ -122,14 +122,11 @@ TESSDATA = os.path.join(WORK, "tessdata")
 
 
 def ocr(path: str) -> list[dict]:
-    """Text in the image with its box as fractions of the image size. Vision first; on the runner's
-    virtual machine it can fail (CRImageReaderError), then tesseract with the Chinese and English data."""
+    """Text in the image with its box as fractions of the image size, read by tesseract with the Chinese
+    and English data (macOS Vision fails on the hosted runner with CRImageReaderError)."""
     from PIL import Image
     flat = os.path.join(WORK, "ocr.png")
     Image.open(path).convert("RGB").save(flat)
-    got = ax("ocr", flat, check=False)
-    if got:
-        return json.loads(got)
     if not shutil.which("tesseract"):
         subprocess.run(["brew", "install", "--quiet", "tesseract"], check=True, capture_output=True,
                        env={**os.environ, "HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_INSTALL_CLEANUP": "1"})
@@ -241,7 +238,7 @@ class Run:
         # a crash inside the simulator (MobileCal) otherwise puts a "quit unexpectedly" dialog over the shots
         subprocess.run(["defaults", "write", "com.apple.CrashReporter", "DialogType", "none"], check=True)
         subprocess.run(["open", app], check=True)
-        wait_for(lambda: json.loads(ax("cgwindows", "Xcode") or "[]"), 120, label="an Xcode window")
+        wait_for(lambda: json.loads(ax("cgwindows", "Xcode") or "[]"), 300, every=5, label="an Xcode window")
         # the window can show minutes before Xcode answers accessibility (run 48876470361: over 120 s)
         wait_for(lambda: windows(), 300, every=5, label="Xcode answering accessibility")
         time.sleep(3)
@@ -599,14 +596,16 @@ def main(scenes_path: str, ids: str, out: str, script_path: str = "") -> int:
             if scene is None:
                 raise Failed("unknown scene")
             check(scene)
-            # boot the run simulator from the start: a fresh one sets up its home screen for minutes after it
-            # reports booted, and Run before that stays on "Launching" for good
-            for s in scene["steps"]:
-                if s["do"] == "destination":
-                    run.boot(s["device"])
             for s in scene["steps"]:
                 print(f"{sid}: {json.dumps({k: v for k, v in s.items() if k != 'content'}, ensure_ascii=False)}", flush=True)
                 getattr(Run, s["do"])(run, s)
+                if s["do"] == "launch":
+                    # boot the run simulator early: a fresh one sets up its home screen for minutes after it
+                    # reports booted, and a Run before that stayed on "Launching" for good. Not before Xcode
+                    # is up: started together, Xcode's first window took over two minutes.
+                    for later in scene["steps"]:
+                        if later["do"] == "destination":
+                            run.boot(later["device"])
             results.append({"id": sid, "status": "ok", "files": run.files})
         except Exception as e:  # noqa: BLE001 - every failure is reported in results.json
             run.debug("failed")
