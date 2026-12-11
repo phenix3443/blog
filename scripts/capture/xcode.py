@@ -6,6 +6,7 @@ Screenshots go to <out>/xcode/<name>.png and <out>/xcode/results.json lists each
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -81,6 +82,79 @@ def wait_for(what, timeout: float, every=2.0, label=""):
             return got
         time.sleep(every)
     raise Failed(f"timed out waiting for {label}")
+
+
+def device_shot() -> str:
+    path = os.path.join(WORK, "device.png")
+    subprocess.run(["xcrun", "simctl", "io", "booted", "screenshot", path], check=True, capture_output=True)
+    return path
+
+
+def device_drawn() -> bool:
+    from PIL import Image
+    img = Image.open(device_shot()).convert("L")
+    body = img.crop((0, img.height // 12, img.width, img.height))
+    lo, hi = body.getextrema()
+    return hi - lo > 40
+
+
+def settle(grab, timeout: float) -> None:
+    """Grabs a picture until two in a row match: a blinking caret may differ, a spinner or a preview
+    still drawing may not."""
+    from PIL import Image, ImageChops
+    end = time.time() + timeout
+    last = Image.open(grab()).convert("L")
+    while time.time() < end:
+        time.sleep(2)
+        now = Image.open(grab()).convert("L")
+        if now.size == last.size:
+            diff = ImageChops.difference(now, last).point(lambda v: 255 if v > 24 else 0)
+            if diff.histogram()[255] < 120:
+                return
+        last = now
+
+
+TESSDATA = os.path.join(WORK, "tessdata")
+
+
+def ocr(path: str) -> list[dict]:
+    """Text in the image with its box as fractions of the image size. Vision first; on the runner's
+    virtual machine it can fail (CRImageReaderError), then tesseract with the Chinese and English data."""
+    from PIL import Image
+    flat = os.path.join(WORK, "ocr.png")
+    Image.open(path).convert("RGB").save(flat)
+    got = ax("ocr", flat, check=False)
+    if got:
+        return json.loads(got)
+    if not shutil.which("tesseract"):
+        subprocess.run(["brew", "install", "--quiet", "tesseract"], check=True, capture_output=True,
+                       env={**os.environ, "HOMEBREW_NO_AUTO_UPDATE": "1", "HOMEBREW_NO_INSTALL_CLEANUP": "1"})
+    os.makedirs(TESSDATA, exist_ok=True)
+    for lang in ("chi_sim", "eng"):
+        dest = os.path.join(TESSDATA, f"{lang}.traineddata")
+        if not os.path.exists(dest):
+            subprocess.run(["curl", "-fsSL", "-o", dest,
+                            f"https://github.com/tesseract-ocr/tessdata_fast/raw/main/{lang}.traineddata"], check=True)
+    out = subprocess.run(["tesseract", flat, "stdout", "--tessdata-dir", TESSDATA, "-l", "chi_sim+eng",
+                          "--psm", "11", "tsv"], capture_output=True, text=True, check=True).stdout
+    w, h = Image.open(flat).size
+    lines: dict[tuple, list[dict]] = {}
+    for row in out.splitlines()[1:]:
+        c = row.split("\t")
+        if len(c) == 12 and c[11].strip() and float(c[10]) > 0:
+            lines.setdefault((c[2], c[3], c[4]), []).append(
+                {"text": c[11].strip(), "x": int(c[6]), "y": int(c[7]), "w": int(c[8]), "h": int(c[9])})
+    found = []
+    for words in lines.values():
+        # each word alone and each run of words, so a label split into characters still matches
+        for i in range(len(words)):
+            for j in range(i, len(words)):
+                part = words[i:j + 1]
+                x0 = min(p["x"] for p in part); y0 = min(p["y"] for p in part)
+                x1 = max(p["x"] + p["w"] for p in part); y1 = max(p["y"] + p["h"] for p in part)
+                found.append({"text": "".join(p["text"] for p in part),
+                              "x": x0 / w, "y": y0 / h, "w": (x1 - x0) / w, "h": (y1 - y0) / h})
+    return found
 
 
 def windows(proc="Xcode") -> list[dict]:
@@ -296,7 +370,13 @@ class Run:
             p = subprocess.run(["xcrun", "simctl", "spawn", "booted", "launchctl", "list"], capture_output=True, text=True)
             return p.returncode == 0 and f"UIKitApplication:{self.bundle}" in p.stdout
         wait_for(launched, 600, every=5, label=f"{self.bundle} running in Simulator")
-        time.sleep(6)
+        # the process is up well before its first frame: wait until the screen below the status bar shows
+        # something, then until it stops changing
+        try:
+            wait_for(device_drawn, 180, every=3, label=f"{self.bundle} on the device screen")
+        except Failed:
+            pass  # an app may draw one flat color
+        settle(device_shot, 30)
 
     def stop(self, s):
         front()
@@ -317,9 +397,7 @@ class Run:
         time.sleep(1)
 
     def on_device(self, label: str):
-        shot = os.path.join(WORK, "device.png")
-        subprocess.run(["xcrun", "simctl", "io", "booted", "screenshot", shot], check=True, capture_output=True)
-        for t in json.loads(ax("ocr", shot) or "[]"):
+        for t in ocr(device_shot()):
             if t["text"].replace(" ", "") == label.replace(" ", ""):
                 return (t["x"] + t["w"] / 2, t["y"] + t["h"] / 2)
         return None
@@ -378,8 +456,12 @@ class Run:
                 x0 = min(w["frame"]["x"] for w in ws); y0 = min(w["frame"]["y"] for w in ws)
                 x1 = max(w["frame"]["x"] + w["frame"]["w"] for w in ws); y1 = max(w["frame"]["y"] + w["frame"]["h"] for w in ws)
                 box = {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
-            args = ["screencapture", "-x"] + ([f"-R{box['x']},{box['y']},{box['w']},{box['h']}"] if box else []) + [path]
-            subprocess.run(args, check=True)
+            args = ["screencapture", "-x"] + ([f"-R{box['x']},{box['y']},{box['w']},{box['h']}"] if box else [])
+
+            def grab():
+                subprocess.run(args + [path], check=True)
+                return path
+            settle(grab, 90)
         marks = []
         for m in s.get("marks", []):
             f = self.region(m)
@@ -393,7 +475,7 @@ class Run:
     def region(self, m: dict) -> dict:
         if "frame" in m:
             return m["frame"]
-        f = find(m["role"], m["text"], m.get("proc", "Xcode"), int(m.get("depth", 16)))
+        f = find(m["role"], m["text"], depth=int(m.get("depth", 16)))
         if not f:
             raise Failed(f"no {m['role']} {m['text']} to mark")
         pad = int(m.get("pad", 4))

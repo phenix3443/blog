@@ -30,7 +30,7 @@ concurrency:
 jobs:
   xcode:
     runs-on: xcode-27
-    timeout-minutes: 40
+    timeout-minutes: 75
     env:
       SCENES: ${{ github.event_name == 'pull_request' && 'xcode/first-app' || inputs.scenes }}
       SCRIPT: ${{ inputs.script }}
