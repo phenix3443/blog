@@ -22,12 +22,12 @@ tags: ["ios", "testflight", "app-store-connect", "distribution"]
 
 ## 先创建商店里的应用记录
 
-- 进入 App Store Connect 的“我的 App”，新增应用，选择平台、主要语言和匹配的 Bundle ID。名称用于展示，SKU 是你自定的内部编号，商店数字 Apple ID 则由 Apple 生成。
+- 分发前，在 App Store Connect“我的 App”新增应用，选平台、主要语言和匹配的 Bundle ID。名称用于展示，SKU 是你自定的内部编号，商店数字 Apple ID 则由 Apple 生成。
 - 这条记录以后承载版本、构建、测试者、资料和审核历史。应用每次更新都复用它。[新增应用记录](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app)说明了字段与权限要求。
 
 ## 从工程生成可上传的归档
 
-先核对 Target 中的 Bundle ID、版本号、构建号、Team 和分发配置。选择适合归档的设备目标，按当前 Xcode 的 Product → Archive 生成归档，再在 Organizer 中选择相应的 App Store Connect 分发方式，验证并上传。归档（Archive）保留构建及符号等资料；导出的 IPA 是用于相应分发场景的应用包。模拟器产物不能直接作为商店安装包。按上面的 Xcode 流程可以直接从归档上传。每次准备重新上传时增加构建号。例如修复首次测试的问题后，将 `1.0.0 (1)` 更新为 `1.0.0 (2)` 再上传。Apple 按应用标识与包内版本等信息关联构建，见[上传构建说明](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)。
+建档后，核对 Target 的 Bundle ID、版本号、构建号、Team、分发配置。选择适合归档的设备目标，按当前 Xcode 的 Product → Archive 生成归档，再在 Organizer 中选择相应的 App Store Connect 分发方式，验证并上传。归档（Archive）保留构建及符号等资料；导出的 IPA 是用于相应分发场景的应用包。模拟器产物不能直接作为商店安装包。按上面的 Xcode 流程可以直接从归档上传。每次准备重新上传时增加构建号。例如修复首次测试的问题后，将 `1.0.0 (1)` 更新为 `1.0.0 (2)` 再上传。Apple 按应用标识与包内版本等信息关联构建，见[上传构建说明](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)。
 
 ## 上传成功以后还要等处理
 
