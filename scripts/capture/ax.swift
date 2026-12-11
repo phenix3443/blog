@@ -41,7 +41,7 @@ func kids(_ e: AXUIElement) -> [AXUIElement] { (attr(e, kAXChildrenAttribute) as
 func app(_ name: String) -> AXUIElement {
     guard let a = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == name }) else { fail("no process \(name)") }
     let el = AXUIElementCreateApplication(a.processIdentifier)
-    AXUIElementSetMessagingTimeout(el, 10)
+    AXUIElementSetMessagingTimeout(el, 3)
     return el
 }
 

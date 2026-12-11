@@ -98,8 +98,12 @@ class Run:
         if DEBUG:
             d = os.path.join(DEBUG, f"{len(os.listdir(DEBUG)):02d}-{name}")
             subprocess.run(["screencapture", "-x", d + ".png"])
+            try:
+                tree = ax("dump", "Xcode", "12", check=False)
+            except subprocess.TimeoutExpired:
+                tree = "timed out"
             with open(d + ".ax.txt", "w") as f:
-                f.write(ax("dump", "Xcode", "14", "0", check=False))
+                f.write(tree)
 
     # steps -----------------------------------------------------------------
     def launch(self, s):
