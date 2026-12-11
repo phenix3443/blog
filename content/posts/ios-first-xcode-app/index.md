@@ -30,7 +30,7 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。
 
-![新建项目的列表：App、Command Line Tool、Package、Playground 和最下面的 Choose Template…](screenshots/xcode-new-project.png "Xcode 27 先显示这个列表，点最下面的 Choose Template…")
+![新建项目的列表：App、Command Line Tool、Package、Playground 和最下面的 Choose Template…](screenshots/xcode-new-project.png "Xcode 27 先显示这个列表；要选 iOS 模板，点最下面的 Choose Template…")
 
 ![模板选择窗口：顶部选中 iOS，Application 下选中 App，右下角是 Next 按钮](screenshots/xcode-template.png "顶部选 iOS，选中 App，点 Next")
 
@@ -89,7 +89,7 @@ struct ContentView: View {
 
 `ContentView` 描述屏幕内容。`VStack` 将内容纵向排列，按钮后面的代码在点击时执行。`@AppStorage` 把这个小数值保存在用户偏好中，重新启动应用仍可读取；它适合这个实验。在顶部选择一个已安装的 iPhone 模拟器，然后点击运行。第一次启动可能需要下载运行环境或等待模拟器开机，先看 Xcode 是否报告具体错误，不要反复点击运行。
 
-![点开顶部的运行设备，Simulators 下列出已安装的 iPhone 和 iPad 模拟器](screenshots/xcode-destinations.png "点顶部的设备名，在 Simulators 下选一台 iPhone")
+![点开顶部的运行设备，Simulators 下列出已安装的 iPhone 和 iPad 模拟器](screenshots/xcode-destinations.png "点顶部的设备名，在 Simulators 下选一台 iPhone，本文选 iPhone 17")
 
 ![点左上角的运行按钮后，模拟器窗口打开，显示“今天完成了 0 件事”](screenshots/xcode-running.png "运行后：模拟器里打开的就是刚改好的应用")
 
