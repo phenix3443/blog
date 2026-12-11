@@ -11,6 +11,7 @@ import sys
 import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+SIMULATOR = "Device Hub"  # Xcode 27 runs Simulator as the app Device Hub
 AX = os.path.join(HERE, "ax.js")
 WORK = os.path.expanduser("~/Captures")
 NAME = re.compile(r"^[a-z0-9-]{1,60}$")
@@ -44,7 +45,7 @@ def ax(*args: str, check=True) -> str:
     return p.stdout.strip() if not p.returncode else ""
 
 
-KEYCODES = {"a": 0, "g": 5, "n": 45, "r": 15, "y": 16, ".": 47}
+KEYCODES = {"a": 0, "s": 1, "g": 5, "v": 9, "n": 45, "r": 15, "y": 16, ".": 47}
 MODS = {"command down": "cmd", "shift down": "shift", "option down": "opt", "control down": "ctrl"}
 
 
@@ -219,11 +220,19 @@ class Run:
         time.sleep(3)
 
     def edit(self, s):
+        """Replaces the file's text in the editor the way a reader does: select all, paste."""
         path = os.path.join(WORK, self.project, s["file"])
         if not os.path.isfile(path):
             raise Failed(f"no {s['file']} in the project")
-        with open(path, "w") as f:
-            f.write(s["content"])
+        self.select({"item": os.path.basename(s["file"])})
+        subprocess.run(["pbcopy"], input=s["content"].encode(), check=True, env={**os.environ, "LANG": "en_US.UTF-8"})
+        editor = find("AXTextArea", "Source Editor", depth=20)
+        if not editor:
+            raise Failed(f"no source editor for {s['file']}")
+        click(editor["x"] + 120, editor["y"] + 40)
+        keys("a", mods="command down")
+        keys("v", mods="command down")
+        keys("s", mods="command down")
         time.sleep(3)
 
     def toggle(self, s):
@@ -266,10 +275,10 @@ class Run:
         time.sleep(4)
 
     def tap(self, s):
-        front("Simulator")
+        front(SIMULATOR)
         time.sleep(1)
         for _ in range(int(s.get("times", 1))):
-            f = next((f for r in ("AXButton", "AXStaticText") if (f := find(r, s["label"], "Simulator", 30))), None)
+            f = next((f for r in ("AXButton", "AXStaticText") if (f := find(r, s["label"], SIMULATOR, 40))), None)
             if not f:
                 raise Failed(f"no {s['label']} in Simulator")
             click(*center(f))
@@ -291,11 +300,15 @@ class Run:
             else:
                 ws = [w for w in windows() if w["frame"]]
                 if of == "apps":
-                    ws += [w for w in windows("Simulator") if w["frame"]]
+                    ws += [w for w in windows(SIMULATOR) if w["frame"]]
                 elif of == "dialog":
                     ws = ws[:1]
                 else:
-                    ws = [max(ws, key=lambda w: w["frame"]["w"] * w["frame"]["h"])]
+                    # the main window with what opens over it (popovers, menus)
+                    main = max(ws, key=lambda w: w["frame"]["w"] * w["frame"]["h"])["frame"]
+                    ws = [w for w in ws if w["frame"]["x"] >= main["x"] - 40 and w["frame"]["y"] >= main["y"] - 40
+                          and w["frame"]["x"] + w["frame"]["w"] <= main["x"] + main["w"] + 40
+                          and w["frame"]["y"] + w["frame"]["h"] <= main["y"] + main["h"] + 40]
                 if not ws:
                     raise Failed("nothing to capture")
                 x0 = min(w["frame"]["x"] for w in ws); y0 = min(w["frame"]["y"] for w in ws)
@@ -339,17 +352,15 @@ def annotate(path: str, marks: list[dict]) -> None:
         if os.path.exists(p):
             font = ImageFont.truetype(p, 26)
             break
+    r = 18
     for i, m in enumerate(marks, 1):
         f = m["frame"]
         x, y, w, h = f["x"], f["y"], f["w"], f["h"]
         d.rounded_rectangle([x, y, x + w, y + h], radius=8, outline=accent, width=4)
-        r = 20
-        cx, cy = x + r - 4, y + r - 4
-        if m.get("badge") == "right":
-            cx = x + w - r + 4
+        # the badge sits on the top-left corner, inside the picture
+        cx, cy = min(max(x, r + 2), img.width - r - 2), min(max(y, r + 2), img.height - r - 2)
         d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=accent, outline=(255, 255, 255), width=3)
-        label = str(m.get("label", i))
-        d.text((cx, cy), label, fill=(255, 255, 255), font=font, anchor="mm")
+        d.text((cx, cy), str(m.get("label", i)), fill=(255, 255, 255), font=font, anchor="mm")
     img.save(path)
 
 

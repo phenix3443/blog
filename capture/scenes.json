@@ -123,7 +123,7 @@
       {
        "role": "AXGroup",
        "text": "debug area",
-       "label": "6",
+       "label": "5",
        "pad": 0
       }
      ]
@@ -169,7 +169,7 @@
     {
      "do": "shot",
      "name": "xcode-destinations",
-     "of": "screen"
+     "of": "window"
     },
     {
      "do": "dump",
