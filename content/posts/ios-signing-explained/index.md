@@ -26,7 +26,7 @@ tags: ["ios", "code-signing", "xcode", "app-store-connect"]
 
 ## 四种材料放在同一张图里
 
-两种安装用途都依赖团队名下的四种材料：私钥、证书、应用标识和描述文件。**私钥**是真正用于签名的秘密材料。**证书**包含公钥和身份等信息，由 Apple 签发。下载到的证书不一定包含配对私钥，这就是为什么把 `.cer` 复制到另一台电脑，仍可能无法签名。**应用标识**对应具体 App；**描述文件（Provisioning Profile）**把相应应用、签名资源和授权能力组合起来。开发描述文件还涉及注册测试设备。[开发描述文件的创建要求](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/)能帮助理解这些关联。`.p12` 常用于导出证书及配对私钥，导出时可设密码。
+两种安装用途都依赖团队名下的四种材料：私钥、证书、应用标识和描述文件。**私钥**是真正用于签名的秘密材料。**证书**包含公钥和身份等信息，由 Apple 签发。下载到的证书不一定包含配对私钥，这就是为什么把 `.cer` 复制到另一台电脑，仍可能无法签名。**应用标识**对应具体 App；**描述文件**（Provisioning Profile）把相应应用、签名资源和授权能力组合起来。开发描述文件还涉及注册测试设备。[开发描述文件的创建要求](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/)能帮助理解这些关联。`.p12` 常用于导出证书及配对私钥，导出时可设密码。
 
 ```text
 开发者团队 ── 拥有 ── 应用标识与签名资源
