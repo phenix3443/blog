@@ -135,26 +135,61 @@ def ocr(path: str) -> list[dict]:
         if not os.path.exists(dest):
             subprocess.run(["curl", "-fsSL", "-o", dest,
                             f"https://github.com/tesseract-ocr/tessdata_fast/raw/main/{lang}.traineddata"], check=True)
-    out = subprocess.run(["tesseract", flat, "stdout", "--tessdata-dir", TESSDATA, "-l", "chi_sim+eng",
-                          "--psm", "11", "tsv"], capture_output=True, text=True, check=True).stdout
-    w, h = Image.open(flat).size
-    lines: dict[tuple, list[dict]] = {}
-    for row in out.splitlines()[1:]:
-        c = row.split("\t")
-        if len(c) == 12 and c[11].strip() and float(c[10]) > 0:
-            lines.setdefault((c[2], c[3], c[4]), []).append(
-                {"text": c[11].strip(), "x": int(c[6]), "y": int(c[7]), "w": int(c[8]), "h": int(c[9])})
+    rgb = Image.open(flat).convert("RGB")
+    w, h = rgb.size
     found = []
-    for words in lines.values():
-        # each word alone and each run of words, so a label split into characters still matches
-        for i in range(len(words)):
-            for j in range(i, len(words)):
-                part = words[i:j + 1]
-                x0 = min(p["x"] for p in part); y0 = min(p["y"] for p in part)
-                x1 = max(p["x"] + p["w"] for p in part); y1 = max(p["y"] + p["h"] for p in part)
-                found.append({"text": "".join(p["text"] for p in part),
-                              "x": x0 / w, "y": y0 / h, "w": (x1 - x0) / w, "h": (y1 - y0) / h})
+    # the whole picture reads dark text on light; light text on a colored fill (a button) needs a pass of
+    # its own, cropped to the fill
+    for box, psm in [((0, 0, w, h), "11")] + [(b, "7") for b in fills(rgb)]:
+        part = os.path.join(WORK, "ocr-part.png")
+        rgb.crop(box).save(part)
+        out = subprocess.run(["tesseract", part, "stdout", "--tessdata-dir", TESSDATA, "-l", "chi_sim+eng",
+                              "--psm", psm, "-c", "tessedit_create_tsv=1"], capture_output=True, text=True,
+                             check=True).stdout
+        lines: dict[tuple, list[dict]] = {}
+        for row in out.splitlines()[1:]:
+            c = row.split("\t")
+            if len(c) == 12 and c[11].strip() and float(c[10]) > 0:
+                lines.setdefault((c[2], c[3], c[4]), []).append(
+                    {"text": c[11].strip(), "x": box[0] + int(c[6]), "y": box[1] + int(c[7]), "w": int(c[8]), "h": int(c[9])})
+        for words in lines.values():
+            # each run of words, so a label read as single characters still matches
+            for i in range(len(words)):
+                for j in range(i, len(words)):
+                    run = words[i:j + 1]
+                    x0 = min(r["x"] for r in run); y0 = min(r["y"] for r in run)
+                    x1 = max(r["x"] + r["w"] for r in run); y1 = max(r["y"] + r["h"] for r in run)
+                    found.append({"text": "".join(r["text"] for r in run),
+                                  "x": x0 / w, "y": y0 / h, "w": (x1 - x0) / w, "h": (y1 - y0) / h})
     return found
+
+
+def spans(counts: list[int], gap: int) -> list[tuple[int, int]]:
+    out, first, last = [], None, None
+    for i, c in enumerate(counts):
+        if c:
+            if first is not None and i - last > gap:
+                out.append((first, last + 1))
+                first = None
+            if first is None:
+                first = i
+            last = i
+    if first is not None:
+        out.append((first, last + 1))
+    return out
+
+
+def fills(rgb) -> list[tuple[int, int, int, int]]:
+    """Boxes of the colored areas in the picture."""
+    _, sat, val = rgb.convert("HSV").split()
+    sp, vp = sat.load(), val.load()
+    w, h = rgb.size
+    rows = [sum(1 for x in range(0, w, 4) if sp[x, y] > 90 and vp[x, y] > 60) for y in range(h)]
+    boxes = []
+    for y0, y1 in spans(rows, 8):
+        cols = [sum(1 for y in range(y0, y1, 2) if sp[x, y] > 90 and vp[x, y] > 60) for x in range(w)]
+        boxes += [(x0, y0, x1, y1) for x0, x1 in spans(cols, 30) if (x1 - x0) * (y1 - y0) > 400]
+    return boxes
 
 
 def windows(proc="Xcode") -> list[dict]:
