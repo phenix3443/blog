@@ -89,7 +89,7 @@ class Run:
             d = os.path.join(DEBUG, f"{len(os.listdir(DEBUG)):02d}-{name}")
             subprocess.run(["screencapture", "-x", d + ".png"])
             with open(d + ".ax.txt", "w") as f:
-                f.write(ax("dump", "Xcode", "11", check=False))
+                f.write(ax("dump", "Xcode", "9", check=False))
 
     # steps -----------------------------------------------------------------
     def launch(self, s):
@@ -130,7 +130,7 @@ class Run:
             raise Failed(f"no platform tab {platform}")
         click(*center(tab))
         time.sleep(1.5)
-        icon = find("AXStaticText", name)
+        icon = next((f for r in ("AXStaticText", "AXButton", "AXCell", "AXImage") if (f := find(r, name, depth=24))), None)
         if not icon:
             raise Failed(f"no template {name}")
         click(*center(icon))
@@ -345,9 +345,13 @@ def check(scene: dict) -> None:
             raise Failed(f"bad file {s.get('file')!r}")
 
 
-def main(scenes_path: str, ids: str, out: str) -> int:
+def main(scenes_path: str, ids: str, out: str, script_path: str = "") -> int:
     with open(scenes_path) as f:
         listed = {s["id"]: s for s in json.load(f)["scenes"]}
+    if script_path:
+        with open(script_path) as f:
+            # inline scenes (superagent's marketing_capture) are Xcode scenes only
+            listed.update({s["id"]: s for s in json.load(f)["scenes"] if str(s.get("id", "")).startswith("xcode/")})
     results = []
     for sid in [i for i in ids.split(",") if i.startswith("xcode/")]:
         scene = listed.get(sid)
@@ -370,4 +374,4 @@ def main(scenes_path: str, ids: str, out: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:4]))
+    sys.exit(main(*sys.argv[1:5]))

@@ -9,9 +9,13 @@ import os
 import sys
 
 
-def main(scenes_path: str, ids: str, out: str) -> int:
+def main(scenes_path: str, ids: str, out: str, script_path: str = "") -> int:
     with open(scenes_path) as f:
         listed = {s["id"]: s for s in json.load(f)["scenes"]}
+    if script_path:
+        with open(script_path) as f:
+            # inline scenes (superagent's marketing_capture) are Xcode scenes only
+            listed.update({s["id"]: s for s in json.load(f)["scenes"] if str(s.get("id", "")).startswith("xcode/")})
     results = {}
     path = os.path.join(out, "xcode", "results.json")
     if os.path.exists(path):
@@ -45,4 +49,4 @@ def main(scenes_path: str, ids: str, out: str) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(*sys.argv[1:4]))
+    sys.exit(main(*sys.argv[1:5]))

@@ -10,6 +10,10 @@ on:
       request:
         description: A unique string naming this run
         required: true
+      script:
+        description: 'Inline Xcode scenes as JSON {"scenes": [...]}, checked by scripts/capture/xcode.py'
+        required: false
+        default: ''
   pull_request:
     paths:
       - ".github/workflows/capture.yml"
@@ -29,6 +33,7 @@ jobs:
     timeout-minutes: 40
     env:
       SCENES: ${{ github.event_name == 'pull_request' && 'xcode/first-app' || inputs.scenes }}
+      SCRIPT: ${{ inputs.script }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -39,8 +44,9 @@ jobs:
         run: |
           mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/debug"
           swift scripts/capture/display.swift 1600
-          CAPTURE_DEBUG="$RUNNER_TEMP/debug" python scripts/capture/xcode.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out"
-          python scripts/capture/manifest.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out"
+          if [ -n "$SCRIPT" ]; then printf '%s' "$SCRIPT"; else echo '{"scenes": []}'; fi > "$RUNNER_TEMP/script.json"
+          CAPTURE_DEBUG="$RUNNER_TEMP/debug" python scripts/capture/xcode.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out" "$RUNNER_TEMP/script.json"
+          python scripts/capture/manifest.py capture/scenes.json "$SCENES" "$RUNNER_TEMP/out" "$RUNNER_TEMP/script.json"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
