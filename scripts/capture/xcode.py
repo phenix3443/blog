@@ -38,7 +38,7 @@ def ax(*args: str, check=True) -> str:
     return p.stdout.strip() if not p.returncode else ""
 
 
-KEYCODES = {"a": 0, "s": 1, "g": 5, "v": 9, "n": 45, "r": 15, "y": 16, ".": 47}
+KEYCODES = {"a": 0, "s": 1, "g": 5, "v": 9, "n": 45, "p": 35, "r": 15, "y": 16, ".": 47}
 MODS = {"command down": "cmd", "shift down": "shift", "option down": "opt", "control down": "ctrl"}
 
 
@@ -511,6 +511,10 @@ class Run:
                 x0 = min(w["frame"]["x"] for w in ws); y0 = min(w["frame"]["y"] for w in ws)
                 x1 = max(w["frame"]["x"] + w["frame"]["w"] for w in ws); y1 = max(w["frame"]["y"] + w["frame"]["h"] for w in ws)
                 box = {"x": x0, "y": y0, "w": x1 - x0, "h": y1 - y0}
+            if find("AXStaticText", "Cannot use previews in this file", depth=24):
+                keys("p", mods="command down,option down")
+                time.sleep(5)
+
             def grab():
                 screencapture(path, box)
                 return path
@@ -593,13 +597,12 @@ def main(scenes_path: str, ids: str, out: str, script_path: str = "") -> int:
             if scene is None:
                 raise Failed("unknown scene")
             check(scene)
+            # boot the run simulator from the start: a fresh one sets up its home screen for minutes after it
+            # reports booted, and Run before that stays on "Launching" for good
             for s in scene["steps"]:
-                if s["do"] == "destinations":
-                    # not earlier: a simulator booting next to the canvas made Xcode shut the preview's
-                    # simulator down ("Simulator was shutdown during an update")
-                    for later in scene["steps"]:
-                        if later["do"] == "destination":
-                            run.boot(later["device"])
+                if s["do"] == "destination":
+                    run.boot(s["device"])
+            for s in scene["steps"]:
                 print(f"{sid}: {json.dumps({k: v for k, v in s.items() if k != 'content'}, ensure_ascii=False)}", flush=True)
                 getattr(Run, s["do"])(run, s)
             results.append({"id": sid, "status": "ok", "files": run.files})
