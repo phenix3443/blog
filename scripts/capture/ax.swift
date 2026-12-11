@@ -105,7 +105,10 @@ case "activate":
 case "click":
     let pt = CGPoint(x: Double(args[2])!, y: Double(args[3])!)
     for t in [CGEventType.mouseMoved, .leftMouseDown, .leftMouseUp] {
-        CGEvent(mouseEventSource: nil, mouseType: t, mouseCursorPosition: pt, mouseButton: .left)!.post(tap: .cghidEventTap)
+        // no flags: a modifier of an earlier key would turn the click into a command-click
+        let e = CGEvent(mouseEventSource: CGEventSource(stateID: .privateState), mouseType: t, mouseCursorPosition: pt, mouseButton: .left)!
+        e.flags = []
+        e.post(tap: .cghidEventTap)
         usleep(80_000)
     }
     print("ok")

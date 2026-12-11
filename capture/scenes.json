@@ -88,7 +88,45 @@
     {
      "do": "shot",
      "name": "xcode-main",
-     "of": "window"
+     "of": "window",
+     "marks": [
+      {
+       "role": "AXOutline",
+       "text": "Project Navigator",
+       "label": "1",
+       "pad": 0
+      },
+      {
+       "role": "AXTextField",
+       "text": "Counter Target",
+       "label": "2"
+      },
+      {
+       "role": "AXPopUpButton",
+       "text": "Active Scheme",
+       "label": "3"
+      },
+      {
+       "role": "AXPopUpButton",
+       "text": "Active Run Destination",
+       "label": "4"
+      },
+      {
+       "frame": {
+        "x": 556,
+        "y": 118,
+        "w": 940,
+        "h": 564
+       },
+       "label": "5"
+      },
+      {
+       "role": "AXGroup",
+       "text": "debug area",
+       "label": "6",
+       "pad": 0
+      }
+     ]
     },
     {
      "do": "dump",

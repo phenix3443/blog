@@ -243,7 +243,7 @@ class Run:
         time.sleep(2)
 
     def destination(self, s):
-        item = find("AXMenuItem", s["device"], depth=20)
+        item = find("AXStaticText", s["device"], depth=24)
         if not item:
             keys(code=53)
             raise Failed(f"no destination {s['device']}")
