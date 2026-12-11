@@ -139,10 +139,9 @@ class Run:
         time.sleep(1)
 
     def next(self, s):
-        f = find("AXButton", "Next")
-        if not f:
+        if not find("AXButton", "Next"):
             raise Failed("no Next button")
-        click(*center(f))
+        ax("press", "Xcode", "AXButton", "Next")
         time.sleep(2)
 
     def fill(self, s):
@@ -180,7 +179,7 @@ class Run:
         keys(WORK)
         keys(code=36)
         time.sleep(1.5)
-        click(*center(find("AXButton", "Create")))
+        ax("press", "Xcode", "AXButton", "Create")
         wait_for(lambda: any(self.project and w["title"] and w["title"].startswith(self.project) for w in windows()),
                  60, label="the project window")
         time.sleep(8)
