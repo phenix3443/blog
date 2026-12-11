@@ -40,9 +40,7 @@ tags: ["ios", "app-store", "pricing", "payments"]
 
 ## 为什么中国开发者也看到美国税表
 
-Apple 的收费合同要求开发者提供相应美国税务表格；账号注册地区和税务身份不是同一个问题。美国以外的个人可能被引导到 W-8BEN，其他主体或情形可能需要不同表格，由后台问题与真实情况决定。
-
-看到税表，不等于你因此被认定为美国税务居民，也不能据此断言一定要交多少美国税。Apple 的[税务资料说明](https://developer.apple.com/help/app-store-connect/manage-tax-information/provide-tax-information/)解释了表格要求。具体身份、税号、协定待遇和本地申报责任，按真实材料判断，必要时咨询税务专业人士。
+Apple 的收费合同要求开发者提供相应美国税务表格；账号注册地区和税务身份不是同一个问题。美国以外的个人可能被引导到 W-8BEN，其他主体或情形可能需要不同表格，由后台问题与真实情况决定。看到税表，不等于你因此被认定为美国税务居民，也不能据此断言一定要交多少美国税。Apple 的[税务资料说明](https://developer.apple.com/help/app-store-connect/manage-tax-information/provide-tax-information/)解释了表格要求。具体身份、税号、协定待遇和本地申报责任，按真实材料判断，必要时咨询税务专业人士。
 
 不要照着别人的截图填写协定条款、税率或“无关联账号”。这些是事实声明，不是为了让按钮变绿的答案。收款银行信息也应对应注册的个人或法律实体，按[银行资料要求](https://developer.apple.com/help/app-store-connect/manage-banking-information/enter-banking-information/)填写并检查验证状态。
 
