@@ -160,6 +160,8 @@ case "ocr":
     let req = VNRecognizeTextRequest()
     req.recognitionLevel = .accurate
     req.recognitionLanguages = ["zh-Hans", "en-US"]
+    // the runner's virtual machine has no Neural Engine; the accurate recognizer fails there without this
+    req.usesCPUOnly = true
     try VNImageRequestHandler(cgImage: cg).perform([req])
     let found = (req.results ?? []).compactMap { o -> [String: Any]? in
         guard let t = o.topCandidates(1).first else { return nil }
