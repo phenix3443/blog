@@ -87,6 +87,12 @@ def windows(proc="Xcode") -> list[dict]:
     return json.loads(got) if got else []
 
 
+def subprocess_screen_width() -> int:
+    out = subprocess.run(["system_profiler", "SPDisplaysDataType"], capture_output=True, text=True).stdout
+    m = re.search(r"UI Looks like: (\d+) x", out) or re.search(r"Resolution: (\d+) x", out)
+    return int(m.group(1)) if m else 1600
+
+
 def front(proc="Xcode") -> None:
     # System Events stops answering while Xcode is busy; the helper asks the window server directly
     ax("activate", proc)
@@ -276,15 +282,48 @@ class Run:
         time.sleep(4)
 
     def tap(self, s):
+        """Taps the text in the running app. The device window shows nothing to accessibility, so the text is
+        found by reading the device's own screenshot, and the point is mapped onto the device's screen in the
+        window, inside its black bezel."""
         front(SIMULATOR)
         time.sleep(1)
         for _ in range(int(s.get("times", 1))):
-            f = next((f for r in ("AXButton", "AXStaticText") if (f := find(r, s["label"], SIMULATOR, 40))), None)
-            if not f:
-                raise Failed(f"no {s['label']} in Simulator")
-            click(*center(f))
-            time.sleep(1)
+            spot = wait_for(lambda: self.on_device(s["label"]), 30, label=f"{s['label']} on the device")
+            screen = self.device_screen()
+            click(screen["x"] + spot[0] * screen["w"], screen["y"] + spot[1] * screen["h"])
+            time.sleep(1.5)
         time.sleep(1)
+
+    def on_device(self, label: str):
+        shot = os.path.join(WORK, "device.png")
+        subprocess.run(["xcrun", "simctl", "io", "booted", "screenshot", shot], check=True, capture_output=True)
+        for t in json.loads(ax("ocr", shot) or "[]"):
+            if t["text"].replace(" ", "") == label.replace(" ", ""):
+                return (t["x"] + t["w"] / 2, t["y"] + t["h"] / 2)
+        return None
+
+    def device_screen(self) -> dict:
+        from PIL import Image
+        ws = [w["frame"] for w in json.loads(ax("cgwindows", SIMULATOR) or "[]")]
+        if not ws:
+            raise Failed("no device window")
+        win = max(ws, key=lambda f: f["w"] * f["h"])
+        path = os.path.join(WORK, "screen.png")
+        subprocess.run(["screencapture", "-x", path], check=True)
+        img = Image.open(path).convert("L")
+        k = img.width / subprocess_screen_width()
+        x0, y0, x1, y1 = (int(v * k) for v in (win["x"], win["y"], win["x"] + win["w"], win["y"] + win["h"]))
+        px = img.load()
+        dark = [(x, y) for y in range(y0, min(y1, img.height)) for x in range(x0, min(x1, img.width)) if px[x, y] < 24]
+        if not dark:
+            raise Failed("no device bezel in the window")
+        bx0, by0 = min(x for x, _ in dark), min(y for _, y in dark)
+        bx1, by1 = max(x for x, _ in dark), max(y for _, y in dark)
+        mid = (by0 + by1) // 2
+        t = 0
+        while bx0 + t < bx1 and px[bx0 + t, mid] < 24:
+            t += 1
+        return {"x": (bx0 + t) / k, "y": (by0 + t) / k, "w": (bx1 - bx0 + 1 - 2 * t) / k, "h": (by1 - by0 + 1 - 2 * t) / k}
 
     def pause(self, s):
         time.sleep(min(float(s["s"]), 30))
@@ -301,7 +340,7 @@ class Run:
             else:
                 ws = [w for w in windows() if w["frame"]]
                 if of == "apps":
-                    ws += [w for w in windows(SIMULATOR) if w["frame"]]
+                    ws += json.loads(ax("cgwindows", SIMULATOR) or "[]")
                 elif of == "dialog":
                     ws = ws[:1]
                 else:

@@ -183,6 +183,10 @@
      "do": "run"
     },
     {
+     "do": "pause",
+     "s": 15
+    },
+    {
      "do": "shot",
      "name": "xcode-running",
      "of": "apps"
@@ -249,6 +253,10 @@
      "do": "run"
     },
     {
+     "do": "pause",
+     "s": 15
+    },
+    {
      "do": "shot",
      "name": "probe-sim",
      "of": "simulator"
@@ -260,7 +268,12 @@
     {
      "do": "tap",
      "label": "Hello, world!",
-     "times": 1
+     "times": 2
+    },
+    {
+     "do": "shot",
+     "name": "probe-after",
+     "of": "apps"
     }
    ]
   }

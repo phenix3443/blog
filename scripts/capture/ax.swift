@@ -1,6 +1,8 @@
 // Accessibility helper for capture/xcode.py, compiled on the runner: swiftc -O ax.swift -o ax
 //   ax trusted                              prints whether this process may use accessibility
 //   ax windows <app>                        JSON list of {title, role, subrole, frame}, front first
+//   ax cgwindows <app>                      JSON list of {frame} of the app's on-screen windows, from the window
+//                                           server (Device Hub shows no windows to accessibility)
 //   ax dump <app> <depth>                   the front window's element tree, one line per element
 //   ax find <app> <role> <text> [depth]     JSON frame of the first element with this role whose
 //                                           title, description, value or identifier is <text>
@@ -101,6 +103,13 @@ case "find", "press", "focus":
     case "focus": AXUIElementSetAttributeValue(e, kAXFocusedAttribute as CFString, kCFBooleanTrue); print("ok")
     default: AXUIElementPerformAction(e, kAXPressAction as CFString); print("ok")
     }
+case "cgwindows":
+    let list = (CGWindowListCopyWindowInfo([.optionOnScreenOnly, .excludeDesktopElements], kCGNullWindowID) as? [[String: Any]]) ?? []
+    print(json(list.filter { ($0[kCGWindowOwnerName as String] as? String) == args[2] && ($0[kCGWindowLayer as String] as? Int) == 0 }.compactMap { w -> [String: Any]? in
+        guard let b = w[kCGWindowBounds as String] as? [String: Any] else { return nil }
+        let n = { (k: String) in Int((b[k] as? NSNumber)?.doubleValue ?? 0) }
+        return ["frame": ["x": n("X"), "y": n("Y"), "w": n("Width"), "h": n("Height")]]
+    }))
 case "activate":
     guard let a = NSWorkspace.shared.runningApplications.first(where: { $0.localizedName == args[2] }) else { fail("no process \(args[2])") }
     a.activate()
