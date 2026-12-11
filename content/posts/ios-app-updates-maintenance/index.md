@@ -22,7 +22,7 @@ tags: ["ios", "app-store", "versioning", "maintenance"]
 
 ## 沿用应用身份，创建新版本
 
-在原来的 App Store Connect 应用记录中创建新版本，例如从 `1.0.0` 到 `1.1.0`。Xcode 中同步设置版本号，使用未重复的合适构建号，确认 Bundle ID 仍然是原应用。同一应用的版本号与构建号承担不同职责：正式更新要创建递增的产品版本；同一待发版本的修复构建则通过构建号区分。修复已上传的包时，应重新构建并上传。具体入口和可创建条件见[创建新版本](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version)。换一条商店记录通常意味着另一款应用。
+在原来的 App Store Connect 应用记录中创建新版本，例如从 `1.0.0` 到 `1.1.0`。Xcode 中同步设置版本号，使用未重复的合适构建号，确认 Bundle ID 仍然是原应用。同一应用的版本号与构建号承担不同职责：正式更新要创建递增的产品版本；同一待发版本的修复构建则通过构建号区分。修复已上传的包时，应重新构建并上传。具体入口和可创建条件见[创建新版本](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version)。换一条商店记录通常意味着另一款应用，不能当成老用户的正常更新方式。
 
 ## 先测“从旧版升级”
 
@@ -42,7 +42,7 @@ tags: ["ios", "app-store", "versioning", "maintenance"]
 
 ## 出了严重问题，能回退吗
 
-App Store 不提供把已发布版本直接回退到旧版本的常规操作。通常要修复问题，增加版本和构建，重新提交。若希望恢复旧逻辑，也应从相应代码制作一个符合要求的新版本。[创建新版本文档](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version)说明了这个限制。下架应用会影响可用性，用户已经装好的新包仍会保留。服务端开关只能影响原本就由服务端控制的行为，救不了所有启动崩溃或数据损坏。发布前保护数据，通常比事故后找“回退按钮”更有价值。
+App Store 不提供把已发布版本直接回退到旧版本的常规操作。通常要修复问题，增加版本和构建，重新提交。若希望恢复旧逻辑，也应从相应代码制作一个符合要求的新版本。[创建新版本文档](https://developer.apple.com/help/app-store-connect/update-your-app/create-a-new-version)说明了这个限制。下架应用会影响可用性，不会把用户已经装好的新包替换成旧包。服务端开关只能影响原本就由服务端控制的行为，救不了所有启动崩溃或数据损坏。发布前保护数据，通常比事故后找“回退按钮”更有价值。
 
 ## 维护一份短日历
 
