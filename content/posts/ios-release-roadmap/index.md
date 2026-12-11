@@ -38,8 +38,6 @@ tags: ["ios", "app-store", "xcode"]
 
 Apple Developer 是苹果管理开发者会员资格的网站。开通付费会员，以及管理签名相关设置，都要在这个网站完成。<!-- source: docs/research/ios-series-sources.md -->App Store Connect 是管理应用上架的网站，用来给应用建立应用记录（也就是在 App Store Connect 登记的资料记录）；管理上传的安装包、安排 TestFlight 测试、提交审核和发布也都在这里完成。<!-- source: docs/research/ios-series-sources.md -->想把应用放到 App Store 让别人下载，需要加入苹果付费的开发者会员计划 Apple Developer Program。<!-- source: docs/research/ios-series-sources.md -->
 
-![Xcode 制作应用，Apple Developer 管理会员和签名设置，App Store Connect 管理应用记录、测试和上架。](ios-release-tools.svg)
-
 ## 签名把身份、应用和设备连起来
 
 这三个地方里，你最先打交道的是 Xcode。第一次把应用装上自己的手机，就会碰到签名：无论装到自己的 iPhone，还是提交到 App Store 上架，手机系统和苹果都要核验两件事：这个安装包来自谁、是否获准安装。这套核验来源和安装许可的机制叫签名，可以理解成给安装包盖上专属印章。<!-- source: docs/research/ios-series-sources.md -->Xcode 在制作和打包应用时会完成签名。把应用装到自己手机时，手机系统会核验签名与安装许可；上传安装包时，苹果服务器也会自动核验。这些自动核验确认来源和许可，能否上架由后面的人工审核决定（见 [Xcode 应用分发说明](https://developer.apple.com/documentation/xcode/distributing-your-app-for-beta-testing-and-releases.md)）。<!-- source: docs/research/ios-series-sources.md -->
