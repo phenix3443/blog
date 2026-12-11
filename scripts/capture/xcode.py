@@ -120,7 +120,10 @@ class Run:
     def template(self, s):
         platform, name = s["platform"], s["template"]
         if find("AXStaticText", "Choose Template…", depth=8):
-            click(*center(find("AXStaticText", "Choose Template…", depth=8)))
+            # the picker's rows take no clicks from System Events; "Choose Template…" is its fifth row
+            for _ in range(4):
+                keys(code=125)
+            keys(code=36)
             wait_for(lambda: find("AXStaticText", "Choose a template for your new project:"), 20, label="the template chooser")
         tab = next((f for r in ("AXRadioButton", "AXButton", "AXCheckBox") if (f := find(r, platform))), None)
         if not tab:
