@@ -22,7 +22,7 @@ tags: ["ios", "xcode", "testing", "iphone"]
 
 ## 先确认手机与工具兼容
 
-装机前，记录：Mac 上的 Xcode 版本、iPhone 的系统版本、应用的最低支持版本。三者的兼容问题需在检查业务代码前解决。比如旧手机不能升级到最新系统，应用最低版本却设得更高，重新插线不能解决。反过来，过旧的 Xcode 也可能不支持刚升级的手机系统。查 [Xcode 支持矩阵](https://developer.apple.com/support/xcode/)比盲目重装工具更直接。模拟器可以帮助覆盖不同屏幕与系统，但不能完整复现真实设备性能、硬件和环境。[Apple 的运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)也要求用实际设备验证行为。
+记录三项信息：Mac 上的 Xcode 版本、iPhone 的系统版本、应用的最低支持版本。三者不兼容时，问题还没有进入业务代码阶段。比如旧手机不能升级到最新系统，应用最低版本却设得更高，重新插线不能解决。反过来，过旧的 Xcode 也可能不支持刚升级的手机系统。查 [Xcode 支持矩阵](https://developer.apple.com/support/xcode/)比盲目重装工具更直接。模拟器可以帮助覆盖不同屏幕与系统，但不能完整复现真实设备性能、硬件和环境。[Apple 的运行说明](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)也要求用实际设备验证行为。
 
 ## 第一次连接手机
 
@@ -46,7 +46,7 @@ tags: ["ios", "xcode", "testing", "iphone"]
 
 ## 三层测试分别解决什么
 
-有了测试表，**单元测试**验证小段逻辑，例如空白标题是否被拒绝、事项排序是否正确。**界面测试**模拟操作路径，例如添加后能否找到新事项。**人工真机验收**检查键盘、可读性、操作反馈等实际体验。三者互相补充。自动测试通过后，仍要人工检查键盘遮挡等体验；每次改动后也要重新验证。Xcode 的测试能力见[测试入门](https://developer.apple.com/documentation/xcode/testing-your-apps-in-xcode)。可以先给最关键的“新增 → 保存 → 重启 → 读取”加上测试，再按风险补测试。
+有了测试表，**单元测试**验证小段逻辑，例如空白标题是否被拒绝、事项排序是否正确。**界面测试**模拟操作路径，例如添加后能否找到新事项。**人工真机验收**检查键盘、可读性、操作反馈等实际体验。三者互相补充。自动测试通过后，仍要人工检查键盘遮挡等体验；每次改动后也要重新验证。Xcode 的测试能力见[测试入门](https://developer.apple.com/documentation/xcode/testing-your-apps-in-xcode)。可以先把最关键的“新增 → 保存 → 重启 → 读取”保护起来，再按风险补测试。
 
 ## 遇到白屏，按证据排查
 
