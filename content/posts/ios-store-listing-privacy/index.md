@@ -25,24 +25,24 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
 动手整理前，先按受众列出上架材料。
 
 | 材料 | 给谁看 | 怎样准备 |
-| --- | --- | --- |
+|---|---|---|
 | 名称、副标题、介绍、关键词 | 商店用户 | 说明功能与使用条件，不堆无法验证的宣传词 |
 | 图标与截图 | 商店用户 | 与实际应用一致，使用虚构示例数据 |
 | 支持网址、隐私政策 | 用户与审核员 | 公开可访问，内容对应真实实现 |
 | 年龄分级、内容与版权信息 | Apple 与用户 | 按实际内容回答 |
 | 联系人、演示登录与操作说明 | 审核团队 | 有效、可复现，与公开文案分开保存 |
 
-支持页应告诉用户如何反馈问题，隐私政策应解释实际数据处理；审核密码也不应该出现在公开介绍中。
+每个链接指向对应的具体页面。支持页应告诉用户如何反馈问题，隐私政策应解释实际数据处理；审核密码也不应该出现在公开介绍中。
 
 ## 截图先确认语言和设备
 
-准备清单里的截图时，先分清中英文商店本地化。你需要选择相应语言，填写对应文案，并上传那种语言的图片。再核对设备类别、像素尺寸与方向。iPhone 和 iPad 截图、App 预览视频、自定义产品页（推广页）素材各有入口，按需上传。不要只看“可以拖文件”就直接上传。按[截图规格页](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)列出的设备，选真机或在电脑上模拟该设备运行后截图。
+准备清单里的截图时，先分清中英文商店本地化。你需要选择相应语言，填写对应文案，并上传那种语言的图片，然后再核对设备类别、像素尺寸与方向。iPhone 和 iPad 截图、App 预览视频、用于自定义产品页的宣传素材各有上传入口。不要只看“可以拖文件”就直接上传。
 
-合规的宣传排版可以解释功能，但不能用不存在的功能或虚构界面误导用户。上传入口与限制见[截图上传说明](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)。对口袋清单，截图顺序可以是添加事项、查看未完成、管理已完成，而不是连续放三张登录页。截图上别留下个人姓名、真实客户内容或测试密码。
+在[截图规格页](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/)核对当前要求，使用目标模拟器或真机截取实际界面。合规的宣传排版可以解释功能，但不能用不存在的功能或虚构界面误导用户。上传入口与限制见[截图上传说明](https://developer.apple.com/help/app-store-connect/manage-app-information/upload-app-previews-and-screenshots/)。对口袋清单，截图顺序可以是添加事项、查看未完成、管理已完成，而不是连续放三张登录页。截图上别留下个人姓名、真实客户内容或测试密码。
 
 ## 四种“隐私”要分开理解
 
-截图之外，清单里的隐私分四项：**隐私政策**是给用户看的说明；**商店隐私标签**是后台填写的数据收集和使用声明；**系统权限说明**是在访问相机等资源时告诉用户原因；**隐私清单（Privacy Manifest）**是应用和部分依赖（外部组件）供系统读取的声明文件。核对数据收集时，广告只是其中一项。你还需要看登录、分析、崩溃报告、服务器日志和[第三方组件](https://developer.apple.com/documentation/xcode/adding-package-dependencies-to-your-app)。先画出实际数据流：
+截图之外，清单里的隐私分四项：**隐私政策**是给用户看的说明；**商店隐私标签**是后台填写的数据收集和使用声明；**系统权限说明**是在访问相机等资源时告诉用户原因；**隐私清单（Privacy Manifest）**是工程和部分依赖需要提供的机器可读声明。核对数据收集时，广告只是其中一项。你还需要看登录、分析、崩溃报告、服务器日志和第三方 SDK。先画出实际数据流：
 
 ```text
 用户输入 → 手机本地保存
@@ -51,11 +51,11 @@ tags: ["ios", "app-store-connect", "privacy", "localization"]
          → 保存多久、怎样删除？
 ```
 
-Apple 的“收集”指数据离开设备后仍可被访问，超过实时处理所需时间。填写前逐项对照 [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) 中的收集定义。
+只在设备上处理的数据与离开设备的数据，Apple 有不同口径。填写前逐项对照 [App Privacy Details](https://developer.apple.com/app-store/app-privacy-details/) 中的收集定义。
 
 ## 示例也可能涉及隐私清单
 
-核对隐私清单时，也要看[第 02 篇的 `@AppStorage` 示例](/posts/ios-first-xcode-app/)。它通过 UserDefaults 保存数值，这是代码使用的系统接口（API）；分发前按[官方列表](https://developer.apple.com/documentation/bundleresources/describing-use-of-required-reason-api)核对所用接口与理由，将用途对应的理由代码[填入隐私清单](https://developer.apple.com/documentation/technotes/tn3183-adding-required-reason-api-entries-to-your-privacy-manifest)。按上述列表检查自己的代码，再核对外部组件的清单与文档。不要为了通过校验随便填理由代码，按[隐私清单文档](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)和实际调用核查。
+第 02 篇用 `@AppStorage` 学习保存一个数值。准备分发时，还要核对它背后的 UserDefaults 等 API 是否涉及“必须说明使用理由的 API”，并选择与实际用途对应的官方理由。对照这类 API 检查自己的代码，再核对外部组件的清单与文档。不要为了通过校验随便填理由代码，按[隐私清单文档](https://developer.apple.com/documentation/bundleresources/adding-a-privacy-manifest-to-your-app-or-third-party-sdk)和实际调用核查。
 
 同样，使用登录、定位或相机时，应先明确是否真的必要，再处理对应政策和权限。若应用支持创建账号，还需按[审核指南的账号删除要求](https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage)提供应用内发起删除的能力；退出登录和删除应用不等于删除服务端账号。教学计数片段只做演示，送审按完整工程核查。
 
