@@ -16,13 +16,13 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 [系列目录](/ios-app-release/) · 官方规则核对：2026-12-06。
 
-第 01 篇讲清了开发者账号怎么选，用免费身份就能在 Mac 上安装开发工具 Xcode 开始学习。打开 Xcode 后，左边是文件，顶部是设备，中间又有项目设置。这一篇只完成一件事：创建一个工程，在模拟器里改出可见行为，再确认数据能留下来。我们用一个“完成事项计数”的小实验认识工具。
+第 01 篇讲清了开发者账号怎么选，用免费身份就能在 Mac 上安装开发工具 Xcode 开始学习。打开 Xcode 后，左边是文件，顶部是设备，中间又有项目设置。先不要试图记住每个面板。这一篇只完成一件事：创建一个工程，在模拟器里改出可见行为，再确认数据能留下来。我们用一个“完成事项计数”的小实验认识工具。
 
 <!--more-->
 
 ## 创建工程时怎么填
 
-做这个实验，先从 Mac App Store 安装 Xcode。首次启动按提示安装需要的平台组件。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。产品名可以填 `Counter`，界面选择 SwiftUI、语言选择 Swift。暂时不启用不理解的数据、云同步或其他额外能力。组织标识填写自己规划的反向域名式前缀，再检查最终 Bundle ID 是否唯一。各版本 Xcode 的按钮位置见[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)。
+从 Mac App Store 安装 Xcode。首次启动按提示安装需要的平台组件。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。产品名可以填 `Counter`，界面选择 SwiftUI、语言选择 Swift。暂时不启用不理解的数据、云同步或其他额外能力。组织标识填写自己规划的反向域名式前缀，再检查最终 Bundle ID 是否唯一。各版本 Xcode 的按钮位置见[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)。
 
 ## 只认识五个位置
 
@@ -36,7 +36,7 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 | 运行设备 | 这次在模拟器还是实际 iPhone 上执行 |
 | 编辑区与调试区 | 改代码、看错误和运行日志 |
 
-点工程图标后出现的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。你可以用较新的工具构建支持较旧系统的应用，但调用新 API 时仍需考虑兼容性。
+点工程图标后出现的 Deployment Target 是应用支持的最低系统版本，不是开发电脑安装的系统版本。软件开发工具包（SDK）用于构建应用。你可以用较新的工具构建支持较旧系统的应用，但调用新 API 时仍需考虑兼容性。
 
 ## 做一个可重复的小实验
 
