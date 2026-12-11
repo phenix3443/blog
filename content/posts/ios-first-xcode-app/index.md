@@ -22,21 +22,21 @@ tags: ["ios", "xcode", "swiftui", "swift"]
 
 ## 创建工程时怎么填
 
-准备做这个计数应用时，先从 Mac App Store 或 Apple 官方下载渠道安装与 Mac 系统兼容的 Xcode，才能建出装代码和设置的工程。首次启动按提示安装需要的平台组件。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。暂时不启用不理解的数据、云同步或其他额外能力。组织标识填写自己规划的反向域名式前缀，再检查最终 Bundle ID 是否唯一。具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
+从 Mac App Store 或 Apple 官方渠道安装兼容当前 Mac 系统的 Xcode，用它创建存放代码和设置的工程。首次启动安装 iOS 平台支持和模拟器运行环境。选择新建项目中的 iOS App 模板；不同 Xcode 版本可能先显示“App”，再让你选择模板。产品名可以填 `PocketList`，界面选择 SwiftUI、语言选择 Swift。数据存储 Storage 选 None，云同步 Host in CloudKit 保持未勾选。组织标识可自拟 `cn.zhangsan`，把 `zhangsan` 换成自己的名字，与产品名组成应用唯一标识 Bundle ID，真机运行时按 Xcode 重名提示修改。具体按钮布局以[创建 Xcode 项目文档](https://developer.apple.com/documentation/xcode/creating-an-xcode-project-for-an-app)和当前安装版本为准。
 
 ## 只认识五个位置
 
-填好这些选项并创建完成后，Xcode 会打开新工程，动手改代码并运行前先认清界面里这五个位置。
+建好后，左侧蓝色工程图标管理文件，点它找 TARGETS；顶部选方案和设备，中央改代码，底部看日志。
 
 | 位置或名词 | 现在需要知道什么 |
 |---|---|
 | 工程（Project） | 组织源文件和配置 |
-| 构建目标（Target） | 这次要产出哪个应用或测试包 |
-| 构建方案（Scheme） | 如何构建、运行和测试这些目标 |
+| 构建目标（Target） | 把代码变成应用叫构建；选 PocketList，测试包检查代码 |
+| 构建方案（Scheme） | 设置构建、运行和测试；本次用默认 PocketList |
 | 运行设备 | 这次在模拟器还是实际 iPhone 上执行 |
 | 编辑区与调试区 | 改代码、看错误和运行日志 |
 
-点工程图标后出现的 Deployment Target 是应用支持的最低系统版本。软件开发工具包（SDK）用于构建应用。你可以用较新的工具构建支持较旧系统的应用，但调用新 API 时仍需考虑兼容性。
+工程设置中的 Deployment Target 是最低支持版本。软件开发工具包（SDK）随 Xcode 安装，提供生成应用所需功能。新工具也能支持旧系统；系统功能接口（API）的支持版本看 Xcode 提示，计数实验用默认设置。
 
 ## 做一个可重复的小实验
 
