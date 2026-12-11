@@ -11,10 +11,8 @@ import subprocess
 import sys
 import time
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 SIMULATOR = "Device Hub"
 BOOT_WAIT = 900  # Xcode 27 runs Simulator as the app Device Hub
-AX = os.path.join(HERE, "ax.js")
 WORK = os.path.expanduser("~/Captures")
 NAME = re.compile(r"^[a-z0-9-]{1,60}$")
 FIELD = re.compile(r"^[A-Za-z0-9 ._-]{1,60}$")
@@ -27,8 +25,8 @@ class Failed(Exception):
 
 
 def ax(*args: str, check=True) -> str:
-    # AX_BIN: ax.swift compiled; osascript's JavaScript takes minutes to walk Xcode's main window
-    cmd = [os.environ["AX_BIN"]] if os.environ.get("AX_BIN") else ["osascript", "-l", "JavaScript", AX]
+    # AX_BIN: ax.swift compiled (osascript's JavaScript took minutes to walk Xcode's main window)
+    cmd = [os.environ["AX_BIN"]]
     try:
         p = subprocess.run(cmd + list(args), capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired:
