@@ -475,7 +475,8 @@ class Run:
             if of == "screen":
                 box = None
             else:
-                ws = [w for w in windows() if w["frame"]]
+                # accessibility stops answering during a preview build; the window server still answers
+                ws = [w for w in windows() if w["frame"]] or json.loads(ax("cgwindows", "Xcode") or "[]")
                 if of == "apps":
                     ws += json.loads(ax("cgwindows", SIMULATOR) or "[]")
                 elif of == "dialog":
