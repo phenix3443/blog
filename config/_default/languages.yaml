@@ -23,33 +23,43 @@ en:
       comment: If this post helped you, feel free to support my work.
   menus:
     main:
-      - identifier: posts
-        name: Posts
-        pre: '<i class="fa-solid fa-feather fa-fw fa-sm" aria-hidden="true"></i> '
-        pageRef: /posts
-        weight: 1
       - identifier: archives
         name: Archives
         pre: '<i class="fa-solid fa-box-archive fa-fw fa-sm" aria-hidden="true"></i> '
         pageRef: /archives
-        weight: 2
+        weight: 1
       - identifier: categories
         name: Categories
         pre: '<i class="fa-solid fa-folder-tree fa-fw fa-sm" aria-hidden="true"></i> '
         pageRef: /categories
-        weight: 3
+        weight: 2
       - identifier: tags
         name: Tags
         pre: '<i class="fa-solid fa-tags fa-fw fa-sm" aria-hidden="true"></i> '
         pageRef: /tags
+        weight: 3
+      - identifier: projects
+        name: Projects
+        pre: '<i class="fa-solid fa-diagram-project fa-fw fa-sm" aria-hidden="true"></i> '
+        pageRef: /projects
         weight: 4
+      - identifier: life
+        name: Life
+        pre: '<i class="fa-solid fa-mug-hot fa-fw fa-sm" aria-hidden="true"></i> '
+        pageRef: /life
+        weight: 5
+      - identifier: uses
+        name: Uses
+        pre: '<i class="fa-solid fa-toolbox fa-fw fa-sm" aria-hidden="true"></i> '
+        pageRef: /uses
+        weight: 6
       - identifier: guestbook
         name: Guestbook
         pre: '<i class="fa-solid fa-comments fa-fw fa-sm" aria-hidden="true"></i> '
         pageRef: /guestbook
-        weight: 5
+        weight: 7
       - identifier: about
         name: About
         pre: '<i class="fa-solid fa-circle-info fa-fw fa-sm" aria-hidden="true"></i> '
         pageRef: /about
-        weight: 6
+        weight: 8
