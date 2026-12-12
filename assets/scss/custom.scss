@@ -25,38 +25,19 @@
 }
 
 :root {
-  --blog-violet: light-dark(rgb(124 108 224 / 34%), rgb(138 122 235 / 32%));
-  --blog-peach: light-dark(rgb(244 152 118 / 30%), rgb(244 154 122 / 24%));
-  --blog-mint: light-dark(rgb(68 198 174 / 30%), rgb(86 204 182 / 28%));
+  --blog-aurora-1: light-dark(rgb(108 92 231 / 24%), rgb(138 122 245 / 26%));
+  --blog-aurora-2: light-dark(rgb(56 189 248 / 22%), rgb(56 189 248 / 22%));
+  --blog-aurora-3: light-dark(rgb(52 211 153 / 20%), rgb(52 211 153 / 22%));
+  --blog-aurora-4: light-dark(rgb(192 132 252 / 20%), rgb(192 132 252 / 22%));
+  --blog-aurora-gap: transparent;
 }
 
-@keyframes blog-ambient-drift-a {
+@keyframes blog-aurora-flow {
   0% {
-    transform: translate3d(-14%, -6%, 0) rotate(-7deg) scale(0.95);
-    opacity: 0.85;
-  }
-  50% {
-    transform: translate3d(13%, 7%, 0) rotate(6deg) scale(1.12);
-    opacity: 1;
+    background-position: 0% 50%;
   }
   100% {
-    transform: translate3d(-8%, 9%, 0) rotate(3deg) scale(1.04);
-    opacity: 0.88;
-  }
-}
-
-@keyframes blog-ambient-drift-b {
-  0% {
-    transform: translate3d(12%, 7%, 0) rotate(7deg) scale(1.08);
-    opacity: 0.82;
-  }
-  50% {
-    transform: translate3d(-14%, -6%, 0) rotate(-6deg) scale(0.94);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(9%, -9%, 0) rotate(-3deg) scale(1.1);
-    opacity: 0.86;
+    background-position: 200% 50%;
   }
 }
 
@@ -65,52 +46,66 @@
   isolation: isolate;
   overflow-x: clip;
 
+  // 顶部极光光带：斜向平行光束平稳横向流动，不做旋转或缩放，避免晕眩感
   &::before,
   &::after {
     content: "";
     position: absolute;
-    inset: -8rem -18% auto;
+    inset: 0 0 auto;
     z-index: -1;
     pointer-events: none;
-    filter: blur(44px);
-    will-change: transform, opacity;
-    mask-image: linear-gradient(180deg, #000 58%, transparent 100%);
+    mask-image: radial-gradient(ellipse 92% 78% at 50% 0%, #000 30%, transparent 100%);
   }
 
   &::before {
-    block-size: min(56svh, 30rem);
-    background:
-      radial-gradient(ellipse 46% 32% at 22% 32%, var(--blog-violet), transparent 68%),
-      radial-gradient(ellipse 44% 30% at 78% 30%, var(--blog-peach), transparent 68%);
-    opacity: 0.52;
-    animation: blog-ambient-drift-a 10s ease-in-out infinite alternate;
+    block-size: min(44svh, 24rem);
+    background-image: repeating-linear-gradient(
+      108deg,
+      var(--blog-aurora-gap) 0%,
+      var(--blog-aurora-1) 8%,
+      var(--blog-aurora-2) 16%,
+      var(--blog-aurora-3) 24%,
+      var(--blog-aurora-gap) 32%,
+      var(--blog-aurora-4) 40%,
+      var(--blog-aurora-2) 48%,
+      var(--blog-aurora-gap) 56%
+    );
+    background-size: 200% 100%;
+    filter: blur(14px);
+    opacity: 0.55;
+    animation: blog-aurora-flow 22s linear infinite;
   }
 
   &::after {
-    block-size: min(50svh, 26rem);
-    background:
-      radial-gradient(ellipse 48% 30% at 52% 66%, var(--blog-mint), transparent 70%);
-    opacity: 0.44;
-    animation: blog-ambient-drift-b 13s ease-in-out infinite alternate;
+    block-size: min(38svh, 20rem);
+    background-image: repeating-linear-gradient(
+      102deg,
+      var(--blog-aurora-gap) 0%,
+      var(--blog-aurora-gap) 12%,
+      var(--blog-aurora-2) 17%,
+      var(--blog-aurora-gap) 22%,
+      var(--blog-aurora-3) 29%,
+      var(--blog-aurora-gap) 36%,
+      var(--blog-aurora-1) 43%,
+      var(--blog-aurora-gap) 50%
+    );
+    background-size: 200% 100%;
+    filter: blur(6px);
+    opacity: 0.35;
+    animation: blog-aurora-flow 30s linear infinite reverse;
   }
 
   &:has(.home) {
     &::before {
-      block-size: max(108svh, 48rem);
-      background:
-        radial-gradient(ellipse 48% 34% at 20% 30%, var(--blog-violet), transparent 66%),
-        radial-gradient(ellipse 46% 32% at 80% 34%, var(--blog-peach), transparent 66%);
-      opacity: 1;
-      animation: blog-ambient-drift-a 9s ease-in-out infinite alternate;
+      block-size: max(68svh, 34rem);
+      opacity: 0.95;
+      animation: blog-aurora-flow 16s linear infinite;
     }
 
     &::after {
-      block-size: max(108svh, 48rem);
-      background:
-        radial-gradient(ellipse 50% 34% at 54% 70%, var(--blog-mint), transparent 68%),
-        radial-gradient(ellipse 38% 28% at 26% 64%, var(--blog-violet), transparent 70%);
-      opacity: 0.94;
-      animation: blog-ambient-drift-b 12s ease-in-out infinite alternate;
+      block-size: max(58svh, 28rem);
+      opacity: 0.65;
+      animation: blog-aurora-flow 24s linear infinite reverse;
     }
   }
 }
@@ -119,7 +114,6 @@
   .fi-container::before,
   .fi-container::after {
     animation: none;
-    will-change: auto;
   }
 }
 
