@@ -32,7 +32,6 @@ Most of my desk choices optimize for long coding sessions and wrist/neck comfort
   - **HHKB Professional 2 Type-S** (modded with Dual Mode Controller) & **HHKB Professional BT**: Compact Topre favorites with acrylic dust cover
   - **Microsoft Universal Foldable Keyboard**: Ultralight travel backup
 - **Mice**
-  - **Logitech MX Vertical**: Reduces forearm pronation during long sessions
   - **Logitech MX Master 3**: Main desktop mouse
   - **Logitech MX Anywhere 3**: Portable travel mouse
 - **Desk, Seating & Power**

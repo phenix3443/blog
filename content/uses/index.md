@@ -32,7 +32,6 @@ reading_time: false
   - **HHKB Professional 2 Type-S**（改 Dual Mode Controller 双模主控）& **HHKB Professional BT**：静电容便携与主力替代，配亚克力防尘罩
   - **微软通用折叠键盘**：出门临时应急输入
 - **鼠标**
-  - **Logitech MX Vertical**：垂直握姿减少前臂旋前疲劳
   - **Logitech MX Master 3**：桌面主力办公鼠
   - **Logitech MX Anywhere 3**：外出便携鼠
 - **桌椅与供电**
