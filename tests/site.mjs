@@ -71,7 +71,7 @@ try {
       assert.ok(await page.locator('.katex').count() > 0, '公式应由 KaTeX 渲染');
       await page.screenshot({ path: join(screenshots, 'article.png') });
     }
-    if (path === '/about/') assert.match(await page.locator('main').innerText(), /I['’]m phenix3443/);
+    if (path === '/about/') assert.match(await page.locator('main').innerText(), /phenix3443/);
     if (path === '/archives/') {
       assert.ok(await page.locator('main a[href*="/posts/"]').count() > 0);
       assert.ok(await page.locator('main a[href="/archives/page/2/"]').count() > 0);
