@@ -107,6 +107,13 @@ contribution:
   enable: true
   max_years: 0
 
+tag_cloud:
+  enable: true
+  min: 14
+  max: 34
+  peak_count: 10
+  orderby: name
+
 visitor_statistics:
   enable: true
   source: /api/visitor-stats
