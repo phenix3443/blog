@@ -1,6 +1,6 @@
 ---
 title: "装备"
-description: "phenix3443 的日常软硬件装备清单：主力开发机、人体工学外设、音频阅读设备、Home-Lab 自托管集群、AI 编程工具链与博客技术栈。"
+description: "phenix3443 的日常软硬件装备清单：主力开发机与本地主机、人体工学外设、音频阅读设备、Home-Lab 基础设施、AI 编程工具链与博客技术栈。"
 layout: single
 reward: false
 comment: true
@@ -10,12 +10,16 @@ reading_time: false
 
 受 [uses.tech](https://uses.tech/) 启发，这里记录我日常写代码、搭服务、阅读与生活里用到的硬件设备、桌面外设、工具链和基础设施。清单会随设备更新持续维护。
 
-## 主力开发设备
+## 电脑与主机
 
-| 设备 | 核心配置 | 主要用途 |
+| 设备 | 核心配置 | 系统与主要用途 |
 | --- | --- | --- |
-| **MacBook Pro（M4 Pro）** | 14 核 M4 Pro · 48 GB 统一内存 · 2 TB SSD | 主力移动开发机，日常编码、架构设计与远程运维 |
-| **Mac mini（2018 Intel）** | Intel Core i7-8700B（6 核 12 线程）· 32 GB 内存 · 1 TB SSD | macOS 辅助构建机与 CI Runner |
+| **MacBook Pro（M4 Pro）** | 14 核 M4 Pro · 48 GB 统一内存 · 2 TB SSD | macOS，主力移动开发机，日常编码、架构设计与远程运维 |
+| **Mac mini M4 Pro（mini-m4）** | 12 核 M4 Pro（8 性能核 + 4 能效核）· 24 GB 内存 · 内置 500 GB + 外置 7 TB NVMe | macOS + Lima 虚拟机，家庭生产 K3s 集群宿主机 |
+| **Intel NUC 10（nuc）** | NUC10i7FNH · Intel Core i7-10710U（6 核 12 线程）· 海盗船 32 GB DDR4 2666 · Samsung 970 EVO Plus 1 TB | Ubuntu LTS，监控探针、指标采集与常驻 Linux 服务 |
+| **AZW EQ（eq）** | Intel N100（4 核 4 线程）· 16 GB 内存 · Samsung 970 EVO Plus 1 TB · 双 Intel I225-V 网口 | Windows 11，低功耗迷你主机与 Windows CI 构建节点 |
+| **Mac mini 2018（mini）** | Intel Core i7-8700B（6 核 12 线程）· 32 GB 内存 · 1 TB SSD | macOS，辅助构建机与 macOS CI Runner |
+| **Raspberry Pi 5（raspb5）** | Model B · ARM Cortex-A76 四核 · 8 GB 内存 · Samsung 970 EVO 1 TB | Debian，轻量常驻服务与边缘实验（另有早期 Raspberry Pi 4B） |
 
 ## 桌面与人体工学外设
 
@@ -49,20 +53,11 @@ reading_time: false
 - **娱乐与健身**
   - **Nintendo Switch（日版）+ 健身环大冒险**：居家有氧放松
 
-## Home-Lab 与自托管基础设施
-
-### 本地节点
-
-| 节点 | 硬件规格 | 系统与职责 |
-| --- | --- | --- |
-| **Mac mini（M4 Pro）** | 12 核 M4 Pro（8 性能核 + 4 能效核）· 24 GB 内存 · 内置 500 GB + 外置 7 TB NVMe | macOS + Lima 虚拟机，承载家庭生产 K3s 集群 |
-| **Intel NUC 10（NUC10i7FNH）** | Intel Core i7-10710U（6 核 12 线程）· 海盗船 32 GB DDR4 2666 · Samsung 970 EVO Plus 1 TB | Ubuntu LTS，运行监控探针、指标采集与常驻 Linux 服务 |
-| **AZW EQ（N100）** | Intel N100（4 核 4 线程）· 16 GB 内存 · Samsung 970 EVO Plus 1 TB · 双 Intel I225-V 网口 | Windows 11，低功耗迷你主机与 Windows CI 构建节点 |
-| **Raspberry Pi 5（Model B）** | ARM Cortex-A76 四核 · 8 GB 内存 · Samsung 970 EVO 1 TB | Debian，轻量常驻服务与边缘节点实验（另有早期 Raspberry Pi 4B） |
+## Home-Lab 存储、网络与远端资源
 
 ### 外置与归档存储
 
-- **生产 NVMe 阵列（7 TB）**：四块外置固态硬盘直通给家庭生产 K3s 虚拟机
+- **生产 NVMe 阵列（7 TB）**：四块外置固态硬盘直通给 `mini-m4` 家庭生产 K3s 虚拟机
   - **Samsung SSD 980 PRO（1 TB）**：核心数据与 etcd 快照
   - **Samsung SSD 970 EVO Plus（2 TB）**：应用持久化存储
   - **aigo NVMe SSD P7000D（2 TB）**：大体积数据与镜像缓存
