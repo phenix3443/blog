@@ -42,10 +42,9 @@ try {
   assert.equal(await page.locator('.home-profile').getAttribute('data-fullscreen') !== null, true);
   const statisticIds = ['page_pv', 'page_uv', 'today_pv', 'today_uv', 'site_pv', 'site_uv'];
   for (const id of statisticIds) {
-    assert.equal(await page.locator(`#busuanzi_${id}`).count(), 1);
-    assert.equal(await page.locator(`#busuanzi_${id}`).innerText(), '—');
+    assert.equal(await page.locator(`#visitor_${id}`).count(), 1);
+    assert.equal(await page.locator(`#visitor_${id}`).innerText(), '—');
   }
-  assert.equal(await page.locator('script[src*="cdn.busuanzi.cc"]').count(), 0, '本地预览不加载线上计数服务');
   assert.equal(await page.getByRole('button', { name: /blog 子菜单/ }).count(), 0);
   await page.screenshot({ path: join(screenshots, 'home-desktop.png') });
 
@@ -137,19 +136,17 @@ try {
   });
   const fixtureCounts = { page_pv: 11, page_uv: 7, today_pv: 30, today_uv: 19, site_pv: 1000, site_uv: 300 };
   let counterLoads = 0;
-  await statsContext.route('https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js', route => {
+  await statsContext.route('https://blog.panghuli.cn/api/visitor-stats', route => {
     counterLoads += 1;
-    return route.fulfill({ contentType: 'application/javascript', body:
-      `for (const [id, value] of Object.entries(${JSON.stringify(fixtureCounts)})) {
-         document.querySelectorAll('#busuanzi_' + id).forEach(node => { node.textContent = value; });
-       }` });
+    assert.equal(route.request().method(), 'POST');
+    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(fixtureCounts) });
   });
   const statsPage = await statsContext.newPage();
   for (const path of ['/', '/posts/cryptography-in-blockchain/']) {
     await statsPage.goto('https://blog.panghuli.cn' + path, { waitUntil: 'networkidle' });
     for (const [id, value] of Object.entries(fixtureCounts)) {
-      assert.equal(await statsPage.locator(`#busuanzi_${id}`).count(), 1);
-      assert.equal(await statsPage.locator(`#busuanzi_${id}`).innerText(), String(value));
+      assert.equal(await statsPage.locator(`#visitor_${id}`).count(), 1);
+      assert.equal(await statsPage.locator(`#visitor_${id}`).innerText(), String(value));
     }
   }
   assert.equal(counterLoads, 2, '每页只加载一次计数服务');

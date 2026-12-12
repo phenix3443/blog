@@ -89,7 +89,7 @@ contribution:
 
 visitor_statistics:
   enable: true
-  source: https://cdn.busuanzi.cc/busuanzi/3.6.9/busuanzi.min.js
+  source: /api/visitor-stats
 
 custom_partials:
   profile: [custom/visitor-stats.html]
