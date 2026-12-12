@@ -22,7 +22,7 @@ footer:
   enable: true
   since: "2016"
   powered:
-    enable: false
+    enable: true
 
 home:
   profile:
@@ -92,6 +92,4 @@ visitor_statistics:
   source: /api/visitor-stats
 
 custom_partials:
-  profile: [custom/visitor-stats.html]
-  footer: [custom/visitor-stats-footer.html]
   assets: [custom/visitor-stats-assets.html, custom/figure-viewer-assets.html]
