@@ -10,6 +10,9 @@ en:
   params:
     description: Engineering notes on AI agents, Go, systems, and web development.
     keywords: [Hugo, Go, AI Agents, Engineering Blog]
+    header:
+      title:
+        name: Explore Without Limits
     home:
       profile:
         subtitle: See the world from a different angle.

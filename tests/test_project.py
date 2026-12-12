@@ -23,7 +23,7 @@ class ProjectChecks(unittest.TestCase):
                 self.assertEqual(config["baseurl"].rstrip("/"), f"https://{domain}")
                 self.assertEqual([module["path"] for module in config["module"]["imports"]],
                                  ["github.com/hugo-fixit/FixIt"])
-                self.assertEqual(config["params"]["header"]["title"]["name"], "phenix3443")
+                self.assertEqual(config["params"]["header"]["title"]["name"], "探索世界，永无止境")
                 self.assertEqual(config["defaultcontentlanguage"], "zh-cn")
 
     def test_pages_deploy_keeps_configured_base_url(self):
