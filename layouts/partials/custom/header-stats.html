@@ -1,4 +1,4 @@
-{{- $defaultSite := site.Sites.Default -}}
+{{- $defaultSite := hugo.Sites.Default -}}
 {{- $posts := where $defaultSite.RegularPages "Section" "posts" -}}
 {{- $postCount := len $posts -}}
 {{- $totalWords := 0 -}}
