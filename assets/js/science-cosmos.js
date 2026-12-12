@@ -32,6 +32,8 @@
   let stars = [];
   let glyphs = [];
   let constellations = [];
+  let molecules = [];
+  let helices = [];
   let t = 0;
   let rafId = null;
 
@@ -96,6 +98,37 @@
     };
   }
 
+  function createMolecule() {
+    const kinds = ['benzene', 'naphthalene', 'tri', 'chain'];
+    return {
+      x: rand(width),
+      y: rand(height),
+      vx: (Math.random() - 0.5) * 0.24,
+      vy: (Math.random() - 0.5) * 0.22,
+      rot: rand(Math.PI * 2),
+      vrot: (Math.random() - 0.5) * 0.0022,
+      r: 18 + rand(14),
+      kind: kinds[Math.floor(rand(kinds.length))],
+      phase: rand(Math.PI * 2),
+      blinkSpeed: 0.008 + rand(0.012),
+    };
+  }
+
+  function createHelix() {
+    return {
+      x: rand(width),
+      y: rand(height),
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: (Math.random() - 0.5) * 0.18,
+      rot: (Math.random() - 0.5) * 1.1,
+      vrot: (Math.random() - 0.5) * 0.0009,
+      len: 140 + rand(90),
+      amp: 13 + rand(7),
+      phase: rand(Math.PI * 2),
+      blinkSpeed: 0.009 + rand(0.012),
+    };
+  }
+
   function buildConstellations() {
     const anchors = [
       [0.11, 0.22],
@@ -118,12 +151,6 @@
     const accentStroke = dark
       ? `rgba(125, 211, 252, ${(0.16 * layerScale).toFixed(3)})`
       : `rgba(79, 70, 229, ${(0.12 * layerScale).toFixed(3)})`;
-    const chemStroke = dark
-      ? `rgba(52, 211, 153, ${(0.15 * layerScale).toFixed(3)})`
-      : `rgba(16, 185, 129, ${(0.13 * layerScale).toFixed(3)})`;
-    const bioStroke = dark
-      ? `rgba(251, 113, 133, ${(0.14 * layerScale).toFixed(3)})`
-      : `rgba(225, 29, 72, ${(0.11 * layerScale).toFixed(3)})`;
 
     ctx.save();
     ctx.lineWidth = 1;
@@ -164,56 +191,98 @@
     }
     ctx.setLineDash([]);
 
-    // 2. 左下角：化学苯环分子键群（窄屏隐藏避免拥挤）
-    if (width >= 768) {
-      const bx = width * 0.10;
-      const by = height * 0.78;
-      const br = 32;
-      ctx.strokeStyle = chemStroke;
-      const drawHex = (hx, hy, r, withInner) => {
+    // 2. 漂移自转的化学有机分子式（苯环 / 萘双环 / 三环 / 支链）
+    const drawHex = (hx, hy, r, withInner) => {
+      ctx.beginPath();
+      for (let k = 0; k < 6; k++) {
+        const ang = (Math.PI / 3) * k - Math.PI / 6;
+        const px = hx + Math.cos(ang) * r;
+        const py = hy + Math.sin(ang) * r;
+        if (k === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.stroke();
+      if (withInner) {
         ctx.beginPath();
-        for (let k = 0; k < 6; k++) {
-          const ang = (Math.PI / 3) * k - Math.PI / 6;
-          const px = hx + Math.cos(ang) * r;
-          const py = hy + Math.sin(ang) * r;
-          if (k === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.closePath();
+        ctx.arc(hx, hy, r * 0.56, 0, Math.PI * 2);
         ctx.stroke();
-        if (withInner) {
-          ctx.beginPath();
-          ctx.arc(hx, hy, r * 0.58, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      };
-      drawHex(bx, by, br, true);
-      drawHex(bx + br * Math.sqrt(3), by, br, false);
-      drawHex(bx + br * Math.sqrt(3) * 0.5, by - br * 1.5, br, false);
+      }
+    };
+    for (const m of molecules) {
+      if (!reducedMotion) {
+        m.x += m.vx;
+        m.y += m.vy;
+        m.rot += m.vrot;
+        if (m.x < -120) m.x = width + 120;
+        if (m.x > width + 120) m.x = -120;
+        if (m.y < -120) m.y = height + 120;
+        if (m.y > height + 120) m.y = -120;
+      }
+      const wave = 0.45 + 0.55 * Math.sin(t * m.blinkSpeed + m.phase);
+      const ma = (dark ? 0.22 : 0.17) * layerScale * wave;
+      ctx.save();
+      ctx.translate(m.x, m.y);
+      ctx.rotate(m.rot);
+      ctx.strokeStyle = dark
+        ? `rgba(52, 211, 153, ${ma.toFixed(3)})`
+        : `rgba(16, 185, 129, ${ma.toFixed(3)})`;
+      const s = m.r * Math.sqrt(3);
+      drawHex(0, 0, m.r, true);
+      if (m.kind === 'naphthalene' || m.kind === 'tri') {
+        drawHex(s, 0, m.r, false);
+      }
+      if (m.kind === 'tri') {
+        drawHex(s * 0.5, -m.r * 1.5, m.r, false);
+      }
+      if (m.kind === 'chain') {
+        ctx.beginPath();
+        ctx.moveTo(m.r * 0.87, -m.r * 0.5);
+        ctx.lineTo(m.r * 1.65, -m.r * 0.95);
+        ctx.lineTo(m.r * 2.35, -m.r * 0.45);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
-      // 3. 右侧边缘：DNA 双螺旋细线与碱基对横梯
-      const hxBase = width * 0.92;
-      const hTop = height * 0.24;
-      const hLen = height * 0.50;
-      const amp = 20;
-      ctx.strokeStyle = bioStroke;
+    // 3. 漂移游动的生物 DNA 双螺旋与碱基对横梯
+    for (const h of helices) {
+      if (!reducedMotion) {
+        h.x += h.vx;
+        h.y += h.vy;
+        h.rot += h.vrot;
+        if (h.x < -160) h.x = width + 160;
+        if (h.x > width + 160) h.x = -160;
+        if (h.y < -160) h.y = height + 160;
+        if (h.y > height + 160) h.y = -160;
+      }
+      const wave = 0.42 + 0.58 * Math.sin(t * h.blinkSpeed + h.phase);
+      const ha = (dark ? 0.22 : 0.16) * layerScale * wave;
+      ctx.save();
+      ctx.translate(h.x, h.y);
+      ctx.rotate(h.rot);
+      ctx.strokeStyle = dark
+        ? `rgba(251, 113, 133, ${ha.toFixed(3)})`
+        : `rgba(225, 29, 72, ${ha.toFixed(3)})`;
+      const half = h.len * 0.5;
       for (let strand = 0; strand < 2; strand++) {
         ctx.beginPath();
-        for (let y = 0; y <= hLen; y += 6) {
-          const phase = y * 0.026 + t * 0.012 + strand * Math.PI;
-          const x = hxBase + Math.sin(phase) * amp;
-          if (y === 0) ctx.moveTo(x, hTop + y);
-          else ctx.lineTo(x, hTop + y);
+        for (let y = -half; y <= half; y += 6) {
+          const ph = y * 0.032 + t * 0.016 + h.phase + strand * Math.PI;
+          const x = Math.sin(ph) * h.amp;
+          if (y === -half) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
         }
         ctx.stroke();
       }
-      for (let y = 14; y < hLen; y += 22) {
-        const phase = y * 0.026 + t * 0.012;
+      for (let y = -half + 12; y < half - 8; y += 18) {
+        const ph = y * 0.032 + t * 0.016 + h.phase;
         ctx.beginPath();
-        ctx.moveTo(hxBase + Math.sin(phase) * amp, hTop + y);
-        ctx.lineTo(hxBase + Math.sin(phase + Math.PI) * amp, hTop + y);
+        ctx.moveTo(Math.sin(ph) * h.amp, y);
+        ctx.lineTo(Math.sin(ph + Math.PI) * h.amp, y);
         ctx.stroke();
       }
+      ctx.restore();
     }
 
     // 4. 散落星座连线与大小错落节点
@@ -246,8 +315,12 @@
 
     const starCount = width < 640 ? 90 : 165;
     const glyphCount = width < 640 ? 34 : 68;
+    const molCount = width < 640 ? 2 : 4;
+    const helixCount = width < 640 ? 1 : 3;
     stars = Array.from({ length: starCount }, createStar);
     glyphs = Array.from({ length: glyphCount }, createGlyph);
+    molecules = Array.from({ length: molCount }, createMolecule);
+    helices = Array.from({ length: helixCount }, createHelix);
     buildConstellations();
   }
 
