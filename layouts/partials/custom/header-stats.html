@@ -1,0 +1,44 @@
+{{- $defaultSite := site.Sites.Default -}}
+{{- $posts := where $defaultSite.RegularPages "Section" "posts" -}}
+{{- $postCount := len $posts -}}
+{{- $totalWords := 0 -}}
+{{- $totalImages := 0 -}}
+{{- range $posts -}}
+  {{- $totalWords = add $totalWords .WordCount -}}
+  {{- $totalImages = add $totalImages (len (.Resources.ByType "image")) -}}
+{{- end -}}
+{{- $isEn := eq site.Language.Lang "en" -}}
+{{- $wordLabel := "" -}}
+{{- if $isEn -}}
+  {{- if ge $totalWords 1000 -}}
+    {{- $wordLabel = printf "%.1fk" (div (float $totalWords) 1000.0) -}}
+  {{- else -}}
+    {{- $wordLabel = printf "%d" $totalWords -}}
+  {{- end -}}
+{{- else -}}
+  {{- if ge $totalWords 10000 -}}
+    {{- $wordLabel = printf "%.1f 万字" (div (float $totalWords) 10000.0) -}}
+  {{- else -}}
+    {{- $wordLabel = printf "%d 字" $totalWords -}}
+  {{- end -}}
+{{- end -}}
+<li class="menu-item header-stats-item">
+  <div class="header-stats-pill" aria-label="{{ if $isEn }}Site statistics{{ else }}站点统计{{ end }}">
+    <span class="header-stat" title="{{ if $isEn }}Posts{{ else }}文章数{{ end }}">
+      {{- dict "Class" "fa-regular fa-file-lines" | partial "plugin/icon.html" -}}
+      <span class="tabular-nums">{{ $postCount }}</span>{{ if $isEn }} posts{{ else }} 篇{{ end }}
+    </span>
+    <span class="header-stat" title="{{ if $isEn }}Total words{{ else }}总字数{{ end }}">
+      {{- dict "Class" "fa-regular fa-pen-to-square" | partial "plugin/icon.html" -}}
+      <span class="tabular-nums">{{ $wordLabel }}</span>
+    </span>
+    <span class="header-stat" title="{{ if $isEn }}Images{{ else }}图片数{{ end }}">
+      {{- dict "Class" "fa-regular fa-image" | partial "plugin/icon.html" -}}
+      <span class="tabular-nums">{{ $totalImages }}</span>{{ if $isEn }} imgs{{ else }} 图{{ end }}
+    </span>
+    <span class="header-stat" title="{{ if $isEn }}Total views{{ else }}总浏览量{{ end }}">
+      {{- dict "Class" "fa-regular fa-eye" | partial "plugin/icon.html" -}}
+      <span class="tabular-nums" data-visitor-stat="site_pv">—</span>
+    </span>
+  </div>
+</li>

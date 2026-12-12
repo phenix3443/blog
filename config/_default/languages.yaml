@@ -13,6 +13,9 @@ en:
     header:
       title:
         name: Explore Without Limits
+    home:
+      profile:
+        subtitle: See the world from a different angle.
     comment:
       giscus:
         lang: en
