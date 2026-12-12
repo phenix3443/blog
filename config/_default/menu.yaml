@@ -1,31 +1,41 @@
 main:
-  - identifier: posts
-    name: 文章
-    pre: '<i class="fa-solid fa-feather fa-fw fa-sm" aria-hidden="true"></i> '
-    pageRef: /posts
-    weight: 1
   - identifier: archives
     name: 归档
     pre: '<i class="fa-solid fa-box-archive fa-fw fa-sm" aria-hidden="true"></i> '
     pageRef: /archives
-    weight: 2
+    weight: 1
   - identifier: categories
     name: 分类
     pre: '<i class="fa-solid fa-folder-tree fa-fw fa-sm" aria-hidden="true"></i> '
     pageRef: /categories
-    weight: 3
+    weight: 2
   - identifier: tags
     name: 标签
     pre: '<i class="fa-solid fa-tags fa-fw fa-sm" aria-hidden="true"></i> '
     pageRef: /tags
+    weight: 3
+  - identifier: projects
+    name: 项目
+    pre: '<i class="fa-solid fa-diagram-project fa-fw fa-sm" aria-hidden="true"></i> '
+    pageRef: /projects
     weight: 4
+  - identifier: life
+    name: 生活
+    pre: '<i class="fa-solid fa-mug-hot fa-fw fa-sm" aria-hidden="true"></i> '
+    pageRef: /life
+    weight: 5
+  - identifier: uses
+    name: 装备
+    pre: '<i class="fa-solid fa-toolbox fa-fw fa-sm" aria-hidden="true"></i> '
+    pageRef: /uses
+    weight: 6
   - identifier: guestbook
     name: 留言板
     pre: '<i class="fa-solid fa-comments fa-fw fa-sm" aria-hidden="true"></i> '
     pageRef: /guestbook
-    weight: 5
+    weight: 7
   - identifier: about
     name: 关于
     pre: '<i class="fa-solid fa-circle-info fa-fw fa-sm" aria-hidden="true"></i> '
     pageRef: /about
-    weight: 6
+    weight: 8
