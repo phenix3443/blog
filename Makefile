@@ -5,6 +5,9 @@ export PATH := $(CURDIR)/node_modules/.bin:$(PATH)
 help: ## 列出常用命令
 	@awk -F ':.*?## ' 'NF==2 {printf "   %-16s%s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
+install-hooks: ## 启用仓库内 Git hooks（搭建流程变更提醒）
+	git config core.hooksPath .githooks
+
 install-sass: ## 安装直接运行 Hugo 所需的系统 Dart Sass
 	npm install --global sass-embedded@1.108.2
 
@@ -34,4 +37,4 @@ test: ## 构建并验证浏览器交互
 clean: ## 清理构建文件
 	rm -rf public
 
-.PHONY: help install-sass serve build fixit build-fixit check test clean
+.PHONY: help install-hooks install-sass serve build fixit build-fixit check test clean

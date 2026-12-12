@@ -83,6 +83,7 @@ tags: ["hugo", "blog", "cloudflare", "playwright", "static-site"]
    - `scripts/check_post_images.py`：约束文章配图必须本地化，检查图片尺寸、中文 `alt` 与 SVG 配色契约。
    - `tests/test_seo.py` 与 `tests/test_project.py`：校验 Sitemap、canonical、唯一 H1、内部链接可达性、JSON-LD 结构化数据及无警告构建。
    - `tests/hugo-release.test.cjs`：Node 单测，覆盖 Hugo 新稳定版自动检测与 Issue 提醒逻辑。
+   - `.githooks/pre-commit` 与 `.claude/settings.json`（调用 `scripts/check_blog_stack_doc.py`）：改动网站搭建流程、模板、脚本或配置但未同步更新本文时，在提交前自动提醒确认是否需要更新文档（确认无需更新时可通过 `SKIP_BLOG_STACK_DOC_CHECK=1` 放行）。
 2. **端到端浏览器回归（`npm test`）**
    - 完整执行 `hugo --gc --minify --cleanDestinationDir` 生产构建，再由 `tests/site.mjs` 拉起本地服务并用 Playwright 驱动真实浏览器巡检：首页、站内搜索、主题切换、归档、分类、标签云、关于页、数学公式、配图居中与点击缩放、移动端导航以及 6 项访客统计集成场景。
 
