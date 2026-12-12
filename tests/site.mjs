@@ -129,6 +129,14 @@ try {
   await page.locator('#header-mobile').getByRole('link', { name: '关于', exact: true }).click();
   await page.waitForURL('**/about/');
   await page.screenshot({ path: join(screenshots, 'about-mobile.png') });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(base + '/posts/openclaw-architecture/', { waitUntil: 'networkidle' });
+  await page.locator('#header-desktop .language-switch button').click();
+  await page.locator('#fi-submenu-language-desktop a', { hasText: 'English' }).click();
+  await page.waitForURL('**/en/posts/openclaw-architecture/');
+  assert.equal(await page.locator('html').getAttribute('lang'), 'en');
+  assert.match(await page.locator('h1').innerText(), /OpenClaw/i);
+
   const statsContext = await browser.newContext();
   await statsContext.route('https://blog.panghuli.cn/**', async route => {
     const url = new URL(route.request().url());
