@@ -52,7 +52,6 @@ Most of my desk choices optimize for long coding sessions and wrist/neck comfort
 
 ## Development & AI Toolchain
 
-- **Languages**: Go, Python, TypeScript / Node.js, Shell
 - **Editor & Terminal**: VS Code (heavily using Remote SSH), Git, tmux
 - **AI Coding Assistants**: Claude Code, Codex, and Antigravity for daily coding, source code analysis, code review, and multi-agent automation
 - **Infrastructure & Automation**:

@@ -52,7 +52,6 @@ reading_time: false
 
 ## 开发与 AI 工具链
 
-- **主要语言**：Go、Python、TypeScript / Node.js、Shell
 - **编辑器与终端**：VS Code（重度使用 Remote SSH 远程开发）、Git、tmux
 - **AI 编程助手**：Claude Code、Codex、Antigravity，用于日常开发、源码分析、代码审查与多 Agent 自动化协作
 - **基础设施与自动化**：
