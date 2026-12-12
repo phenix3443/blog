@@ -15,7 +15,6 @@ Inspired by [uses.tech](https://uses.tech/), this page documents the computers, 
 | Device | Specs | Role |
 | --- | --- | --- |
 | **MacBook Pro (M4 Pro)** | 14-core M4 Pro · 48 GB Unified Memory · 2 TB SSD | Primary mobile workstation for daily coding, architecture design, and remote ops |
-| **MacBook Pro (2021 M1 Max)** | 10-core CPU · 32-core GPU · 32 GB Unified Memory · 1 TB SSD | Secondary mobile workstation |
 | **Mac mini (2018 Intel)** | Intel Core i7-8700B (6C/12T) · 32 GB RAM · 1 TB SSD | Secondary macOS host and CI build runner |
 
 ## Desk & Ergonomic Peripherals
@@ -23,7 +22,7 @@ Inspired by [uses.tech](https://uses.tech/), this page documents the computers, 
 Most of my desk choices optimize for long coding sessions and wrist/neck comfort.
 
 - **Monitors & Mounts**
-  - **Dell U3219Q (32" 4K)** + **Dell U2720Q (27" 4K)**: Dual 4K setup with USB-C single-cable connectivity
+  - **Dell U4320Q (43" 4K)** + **Dell U3219Q (32" 4K)**: Dual 4K setup with USB-C single-cable connectivity
   - **Ergotron 45-509-224 Dual-Monitor Arm** + **LX Extension Arm**: Keeps the desk clear and adjusts height effortlessly
 - **Keyboards**
   - **Kinesis Advantage** & **Kinesis Advantage 2** (Cherry MX Red): Contoured split ergonomic daily drivers

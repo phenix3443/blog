@@ -15,7 +15,6 @@ reading_time: false
 | 设备 | 核心配置 | 主要用途 |
 | --- | --- | --- |
 | **MacBook Pro（M4 Pro）** | 14 核 M4 Pro · 48 GB 统一内存 · 2 TB SSD | 主力移动开发机，日常编码、架构设计与远程运维 |
-| **MacBook Pro（2021 M1 Max）** | 10 核 CPU · 32 核 GPU · 32 GB 统一内存 · 1 TB SSD | 备用移动开发机 |
 | **Mac mini（2018 Intel）** | Intel Core i7-8700B（6 核 12 线程）· 32 GB 内存 · 1 TB SSD | macOS 辅助构建机与 CI Runner |
 
 ## 桌面与人体工学外设
@@ -23,7 +22,7 @@ reading_time: false
 长时间对着屏幕写代码，外设的选型几乎全部偏向人体工学与减负。
 
 - **显示器与支架**
-  - **Dell U3219Q（32 英寸 4K）** + **Dell U2720Q（27 英寸 4K）**：双 4K 屏搭配 Type-C 一线通
+  - **Dell U4320Q（43 英寸 4K）** + **Dell U3219Q（32 英寸 4K）**：双 4K 屏搭配 Type-C 一线通
   - **爱格升（Ergotron）45-509-224 双屏支架** + **LX 支臂延长支架**：腾空桌面空间，方便随时调节高度和倾角
 - **键盘**
   - **Kinesis Advantage** & **Kinesis Advantage 2**（红轴）：分体凹面人体工学主力键盘，久打不累腕
