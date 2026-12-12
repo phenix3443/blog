@@ -33,18 +33,16 @@
               | partial "plugin/image.html"
             -}}
           </div>
-          <span class="reward-label"{{ if $reward.animation }} data-animation{{ end }}>{{ $label }}</span>
         </div>
       {{- end -}}
     {{- end -}}
     {{- with $reward.github_sponsors -}}
-      <a class="reward-card reward-card-link" href="{{ . }}" target="_blank" rel="external nofollow noopener noreferrer">
+      <a class="reward-card reward-card-link" href="{{ . }}" target="_blank" rel="external nofollow noopener noreferrer" aria-label="GitHub Sponsors">
         <div class="reward-media reward-sponsors-box">
           <i class="fa-brands fa-github reward-sponsors-icon" aria-hidden="true"></i>
           <span class="reward-sponsors-badge"><i class="fa-regular fa-heart" aria-hidden="true"></i> GitHub Sponsors</span>
           <span class="reward-sponsors-action">前往赞助 →</span>
         </div>
-        <span class="reward-label"{{ if $reward.animation }} data-animation{{ end }}>GitHub Sponsors</span>
       </a>
     {{- end -}}
   </div>
