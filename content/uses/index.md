@@ -45,8 +45,7 @@ reading_time: false
   - **Apple AirPods Pro（第 2 代）** · **AirPods（第 3 代）**：日常通勤与会议沟通
   - **B&O Beosound A1 Gen 2**（氧气黑限量版 & 银色）：桌面与居家蓝牙音箱
   - **Creative Sound Blaster X4** & **跳羚 K1 外置声卡**：桌面音频输出与声场扩展
-- **平板与阅读**
-  - **iPad Pro 12.9（第 5 代）**：配妙控键盘与 Apple Pencil（第 2 代），看论文、画架构草图
+- **阅读**
   - **Kindle Oasis 2（32 GB）** · **Kindle Paperwhite**：纯文字长读设备
 - **娱乐与健身**
   - **Nintendo Switch（日版）+ 健身环大冒险**：居家有氧放松

@@ -45,8 +45,7 @@ Most of my desk choices optimize for long coding sessions and wrist/neck comfort
   - **Apple AirPods Pro (2nd gen)** · **AirPods (3rd gen)**: Daily commute and calls
   - **B&O Beosound A1 Gen 2** (Black Anthracite Limited Edition & Silver): Compact Bluetooth speakers
   - **Creative Sound Blaster X4** & **Jump-K1 USB DAC**: External desktop audio interfaces
-- **Tablets & E-Readers**
-  - **iPad Pro 12.9" (5th gen)** with Magic Keyboard & Apple Pencil (2nd gen) for reading papers and sketching architectures
+- **E-Readers**
   - **Kindle Oasis 2 (32 GB)** · **Kindle Paperwhite**: Distraction-free long-form reading
 - **Gaming & Fitness**
   - **Nintendo Switch (JP) + Ring Fit Adventure**: Indoor cardio between coding blocks
