@@ -50,28 +50,6 @@ Most of my desk choices optimize for long coding sessions and wrist/neck comfort
 - **Gaming & Fitness**
   - **Nintendo Switch (JP) + Ring Fit Adventure**: Indoor cardio between coding blocks
 
-## Home-Lab Storage, Networking & Remote Compute
-
-### External & Archive Storage
-
-- **Production NVMe Array (7 TB)** passed through directly to the `mini-m4` K3s Lima VM:
-  - **Samsung SSD 980 PRO (1 TB)**: Core workloads and etcd snapshots
-  - **Samsung SSD 970 EVO Plus (2 TB)**: Persistent application storage
-  - **aigo NVMe SSD P7000D (2 TB)**: Bulk storage and image caches
-  - **ZHITAI TiPlus7100 (2 TB)**: Archives and overflow capacity
-- **Cold Backups**: **WD My Book 12 TB** desktop drive plus portable 500 GB / 1 TB drives
-
-### Networking Gear
-
-- **Fiber & Whole-Home Coverage**: Huawei OptiXstar FTTR (Fiber to the Room) primary/secondary ONTs
-- **Wireless Routers**: Huawei Router BE3 Pro (Wi-Fi 7) & Ubiquiti AmpliFi HD Mesh Router kit
-- **Core Switch**: FutureMatrix S1730S-L16PR-A (16-port Gigabit RJ45, PoE+ 125 W budget, fanless)
-
-### Remote Cloud & CI Compute
-
-- **Netcup Cloud Servers**: Staging K3s control plane, lightweight always-on services, and remote ops entry points
-- **AMD EPYC Bare-Metal Host**: AMD EPYC 9354 (32C/64T) · ~1 TB RAM · NVMe RAID storage, running LXD VMs for staging K3s worker nodes and isolated Linux CI runner containers
-
 ## Development & AI Toolchain
 
 - **Languages**: Go, Python, TypeScript / Node.js, Shell
@@ -93,4 +71,4 @@ This site is built on open-source tools and free-tier edge services:
 
 ---
 
-Feel free to drop a note in the [Guestbook](/en/guestbook/) or comment below if you want to compare ergonomic keyboards, desk setups, or Home-Lab topologies.
+For the full Home-Lab storage array, networking topology, and remote cluster evolution, see [Home-Lab Architecture](/posts/home/home-services-guide/) (Chinese). Feel free to drop a note in the [Guestbook](/en/guestbook/) or comment below if you want to compare ergonomic keyboards or desk setups.
