@@ -50,28 +50,6 @@ reading_time: false
 - **娱乐与健身**
   - **Nintendo Switch（日版）+ 健身环大冒险**：居家有氧放松
 
-## Home-Lab 存储、网络与远端资源
-
-### 外置与归档存储
-
-- **生产 NVMe 阵列（7 TB）**：四块外置固态硬盘直通给 `mini-m4` 家庭生产 K3s 虚拟机
-  - **Samsung SSD 980 PRO（1 TB）**：核心数据与 etcd 快照
-  - **Samsung SSD 970 EVO Plus（2 TB）**：应用持久化存储
-  - **aigo NVMe SSD P7000D（2 TB）**：大体积数据与镜像缓存
-  - **ZHITAI TiPlus7100（2 TB）**：归档与扩展存储
-- **冷备与移动硬盘**：**WD My Book 12 TB** 桌面备份盘，另有 500 GB / 1 TB 移动硬盘若干
-
-### 网络设备
-
-- **光纤入户与全屋覆盖**：华为 OptiXstar FTTR 光纤组网（主从光网络终端）
-- **无线路由**：华为路由 BE3 Pro（支持 Wi-Fi 7）、UBNT AmpliFi HD 路由器套装
-- **核心交换机**：FutureMatrix S1730S-L16PR-A（16 个千兆电口、支持 PoE+ 125 W 供电、无风扇静音设计）
-
-### 远端云节点与构建集群
-
-- **Netcup 云主机**：承载测试环境 K3s 控制面、轻量常驻服务与远程运维入口
-- **AMD EPYC 远端物理宿主机**：AMD EPYC 9354（32 核 64 线程）· 1 TB 级内存 · NVMe RAID 存储，通过 LXD 虚拟化划分测试 K3s 工作节点与多组 Linux CI Runner 容器
-
 ## 开发与 AI 工具链
 
 - **主要语言**：Go、Python、TypeScript / Node.js、Shell
@@ -93,4 +71,4 @@ reading_time: false
 
 ---
 
-如果你对其中的某款外设、键盘手感或 Home-Lab 组网方案感兴趣，欢迎去 [留言板](/guestbook/) 或直接在下方评论交流。
+关于 Home-Lab 的存储阵列、网络拓扑与远端集群演进，详见 [家庭服务——架构设计篇]({{< ref "posts/home/services-guide" >}})。如果你对其中的某款外设、键盘手感或组网方案感兴趣，欢迎去 [留言板](/guestbook/) 或直接在下方评论交流。

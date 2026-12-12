@@ -102,3 +102,27 @@ tags: ["self-hosted", "network-architecture", "nas"]
 - [cloudreve]({{< ref "posts/cloudreve" >}}) 私人网盘空间。
 - [alist]({{< ref "posts/alist" >}}) 网盘聚合，用于聚合 115、阿里云盘等网盘资源。
 - clash 用于软路由，科学上网。
+
+## 2026 演进：当前存储、网络与远端资源
+
+随着自托管服务逐步增多，家庭生产集群已从早期树莓派 4B 演进到以 `mini-m4` 为核心的本地与远端混合架构，运维编排统一收敛到 Ansible + Flux CD（GitOps）+ Tailscale 网格组网。
+
+### 本地生产存储（7 TB NVMe + 12 TB 冷备）
+
+- **生产 NVMe 阵列（7 TB）**：四块外置固态硬盘整盘直通给 `mini-m4`（Mac mini M4 Pro）上的 Lima K3s 虚拟机
+  - **Samsung SSD 980 PRO（1 TB）**：核心数据与 etcd 快照
+  - **Samsung SSD 970 EVO Plus（2 TB）**：应用持久化存储
+  - **aigo NVMe SSD P7000D（2 TB）**：大体积数据与镜像缓存
+  - **ZHITAI TiPlus7100（2 TB）**：归档与扩展存储
+- **冷备与移动硬盘**：**WD My Book 12 TB** 桌面备份盘，以及若干 500 GB / 1 TB 移动硬盘
+
+### 网络设备
+
+- **光纤入户与全屋覆盖**：华为 OptiXstar FTTR 光纤组网（主从光网络终端）
+- **无线路由**：华为路由 BE3 Pro（支持 Wi-Fi 7）、UBNT AmpliFi HD 路由器套装
+- **核心交换机**：FutureMatrix S1730S-L16PR-A（16 个千兆电口、支持 PoE+ 125 W 供电、无风扇静音设计）
+
+### 远端云节点与构建集群
+
+- **Netcup 云主机**：承载测试环境 K3s 控制面、轻量常驻服务与远程运维入口
+- **AMD EPYC 远端物理宿主机**：AMD EPYC 9354（32 核 64 线程）· 1 TB 级内存 · NVMe RAID 存储，通过 LXD 虚拟化划分测试 K3s 工作节点与多组 Linux CI Runner 容器
