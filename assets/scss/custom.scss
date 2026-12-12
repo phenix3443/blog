@@ -286,3 +286,15 @@
     color: #24292f;
   }
 }
+
+// FixIt 的 .wrapper > main 默认 flex: 1 0 auto，短页面（如留言板）会把紧随其后的 #comments 推到视口最底。
+// 把剩余高度交给 #comments 吸收，评论区紧贴正文、页脚仍保持贴底。
+.wrapper:has(> #comments) {
+  > main {
+    flex: 0 0 auto;
+  }
+
+  > #comments {
+    flex: 1 0 auto;
+  }
+}
