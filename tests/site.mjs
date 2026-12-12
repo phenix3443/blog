@@ -46,6 +46,7 @@ try {
     assert.equal(await page.locator(`footer .footer-line.visitor #visitor_${id}`).innerText(), '—');
   }
   assert.match(await page.locator('footer .footer-line.powered').innerText(), /由\s*Hugo\s*与\s*FixIt\s*驱动/);
+  assert.match(await page.locator('#header-desktop .header-stats-pill').innerText(), /\d+\s*篇.*\d+.*字.*\d+\s*图/s);
   assert.equal(await page.getByRole('button', { name: /blog 子菜单/ }).count(), 0);
   await page.screenshot({ path: join(screenshots, 'home-desktop.png') });
 
