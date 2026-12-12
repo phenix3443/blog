@@ -1,6 +1,6 @@
 ---
 title: "装备"
-description: "phenix3443 的日常软硬件装备清单：主力开发机与本地主机、人体工学外设、音频阅读设备、Home-Lab 基础设施、AI 编程工具链与博客技术栈。"
+description: "phenix3443 的日常软硬件装备清单：主力开发机与本地主机、人体工学外设、音频阅读设备以及 AI 编程工具链。"
 layout: single
 reward: false
 comment: true
@@ -59,15 +59,6 @@ reading_time: false
   - 配置与交付：Ansible、Flux CD（GitOps）、GitHub Actions 自托管 Runner
   - 组网与边缘：Tailscale 网格组网、Cloudflare（Workers、D1、Tunnel）
 
-## 博客技术栈
-
-本站由以下开源与免费额度服务组合搭建：
-
-- **静态站点生成**：[Hugo](https://gohugo.io/) + [FixIt](https://fixit.lruihao.cn/) 主题，支持原生中英双语
-- **部署与统计**：GitHub Pages 静态托管，搭配自建 Cloudflare Workers + D1 实现同源访客与阅读量统计
-- **评论与互动**：基于 GitHub Discussions 的 [Giscus](https://giscus.app/)
-- **质量保障**：自研 HTML5 Canvas 科学星空背景，并通过 Python 校验脚本与 Playwright 端到端测试做全站回归检查
-
 ---
 
-关于 Home-Lab 的存储阵列、网络拓扑与远端集群演进，详见 [家庭服务——架构设计篇]({{< ref "posts/home/services-guide" >}})。如果你对其中的某款外设、键盘手感或组网方案感兴趣，欢迎去 [留言板](/guestbook/) 或直接在下方评论交流。
+关于 Home-Lab 的存储阵列、网络拓扑与远端集群演进，详见 [家庭服务——架构设计篇]({{< ref "posts/home/services-guide" >}})；关于本博客的架构与工程实践，详见 [这个博客是如何搭建的]({{< ref "posts/blog-tech-stack" >}})。如果你对其中的某款外设、键盘手感或工具链感兴趣，欢迎去 [留言板](/guestbook/) 或直接在下方评论交流。

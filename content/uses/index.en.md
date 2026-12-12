@@ -1,6 +1,6 @@
 ---
 title: "Uses"
-description: "phenix3443's computers and Home-Lab hosts, ergonomic desk peripherals, audio & reading gear, storage & networking, AI coding toolchain, and blog stack."
+description: "phenix3443's computers and Home-Lab hosts, ergonomic desk peripherals, audio & reading gear, and AI coding toolchain."
 layout: single
 reward: false
 comment: true
@@ -59,15 +59,6 @@ Most of my desk choices optimize for long coding sessions and wrist/neck comfort
   - Provisioning & Delivery: Ansible, Flux CD (GitOps), self-hosted GitHub Actions runners
   - Networking & Edge: Tailscale mesh VPN, Cloudflare (Workers, D1, Tunnel)
 
-## Blog Stack
-
-This site is built on open-source tools and free-tier edge services:
-
-- **Static Site Generator**: [Hugo](https://gohugo.io/) with the [FixIt](https://fixit.lruihao.cn/) theme and native Chinese/English multilingual support
-- **Hosting & Analytics**: GitHub Pages for static hosting, paired with a self-hosted Cloudflare Workers + D1 visitor counter
-- **Comments**: [Giscus](https://giscus.app/) backed by GitHub Discussions
-- **Quality & Visuals**: Custom HTML5 Canvas science-cosmos background, backed by Python linters and Playwright end-to-end regression tests
-
 ---
 
-For the full Home-Lab storage array, networking topology, and remote cluster evolution, see [Home-Lab Architecture](/posts/home/home-services-guide/) (Chinese). Feel free to drop a note in the [Guestbook](/en/guestbook/) or comment below if you want to compare ergonomic keyboards or desk setups.
+For the full Home-Lab storage array, networking topology, and remote cluster evolution, see [Home-Lab Architecture](/posts/home/home-services-guide/) (Chinese); for how this blog is built, see [How This Blog Is Built](/posts/blog-tech-stack/) (Chinese). Feel free to drop a note in the [Guestbook](/en/guestbook/) or comment below if you want to compare ergonomic keyboards or desk setups.
