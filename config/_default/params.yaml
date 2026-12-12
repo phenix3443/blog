@@ -29,7 +29,7 @@ home:
     enable: true
     avatar_url: /images/profile.webp
     title: phenix3443's blog
-    subtitle: Gopher, Full Stack Engineer.
+    subtitle: 换个角度看世界
     social: true
     typeit: false
     contribution: true
@@ -112,4 +112,5 @@ visitor_statistics:
   source: /api/visitor-stats
 
 custom_partials:
+  menuDesktop: [custom/header-stats.html]
   assets: [custom/visitor-stats-assets.html, custom/figure-viewer-assets.html, custom/science-cosmos-assets.html]

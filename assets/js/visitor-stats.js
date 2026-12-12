@@ -17,6 +17,9 @@
         document.querySelectorAll('#visitor_' + key).forEach((node) => {
           node.textContent = String(data[key]);
         });
+        document.querySelectorAll('[data-visitor-stat="' + key + '"]').forEach((node) => {
+          node.textContent = data[key].toLocaleString();
+        });
       }
     })
     .catch(() => {});
