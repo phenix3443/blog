@@ -1,0 +1,15 @@
+name = "blog-visitor-stats"
+main = "src/index.js"
+compatibility_date = "2026-06-01"
+
+routes = [
+  { pattern = "blog.panghuli.cn/api/visitor-stats*", zone_name = "panghuli.cn" }
+]
+
+[vars]
+ALLOWED_HOST = "blog.panghuli.cn"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "blog-visitor-stats"
+database_id = "60fed353-fafb-491d-9d80-c42dd3c7219c"
