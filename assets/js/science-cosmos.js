@@ -2,11 +2,20 @@
   if (typeof window === 'undefined' || !document.body) return;
 
   const DISCIPLINES = [
-    { hue: 196, items: ['0101', '10110', '0xFF', 'O(n log n)', 'λx.x', 'Q·Kᵀ/√d', 'SHA-256', '001011'] },
-    { hue: 262, items: ['e^{iπ}+1=0', '∑', '∫', '∇f(x)', '∀x∈S', 'ζ(s)', 'φ=1.618', 'det(A)'] },
-    { hue: 42,  items: ['E=mc²', 'iħ∂ψ/∂t=Ĥψ', 'Δx·Δp≥ħ/2', 'S=k·ln W', '∇×B=μ₀J', 'F=Gm₁m₂/r²'] },
-    { hue: 156, items: ['C₆H₆', 'ΔG=ΔH-TΔS', 'PV=nRT', 'H₂O', 'pH=-lg[H⁺]', 'ATP→ADP', 'CO₂'] },
-    { hue: 346, items: ['A-T / G-C', "5'→3'", 'DNA→RNA', 'mRNA', 'CRISPR', 'α-helix', 'tRNA'] },
+    { hue: 196, serif: false, items: ['0101', '10110', '0xFF', 'O(n log n)', 'λx.x', 'Q·Kᵀ/√d', 'SHA-256', '001011'] },
+    { hue: 262, serif: false, items: ['e^{iπ}+1=0', '∑', '∫', '∇f(x)', '∀x∈S', 'ζ(s)', 'φ=1.618', 'det(A)'] },
+    { hue: 42,  serif: false, items: ['E=mc²', 'iħ∂ψ/∂t=Ĥψ', 'Δx·Δp≥ħ/2', 'S=k·ln W', '∇×B=μ₀J', 'F=Gm₁m₂/r²'] },
+    { hue: 156, serif: false, items: ['C₆H₆', 'ΔG=ΔH-TΔS', 'PV=nRT', 'H₂O', 'pH=-lg[H⁺]', 'ATP→ADP', 'CO₂'] },
+    { hue: 346, serif: false, items: ['A-T / G-C', "5'→3'", 'DNA→RNA', 'mRNA', 'CRISPR', 'α-helix', 'tRNA'] },
+    {
+      hue: 28,
+      serif: true,
+      items: [
+        '星垂平野阔', '月涌大江流', '满船清梦压星河', '手可摘星辰',
+        '卧看牵牛织女星', '长风破浪会有时', '寄蜉蝣于天地', '渺沧海之一粟',
+        '行到水穷处', '坐看云起时', '醉后不知天在水', '格物致知', '道法自然',
+      ],
+    },
   ];
 
   const ARMS = 3;
@@ -90,8 +99,9 @@
       rNorm,
       angle: baseAngle,
       omega: 0.00034 + (1 - rNorm) * 0.00085,
-      size: 11 + Math.floor(rand(6)),
+      size: (d.serif ? 12 : 11) + Math.floor(rand(6)),
       hue: d.hue,
+      serif: d.serif,
       text: d.items[Math.floor(rand(d.items.length))],
       phase: rand(Math.PI * 2),
       blinkSpeed: 0.012 + rand(0.028),
@@ -130,18 +140,22 @@
   }
 
   function buildConstellations() {
-    const anchors = [
-      [0.11, 0.22],
-      [0.85, 0.20],
-      [0.82, 0.78],
-    ];
-    constellations = anchors.map(([ax, ay]) =>
-      Array.from({ length: 5 }, (_, idx) => ({
-        x: width * ax + (idx - 2) * 32 + (Math.random() - 0.5) * 30,
-        y: height * ay + (Math.random() - 0.5) * 72,
-        r: 1.4 + Math.random() * 2.1,
-      }))
-    );
+    const count = width < 640 ? 2 : 3;
+    constellations = Array.from({ length: count }, () => ({
+      x: rand(width),
+      y: rand(height),
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: (Math.random() - 0.5) * 0.16,
+      rot: rand(Math.PI * 2),
+      vrot: (Math.random() - 0.5) * 0.001,
+      phase: rand(Math.PI * 2),
+      blinkSpeed: 0.009 + rand(0.012),
+      pts: Array.from({ length: 5 }, (_, idx) => ({
+        x: (idx - 2) * 32 + (Math.random() - 0.5) * 28,
+        y: (Math.random() - 0.5) * 68,
+        r: 1.4 + Math.random() * 2.2,
+      })),
+    }));
   }
 
   function drawScientificBackdrop(dark) {
@@ -155,18 +169,18 @@
     ctx.save();
     ctx.lineWidth = 1;
 
-    // 1. 残缺天文星轨弧线 + 端点短刻度 + 游标星点
+    // 1. 缓缓旋动的残缺天文星轨弧线 + 端点短刻度 + 游标星点
     const minDim = Math.min(width, height);
     const arcs = [
-      { rx: minDim * 0.44, ry: minDim * 0.27, rot: -0.22, start: -0.55, end: 0.95, dash: [3, 6], node: 2.0, speed: 0.0022 },
-      { rx: minDim * 0.64, ry: minDim * 0.39, rot: -0.17, start: 2.35, end: 3.95, dash: [], node: 3.1, speed: -0.0015 },
-      { rx: minDim * 0.84, ry: minDim * 0.51, rot: -0.13, start: 0.35, end: 1.55, dash: [2, 9], node: 0, speed: 0 },
-      { rx: minDim * 0.84, ry: minDim * 0.51, rot: -0.13, start: 3.55, end: 4.65, dash: [2, 9], node: 0, speed: 0 },
+      { rx: minDim * 0.44, ry: minDim * 0.27, rot: -0.22, rotSpeed: 0.00028, start: -0.55, end: 0.95, dash: [3, 6], node: 2.0, speed: 0.0022 },
+      { rx: minDim * 0.64, ry: minDim * 0.39, rot: -0.17, rotSpeed: -0.0002, start: 2.35, end: 3.95, dash: [], node: 3.1, speed: -0.0015 },
+      { rx: minDim * 0.84, ry: minDim * 0.51, rot: -0.13, rotSpeed: 0.00015, start: 0.35, end: 1.55, dash: [2, 9], node: 0, speed: 0 },
+      { rx: minDim * 0.84, ry: minDim * 0.51, rot: -0.13, rotSpeed: 0.00015, start: 3.55, end: 4.65, dash: [2, 9], node: 0, speed: 0 },
     ];
     for (const a of arcs) {
       ctx.save();
       ctx.translate(cx, cy);
-      ctx.rotate(a.rot);
+      ctx.rotate(a.rot + t * a.rotSpeed);
       ctx.setLineDash(a.dash);
       ctx.strokeStyle = lineStroke;
       ctx.beginPath();
@@ -285,18 +299,36 @@
       ctx.restore();
     }
 
-    // 4. 散落星座连线与大小错落节点
-    ctx.strokeStyle = accentStroke;
-    ctx.fillStyle = accentStroke;
-    for (const pts of constellations) {
+    // 4. 缓缓漂移自转的星座连线与大小错落节点
+    for (const c of constellations) {
+      if (!reducedMotion) {
+        c.x += c.vx;
+        c.y += c.vy;
+        c.rot += c.vrot;
+        if (c.x < -140) c.x = width + 140;
+        if (c.x > width + 140) c.x = -140;
+        if (c.y < -140) c.y = height + 140;
+        if (c.y > height + 140) c.y = -140;
+      }
+      const wave = 0.45 + 0.55 * Math.sin(t * c.blinkSpeed + c.phase);
+      const ca = (dark ? 0.22 : 0.16) * layerScale * wave;
+      const cColor = dark
+        ? `rgba(125, 211, 252, ${ca.toFixed(3)})`
+        : `rgba(79, 70, 229, ${ca.toFixed(3)})`;
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.rotate(c.rot);
+      ctx.strokeStyle = cColor;
+      ctx.fillStyle = cColor;
       ctx.beginPath();
-      pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
+      c.pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y)));
       ctx.stroke();
-      for (const p of pts) {
+      for (const p of c.pts) {
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
+      ctx.restore();
     }
 
     ctx.restore();
@@ -368,7 +400,10 @@
       const blink = Math.pow(wave, 2.2);
       const a = 0.38 * layerScale * blink * (1 - g.rNorm * 0.2);
       if (a < 0.015) continue;
-      ctx.font = `500 ${g.size}px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`;
+      const fontFamily = g.serif
+        ? '"Songti SC", "Noto Serif SC", "STSong", Georgia, serif'
+        : 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace';
+      ctx.font = `500 ${g.size}px ${fontFamily}`;
       ctx.fillStyle = `hsla(${g.hue}, ${dark ? 82 : 72}%, ${dark ? 74 : 42}%, ${Math.min(0.82, a).toFixed(3)})`;
       ctx.fillText(g.text, Math.round(x), Math.round(y));
     }
