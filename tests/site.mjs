@@ -42,9 +42,10 @@ try {
   assert.equal(await page.locator('.home-profile').getAttribute('data-fullscreen') !== null, true);
   const statisticIds = ['site_uv', 'site_pv'];
   for (const id of statisticIds) {
-    assert.equal(await page.locator(`footer .footer-line.visitor #visitor_${id}`).count(), 1);
-    assert.equal(await page.locator(`footer .footer-line.visitor #visitor_${id}`).innerText(), '—');
+    assert.equal(await page.locator(`#header-desktop .header-stats-pill #visitor_${id}`).count(), 1);
+    assert.equal(await page.locator(`#header-desktop .header-stats-pill #visitor_${id}`).innerText(), '—');
   }
+  assert.equal(await page.locator('footer .footer-line.visitor').count(), 0);
   assert.match(await page.locator('footer .footer-line.powered').innerText(), /由\s*Hugo\s*与\s*FixIt\s*驱动/);
   assert.match(await page.locator('#header-desktop .header-stats-pill').innerText(), /\d+\s*篇.*\d+.*字.*\d+\s*图/s);
   assert.equal(await page.getByRole('button', { name: /blog 子菜单/ }).count(), 0);
@@ -155,8 +156,8 @@ try {
   for (const path of ['/', '/posts/cryptography-in-blockchain/']) {
     await statsPage.goto('https://blog.panghuli.cn' + path, { waitUntil: 'networkidle' });
     for (const id of ['site_uv', 'site_pv']) {
-      assert.equal(await statsPage.locator(`footer .footer-line.visitor #visitor_${id}`).count(), 1);
-      assert.equal(await statsPage.locator(`footer .footer-line.visitor #visitor_${id}`).innerText(), String(fixtureCounts[id]));
+      assert.equal(await statsPage.locator(`#header-desktop .header-stats-pill #visitor_${id}`).count(), 1);
+      assert.equal(await statsPage.locator(`#header-desktop .header-stats-pill #visitor_${id}`).innerText(), String(fixtureCounts[id]));
     }
   }
   assert.equal(counterLoads, 2, '每页只加载一次计数服务');

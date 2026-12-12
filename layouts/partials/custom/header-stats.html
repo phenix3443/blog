@@ -22,8 +22,17 @@
     {{- $wordLabel = printf "%d 字" $totalWords -}}
   {{- end -}}
 {{- end -}}
+{{- $visitorStats := site.Params.visitor_statistics -}}
 <li class="menu-item header-stats-item">
-  <div class="header-stats-pill" aria-label="{{ if $isEn }}Site statistics{{ else }}站点统计{{ end }}">
+  <div
+    class="header-stats-pill"
+    {{- if and $visitorStats.enable $visitorStats.source }}
+    data-visitor-stats
+    data-visitor-host="{{ (urls.Parse site.BaseURL).Hostname }}"
+    data-visitor-source="{{ $visitorStats.source }}"
+    {{- end }}
+    aria-label="{{ if $isEn }}Site statistics{{ else }}站点统计{{ end }}"
+  >
     <span class="header-stat" title="{{ if $isEn }}Posts{{ else }}文章数{{ end }}">
       {{- dict "Class" "fa-regular fa-file-lines" | partial "plugin/icon.html" -}}
       <span class="tabular-nums">{{ $postCount }}</span>{{ if $isEn }} posts{{ else }} 篇{{ end }}
@@ -36,9 +45,15 @@
       {{- dict "Class" "fa-regular fa-image" | partial "plugin/icon.html" -}}
       <span class="tabular-nums">{{ $totalImages }}</span>{{ if $isEn }} imgs{{ else }} 图{{ end }}
     </span>
-    <span class="header-stat" title="{{ if $isEn }}Total views{{ else }}总浏览量{{ end }}">
-      {{- dict "Class" "fa-regular fa-eye" | partial "plugin/icon.html" -}}
-      <span class="tabular-nums" data-visitor-stat="site_pv">—</span>
-    </span>
+    {{- if and $visitorStats.enable $visitorStats.source -}}
+      <span class="header-stat" title="{{ if $isEn }}Total visitors{{ else }}总访客数{{ end }}" aria-label="{{ if $isEn }}Total visitors{{ else }}总访客数{{ end }}">
+        {{- dict "Class" "fa-regular fa-user" | partial "plugin/icon.html" -}}
+        <span id="visitor_site_uv" class="tabular-nums">—</span>
+      </span>
+      <span class="header-stat" title="{{ if $isEn }}Total views{{ else }}总浏览量{{ end }}" aria-label="{{ if $isEn }}Total views{{ else }}总浏览量{{ end }}">
+        {{- dict "Class" "fa-regular fa-eye" | partial "plugin/icon.html" -}}
+        <span id="visitor_site_pv" class="tabular-nums">—</span>
+      </span>
+    {{- end -}}
   </div>
 </li>

@@ -22,7 +22,7 @@
 
 ## 访问统计
 
-使用自有 Cloudflare Worker + D1 同源接口 `/api/visitor-stats`（源码在 `workers/visitor-stats/`），在页脚 `.footer-tech` 中按 FixIt 原生样式展示总访客数（`site_uv`）与总访问量（`site_pv`），并与 `由 Hugo 与 FixIt 驱动` 署名同区排版。仅在生产构建且浏览器域名与站点配置一致时发起统计请求，本地预览不计数。未收到数据前显示破折号，不以零代替。
+使用自有 Cloudflare Worker + D1 同源接口 `/api/visitor-stats`（源码在 `workers/visitor-stats/`），与全站篇数、总字数、图片数统一整合在桌面端顶栏右侧统计胶囊（`header-stats-pill`）中展示总访客数（`site_uv`）与总浏览量（`site_pv`），页脚保持简洁仅保留版权与 `由 Hugo 与 FixIt 驱动`。仅在生产构建且浏览器域名与站点配置一致时发起统计请求，本地预览不计数。未收到数据前显示破折号，不以零代替。
 
 主题原生计数仍关闭，避免同时加载两套统计服务。访客去重基于单向加盐 SHA-256 哈希（不保存原始 IP），今日统计按 `Asia/Shanghai`（UTC+8）自然日切分，明显爬虫只读不写；接入前的历史数据无法从本地文章推算。
 
