@@ -15,7 +15,11 @@ main:
     name: 标签
     pageRef: /tags
     weight: 4
+  - identifier: guestbook
+    name: 留言板
+    pageRef: /guestbook
+    weight: 5
   - identifier: about
     name: 关于
     pageRef: /about
-    weight: 5
+    weight: 6

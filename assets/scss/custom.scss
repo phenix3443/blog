@@ -211,3 +211,90 @@
 
   > p { margin-block: 0; }
 }
+
+// 赞赏面板：支付宝、微信与 GitHub Sponsors 三卡片等宽等高对齐
+.single .post-reward .reward-input:checked ~ .reward-ways {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: stretch;
+  gap: 1.25rem;
+  padding-top: 1.25rem;
+
+  .reward-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 11.25rem;
+    margin: 0;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .reward-media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 11.25rem;
+    height: 14.5rem;
+    padding: 0.625rem;
+    box-sizing: border-box;
+    background: #fff;
+    border: 1px solid var(--fi-global-border-color);
+    border-radius: 0.625rem;
+    overflow: hidden;
+
+    img {
+      display: block;
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+  }
+
+  .reward-sponsors-box {
+    flex-direction: column;
+    gap: 0.75rem;
+    color: #1f2328;
+    transition: border-color 0.2s ease, transform 0.2s ease;
+  }
+
+  .reward-card-link:hover .reward-sponsors-box {
+    border-color: #bf3989;
+    transform: translateY(-2px);
+  }
+
+  .reward-sponsors-icon {
+    font-size: 3rem;
+    color: #24292f;
+  }
+
+  .reward-sponsors-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #bf3989;
+  }
+
+  .reward-sponsors-action {
+    display: inline-block;
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.8125rem;
+    background: #f6f8fa;
+    border: 1px solid #d0d7de;
+    color: #24292f;
+  }
+
+  .reward-label {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: 0.875rem;
+    color: var(--fi-global-font-secondary-color);
+  }
+}
