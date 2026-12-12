@@ -1,6 +1,6 @@
 ---
 title: phenix3443
-description: Gopher, Full Stack Engineer.
+description: 换个角度看世界
 social:
   github: phenix3443
   twitter: phenix3443

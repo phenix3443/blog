@@ -72,6 +72,43 @@
   justify-content: center;
 }
 
+#header-desktop .header-stats-item {
+  display: inline-flex;
+  align-items: center;
+  margin-inline-start: 0.35rem;
+}
+
+.header-stats-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.28rem 0.75rem;
+  border-radius: 999px;
+  border: 1px solid var(--fi-global-border-color);
+  background: light-dark(rgba(15, 23, 42, 0.04), rgba(255, 255, 255, 0.05));
+  color: var(--fi-global-font-secondary-color);
+  font-size: 0.78rem;
+  line-height: 1.4;
+  white-space: nowrap;
+
+  .header-stat {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  i {
+    opacity: 0.78;
+    font-size: 0.75rem;
+  }
+}
+
+@media (max-width: 72rem) {
+  #header-desktop .header-stats-item {
+    display: none;
+  }
+}
+
 // 文章配图，规范见 docs/figures.md。
 #content .post-figure {
   margin: 1.5rem auto;

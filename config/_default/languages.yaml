@@ -10,6 +10,9 @@ en:
   params:
     description: Engineering notes on AI agents, Go, systems, and web development.
     keywords: [Hugo, Go, AI Agents, Engineering Blog]
+    home:
+      profile:
+        subtitle: See the world from a different angle.
     comment:
       giscus:
         lang: en
