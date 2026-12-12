@@ -60,16 +60,34 @@ math:
   enable: false
 
 comment:
-  enable: false
+  enable: true
+  giscus:
+    enable: true
+    origin: https://giscus.app
+    repo: panghuli-studio/blog
+    repoId: R_kgDON6yq7w
+    category: Announcements
+    categoryId: DIC_kwDON6yq784DNRRk
+    mapping: pathname
+    strict: "0"
+    reactionsEnabled: "1"
+    emitMetadata: "0"
+    inputPosition: bottom
+    lang: zh-CN
+    lightTheme: light
+    darkTheme: dark
+    lazyLoad: true
 
 share:
   enable: false
 
 reward:
-  enable: false
+  enable: true
+  comment: 如果觉得文章有帮助，欢迎赞赏支持
   ways:
     alipay: /images/reward/alipay.webp
     wechatpay: /images/reward/wechat.webp
+  github_sponsors: https://github.com/sponsors/panghuli-studio
 
 cookieconsent:
   enable: false

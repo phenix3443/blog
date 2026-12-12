@@ -1,0 +1,51 @@
+{{- /*
+  Post reward panel renderer (derived from FixIt v1.0.0 plugin/reward.html).
+  Renders equal-sized aligned QR cards plus an optional GitHub Sponsors link card.
+*/ -}}
+
+{{- $reward := .Reward -}}
+{{- $id := .Id -}}
+{{- $author := .Author | default "" -}}
+
+{{- if not $reward.enable -}}
+  {{- return -}}
+{{- end -}}
+
+<div class="post-reward">
+  {{- with $reward.comment -}}
+    <div class="comment">{{ . }}</div>
+  {{- end -}}
+  <input type="checkbox" class="reward-input" name="reward" id="{{ $id }}" hidden />
+  <label class="reward-button" for="{{ $id }}">
+    {{- dict "Class" "fa-solid fa-qrcode" | partial "plugin/icon.html" -}}
+    {{- T "single.reward.donate" -}}
+  </label>
+  <div class="reward-ways"{{ with $reward.mode }} data-mode="{{ . }}"{{ end }}>
+    {{- range $way, $image := $reward.ways -}}
+      {{- $label := $way -}}
+      {{- with T (printf "single.reward.%v" $way) -}}{{ $label = . }}{{- end -}}
+      {{- if $image -}}
+        <div class="reward-card">
+          <div class="reward-media">
+            {{-
+              dict "Src" $image
+              "Alt" (strings.TrimPrefix " " (printf "%v %v" $author $label))
+              | partial "plugin/image.html"
+            -}}
+          </div>
+          <span class="reward-label"{{ if $reward.animation }} data-animation{{ end }}>{{ $label }}</span>
+        </div>
+      {{- end -}}
+    {{- end -}}
+    {{- with $reward.github_sponsors -}}
+      <a class="reward-card reward-card-link" href="{{ . }}" target="_blank" rel="external nofollow noopener noreferrer">
+        <div class="reward-media reward-sponsors-box">
+          <i class="fa-brands fa-github reward-sponsors-icon" aria-hidden="true"></i>
+          <span class="reward-sponsors-badge"><i class="fa-regular fa-heart" aria-hidden="true"></i> GitHub Sponsors</span>
+          <span class="reward-sponsors-action">前往赞助 →</span>
+        </div>
+        <span class="reward-label"{{ if $reward.animation }} data-animation{{ end }}>GitHub Sponsors</span>
+      </a>
+    {{- end -}}
+  </div>
+</div>
