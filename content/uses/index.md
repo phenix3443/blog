@@ -17,9 +17,8 @@ reading_time: false
 | **MacBook Pro（M4 Pro）** | 14 核 M4 Pro · 48 GB 统一内存 · 2 TB SSD | macOS，主力移动开发机，日常编码、架构设计与远程运维 |
 | **Mac mini M4 Pro（mini-m4）** | 12 核 M4 Pro（8 性能核 + 4 能效核）· 24 GB 内存 · 内置 500 GB + 外置 7 TB NVMe | macOS + Lima 虚拟机，家庭生产 K3s 集群宿主机 |
 | **Intel NUC 10（nuc）** | NUC10i7FNH · Intel Core i7-10710U（6 核 12 线程）· 海盗船 32 GB DDR4 2666 · Samsung 970 EVO Plus 1 TB | Ubuntu LTS，监控探针、指标采集与常驻 Linux 服务 |
-| **AZW EQ（eq）** | Intel N100（4 核 4 线程）· 16 GB 内存 · Samsung 970 EVO Plus 1 TB · 双 Intel I225-V 网口 | Windows 11，低功耗迷你主机与 Windows CI 构建节点 |
+| **零刻 EQ12（eq）** | Intel N100（4 核 4 线程）· 16 GB 内存 · Samsung 970 EVO Plus 1 TB · 双 Intel I225-V 网口 | Windows 11，低功耗迷你主机与 Windows CI 构建节点 |
 | **Mac mini 2018（mini）** | Intel Core i7-8700B（6 核 12 线程）· 32 GB 内存 · 1 TB SSD | macOS，辅助构建机与 macOS CI Runner |
-| **Raspberry Pi 5（raspb5）** | Model B · ARM Cortex-A76 四核 · 8 GB 内存 · Samsung 970 EVO 1 TB | Debian，轻量常驻服务与边缘实验（另有早期 Raspberry Pi 4B） |
 
 ## 桌面与人体工学外设
 
