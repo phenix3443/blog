@@ -24,97 +24,19 @@
   unicode-range: U+2018-2019, U+201C-201D;
 }
 
-:root {
-  --blog-aurora-1: light-dark(rgb(108 92 231 / 24%), rgb(138 122 245 / 26%));
-  --blog-aurora-2: light-dark(rgb(56 189 248 / 22%), rgb(56 189 248 / 22%));
-  --blog-aurora-3: light-dark(rgb(52 211 153 / 20%), rgb(52 211 153 / 22%));
-  --blog-aurora-4: light-dark(rgb(192 132 252 / 20%), rgb(192 132 252 / 22%));
-  --blog-aurora-gap: transparent;
-}
-
-@keyframes blog-aurora-flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  100% {
-    background-position: 200% 50%;
-  }
+.science-cosmos-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
 }
 
 .fi-container {
   position: relative;
   isolation: isolate;
   overflow-x: clip;
-
-  // 顶部极光光带：斜向平行光束平稳横向流动，不做旋转或缩放，避免晕眩感
-  &::before,
-  &::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 auto;
-    z-index: -1;
-    pointer-events: none;
-    mask-image: radial-gradient(ellipse 92% 78% at 50% 0%, #000 30%, transparent 100%);
-  }
-
-  &::before {
-    block-size: min(44svh, 24rem);
-    background-image: repeating-linear-gradient(
-      108deg,
-      var(--blog-aurora-gap) 0%,
-      var(--blog-aurora-1) 8%,
-      var(--blog-aurora-2) 16%,
-      var(--blog-aurora-3) 24%,
-      var(--blog-aurora-gap) 32%,
-      var(--blog-aurora-4) 40%,
-      var(--blog-aurora-2) 48%,
-      var(--blog-aurora-gap) 56%
-    );
-    background-size: 200% 100%;
-    filter: blur(14px);
-    opacity: 0.55;
-    animation: blog-aurora-flow 22s linear infinite;
-  }
-
-  &::after {
-    block-size: min(38svh, 20rem);
-    background-image: repeating-linear-gradient(
-      102deg,
-      var(--blog-aurora-gap) 0%,
-      var(--blog-aurora-gap) 12%,
-      var(--blog-aurora-2) 17%,
-      var(--blog-aurora-gap) 22%,
-      var(--blog-aurora-3) 29%,
-      var(--blog-aurora-gap) 36%,
-      var(--blog-aurora-1) 43%,
-      var(--blog-aurora-gap) 50%
-    );
-    background-size: 200% 100%;
-    filter: blur(6px);
-    opacity: 0.35;
-    animation: blog-aurora-flow 30s linear infinite reverse;
-  }
-
-  &:has(.home) {
-    &::before {
-      block-size: max(68svh, 34rem);
-      opacity: 0.95;
-      animation: blog-aurora-flow 16s linear infinite;
-    }
-
-    &::after {
-      block-size: max(58svh, 28rem);
-      opacity: 0.65;
-      animation: blog-aurora-flow 24s linear infinite reverse;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .fi-container::before,
-  .fi-container::after {
-    animation: none;
-  }
 }
 
 .home .home-profile[data-fullscreen] {

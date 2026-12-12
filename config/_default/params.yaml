@@ -110,4 +110,4 @@ visitor_statistics:
   source: /api/visitor-stats
 
 custom_partials:
-  assets: [custom/visitor-stats-assets.html, custom/figure-viewer-assets.html]
+  assets: [custom/visitor-stats-assets.html, custom/figure-viewer-assets.html, custom/science-cosmos-assets.html]

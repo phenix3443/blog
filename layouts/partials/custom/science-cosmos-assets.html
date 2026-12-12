@@ -1,0 +1,2 @@
+{{- $script := resources.Get "js/science-cosmos.js" | minify | fingerprint "sha256" -}}
+<script src="{{ $script.RelPermalink }}" integrity="{{ $script.Data.Integrity }}" defer></script>
