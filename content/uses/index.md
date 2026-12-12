@@ -17,9 +17,8 @@ reading_time: false
 | **MacBook Pro（M4 Pro）** | 14 核 M4 Pro · 48 GB 统一内存 · 2 TB SSD | macOS，主力移动开发机，日常编码、架构设计与远程运维 |
 | **Mac mini M4 Pro（mini-m4）** | 12 核 M4 Pro（8 性能核 + 4 能效核）· 24 GB 内存 · 内置 500 GB + 外置 7 TB NVMe | macOS + Lima 虚拟机，家庭生产 K3s 集群宿主机 |
 | **Intel NUC 10（nuc）** | NUC10i7FNH · Intel Core i7-10710U（6 核 12 线程）· 海盗船 32 GB DDR4 2666 · Samsung 970 EVO Plus 1 TB | Ubuntu LTS，监控探针、指标采集与常驻 Linux 服务 |
-| **AZW EQ（eq）** | Intel N100（4 核 4 线程）· 16 GB 内存 · Samsung 970 EVO Plus 1 TB · 双 Intel I225-V 网口 | Windows 11，低功耗迷你主机与 Windows CI 构建节点 |
+| **零刻 EQ12（eq）** | Intel N100（4 核 4 线程）· 16 GB 内存 · Samsung 970 EVO Plus 1 TB · 双 Intel I225-V 网口 | Windows 11，低功耗迷你主机与 Windows CI 构建节点 |
 | **Mac mini 2018（mini）** | Intel Core i7-8700B（6 核 12 线程）· 32 GB 内存 · 1 TB SSD | macOS，辅助构建机与 macOS CI Runner |
-| **Raspberry Pi 5（raspb5）** | Model B · ARM Cortex-A76 四核 · 8 GB 内存 · Samsung 970 EVO 1 TB | Debian，轻量常驻服务与边缘实验（另有早期 Raspberry Pi 4B） |
 
 ## 桌面与人体工学外设
 
@@ -33,7 +32,6 @@ reading_time: false
   - **HHKB Professional 2 Type-S**（改 Dual Mode Controller 双模主控）& **HHKB Professional BT**：静电容便携与主力替代，配亚克力防尘罩
   - **微软通用折叠键盘**：出门临时应急输入
 - **鼠标**
-  - **Logitech MX Vertical**：垂直握姿减少前臂旋前疲劳
   - **Logitech MX Master 3**：桌面主力办公鼠
   - **Logitech MX Anywhere 3**：外出便携鼠
 - **桌椅与供电**
@@ -47,8 +45,7 @@ reading_time: false
   - **Apple AirPods Pro（第 2 代）** · **AirPods（第 3 代）**：日常通勤与会议沟通
   - **B&O Beosound A1 Gen 2**（氧气黑限量版 & 银色）：桌面与居家蓝牙音箱
   - **Creative Sound Blaster X4** & **跳羚 K1 外置声卡**：桌面音频输出与声场扩展
-- **平板与阅读**
-  - **iPad Pro 12.9（第 5 代）**：配妙控键盘与 Apple Pencil（第 2 代），看论文、画架构草图
+- **阅读**
   - **Kindle Oasis 2（32 GB）** · **Kindle Paperwhite**：纯文字长读设备
 - **娱乐与健身**
   - **Nintendo Switch（日版）+ 健身环大冒险**：居家有氧放松

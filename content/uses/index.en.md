@@ -17,9 +17,8 @@ Inspired by [uses.tech](https://uses.tech/), this page documents the computers, 
 | **MacBook Pro (M4 Pro)** | 14-core M4 Pro · 48 GB Unified Memory · 2 TB SSD | macOS, primary mobile workstation for daily coding, architecture design, and remote ops |
 | **Mac mini M4 Pro (mini-m4)** | 12-core M4 Pro (8P + 4E) · 24 GB RAM · 500 GB internal + 7 TB external NVMe | macOS + Lima VM hosting the production home K3s cluster |
 | **Intel NUC 10 (nuc)** | NUC10i7FNH · Intel Core i7-10710U (6C/12T) · Corsair 32 GB DDR4-2666 · Samsung 970 EVO Plus 1 TB | Ubuntu LTS running monitoring probes, metrics exporters, and persistent Linux services |
-| **AZW EQ (eq)** | Intel N100 (4C/4T) · 16 GB RAM · Samsung 970 EVO Plus 1 TB · Dual Intel I225-V NICs | Windows 11 low-power mini PC and Windows CI runner |
+| **Beelink EQ12 (eq)** | Intel N100 (4C/4T) · 16 GB RAM · Samsung 970 EVO Plus 1 TB · Dual Intel I225-V NICs | Windows 11 low-power mini PC and Windows CI runner |
 | **Mac mini 2018 (mini)** | Intel Core i7-8700B (6C/12T) · 32 GB RAM · 1 TB SSD | macOS secondary build host and macOS CI runner |
-| **Raspberry Pi 5 (raspb5)** | Model B · ARM Cortex-A76 Quad-Core · 8 GB RAM · Samsung 970 EVO 1 TB | Debian for lightweight always-on services and edge experiments (alongside an older Raspberry Pi 4B) |
 
 ## Desk & Ergonomic Peripherals
 
@@ -33,7 +32,6 @@ Most of my desk choices optimize for long coding sessions and wrist/neck comfort
   - **HHKB Professional 2 Type-S** (modded with Dual Mode Controller) & **HHKB Professional BT**: Compact Topre favorites with acrylic dust cover
   - **Microsoft Universal Foldable Keyboard**: Ultralight travel backup
 - **Mice**
-  - **Logitech MX Vertical**: Reduces forearm pronation during long sessions
   - **Logitech MX Master 3**: Main desktop mouse
   - **Logitech MX Anywhere 3**: Portable travel mouse
 - **Desk, Seating & Power**
@@ -47,8 +45,7 @@ Most of my desk choices optimize for long coding sessions and wrist/neck comfort
   - **Apple AirPods Pro (2nd gen)** · **AirPods (3rd gen)**: Daily commute and calls
   - **B&O Beosound A1 Gen 2** (Black Anthracite Limited Edition & Silver): Compact Bluetooth speakers
   - **Creative Sound Blaster X4** & **Jump-K1 USB DAC**: External desktop audio interfaces
-- **Tablets & E-Readers**
-  - **iPad Pro 12.9" (5th gen)** with Magic Keyboard & Apple Pencil (2nd gen) for reading papers and sketching architectures
+- **E-Readers**
   - **Kindle Oasis 2 (32 GB)** · **Kindle Paperwhite**: Distraction-free long-form reading
 - **Gaming & Fitness**
   - **Nintendo Switch (JP) + Ring Fit Adventure**: Indoor cardio between coding blocks
